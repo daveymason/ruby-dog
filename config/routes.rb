@@ -1,0 +1,21 @@
+Rails.application.routes.draw do
+  # Reveal health status on /up that returns 200 if the app boots with no exceptions.
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  # The single-page audit dashboard (left: upload, right: live report).
+  resources :dashboards, only: [ :index ]
+
+  # File uploads kick off an audit; #show lets the report poll for completion.
+  resources :scans, only: [ :create, :show ]
+
+  # AI remediation generation (roadmap item #1).
+  post "vulnerabilities/:id/remediate" => "remediations#vulnerability", as: :remediate_vulnerability
+  post "scans/:id/remediate_all"       => "remediations#scan",          as: :remediate_scan
+  post "scans/:id/remediate_selected"  => "remediations#selected",      as: :remediate_selected
+
+  # Downloadable PDF report for a single vulnerability + how to patch it.
+  get "vulnerabilities/:id/report" => "reports#vulnerability", as: :vulnerability_report
+
+  # Root is the HoundDog dashboard.
+  root "dashboards#index"
+end

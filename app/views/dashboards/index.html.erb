@@ -1,0 +1,34 @@
+<%# Auto-refresh while a scan runs, so the report fills in with zero JavaScript. %>
+<% if @scan&.in_progress? || @scan&.remediation_in_progress? %>
+  <% content_for :head do %>
+    <meta http-equiv="refresh" content="2">
+  <% end %>
+<% end %>
+
+<% if @scan %>
+  <%# A scan exists → report goes full width; upload collapses into a "Scan Again"
+      disclosure rendered inline with the masthead title (native <details>, no JS). %>
+  <% content_for :masthead_action do %>
+    <details class="hd-scan-again">
+      <summary class="fh-ui-button hd-btn-sm">📤 Scan Again</summary>
+      <div class="fh-ui-card hd-scan-panel">
+        <%= render "dashboards/upload", compact: true %>
+      </div>
+    </details>
+  <% end %>
+
+  <section class="fh-ui-card" aria-label="Scan report">
+    <%= render "dashboards/report", scan: @scan, vulnerabilities: @vulnerabilities %>
+  </section>
+<% else %>
+  <%# No scan yet → full-width upload hero, with the empty-state report below. %>
+  <section class="fh-ui-card" aria-label="Upload manifest">
+    <%= render "dashboards/upload", compact: false %>
+  </section>
+
+  <section class="fh-ui-card" aria-label="Scan report">
+    <%= render "dashboards/report", scan: nil, vulnerabilities: [] %>
+  </section>
+<% end %>
+
+<%= render "dashboards/roadmap" %>
