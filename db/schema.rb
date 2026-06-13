@@ -1,0 +1,42 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[8.1].define(version: 2026_06_13_000003) do
+  create_table "scans", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "error_message"
+    t.string "file_type"
+    t.string "filename"
+    t.text "raw_content"
+    t.string "status", default: "pending", null: false
+    t.integer "total_dependencies", default: 0, null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "vulnerabilities", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "current_version"
+    t.string "cve_id"
+    t.text "description"
+    t.string "fixed_version"
+    t.string "package_name"
+    t.text "remediation"
+    t.string "remediation_status", default: "idle", null: false
+    t.integer "scan_id", null: false
+    t.string "severity"
+    t.datetime "updated_at", null: false
+    t.index ["scan_id"], name: "index_vulnerabilities_on_scan_id"
+    t.index ["severity"], name: "index_vulnerabilities_on_severity"
+  end
+
+  add_foreign_key "vulnerabilities", "scans"
+end

@@ -1,0 +1,145 @@
+<%# The dynamic scan report. Switches on scan state. %>
+<% if scan.nil? %>
+  <div class="hd-empty">
+    <span class="hd-emoji" aria-hidden="true">🦴</span>
+    <h2>No scans yet</h2>
+    <p>Upload a <strong>Gemfile.lock</strong> or <strong>package.json</strong> above and HoundDog will sniff out vulnerable dependencies for you.</p>
+  </div>
+
+<% elsif scan.in_progress? %>
+  <div class="hd-empty">
+    <span class="fh-ui-spinner" aria-hidden="true"></span>
+    <h2 class="hd-block">Sniffing <span class="hd-code"><%= scan.filename %></span>…</h2>
+    <p>Status: <span class="fh-ui-badge primary"><%= scan.status %></span></p>
+    <p class="hd-muted">This page refreshes automatically — results will appear here when the audit finishes.</p>
+  </div>
+
+<% elsif scan.failed? %>
+  <div class="fh-ui-alert fh-ui-alert-error" role="alert">
+    <span class="fh-ui-alert-icon" aria-hidden="true">⚠️</span>
+    <div class="fh-ui-alert-content">
+      <p class="fh-ui-alert-title">Scan failed</p>
+      <p class="fh-ui-alert-text"><%= scan.error_message.presence || "The manifest could not be parsed." %></p>
+    </div>
+  </div>
+
+<% else %>
+  <%# Completed. %>
+  <div class="hd-report-head">
+    <div>
+      <h2>Report for <span class="hd-code"><%= scan.filename %></span></h2>
+      <p class="hd-report-meta"><%= scan.human_file_type %> · scanned <%= scan.updated_at.strftime("%b %-d, %Y at %H:%M") %></p>
+    </div>
+    <span class="fh-ui-badge hd-sev-low">Completed</span>
+  </div>
+
+  <%# Summary metrics: totals on top, severity breakdown in a row beneath. %>
+  <div class="hd-metrics hd-metrics-top">
+    <div class="hd-metric hd-metric--lg">
+      <div class="hd-metric-value"><%= scan.total_dependencies %></div>
+      <div class="hd-metric-label">Dependencies</div>
+    </div>
+    <div class="hd-metric hd-metric--lg">
+      <div class="hd-metric-value"><%= scan.total_vulnerabilities %></div>
+      <div class="hd-metric-label">Vulnerabilities</div>
+    </div>
+  </div>
+
+  <div class="hd-metrics hd-metrics-severity">
+    <% scan.severity_counts.each do |severity, count| %>
+      <div class="hd-metric hd-metric--<%= severity %>">
+        <div class="hd-metric-value"><%= count %></div>
+        <div class="hd-metric-label"><%= severity %></div>
+      </div>
+    <% end %>
+  </div>
+
+  <% if vulnerabilities.empty? %>
+    <div class="fh-ui-alert fh-ui-alert-success" role="status">
+      <span class="fh-ui-alert-icon" aria-hidden="true">✅</span>
+      <div class="fh-ui-alert-content">
+        <p class="fh-ui-alert-title">No known vulnerabilities found</p>
+        <p class="fh-ui-alert-text">Clean across <%= scan.total_dependencies %> dependencies. Good boy. 🐶</p>
+      </div>
+    </div>
+  <% else %>
+    <%# Bulk action bar. The select checkboxes in the table associate with this
+        form via form="hd-bulk-form", so no <form> is nested inside the table. %>
+    <div class="hd-report-head hd-block">
+      <p class="hd-muted" style="margin:0;">🤖 AI remediation runs locally via Ollama — no data leaves your machine. Tick rows to bulk-generate, or act per row.</p>
+      <div class="hd-bulk-actions">
+        <%= form_with url: remediate_selected_path(scan), method: :post, id: "hd-bulk-form" do %>
+          <%= submit_tag "🤖 Remediate selected", class: "fh-ui-button hd-btn-sm" %>
+        <% end %>
+        <%= button_to "🤖 Remediate all", remediate_scan_path(scan), class: "fh-ui-button hd-btn-sm" %>
+      </div>
+    </div>
+
+    <div class="fh-ui-table-responsive">
+      <table class="fh-ui-table fh-ui-table-hover">
+        <thead>
+          <tr>
+            <th>Severity</th>
+            <th>Package</th>
+            <th>Installed</th>
+            <th>Fixed in</th>
+            <th>Advisory</th>
+            <th>Description</th>
+            <th class="hd-actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% vulnerabilities.each do |vuln| %>
+            <tr>
+              <td><%= severity_badge(vuln.severity) %></td>
+              <td><strong><%= vuln.package_name %></strong></td>
+              <td><span class="hd-code"><%= vuln.current_version %></span></td>
+              <td><span class="hd-code"><%= vuln.fixed_version.presence || "—" %></span></td>
+              <td><span class="hd-code"><%= vuln.cve_id %></span></td>
+              <td><%= vuln.description %></td>
+              <td class="hd-actions">
+                <div class="hd-actions-row">
+                  <%# 1. Remediate (state-aware). When ready, opens the dialog below. %>
+                  <% if vuln.remediation_ready? %>
+                    <%= label_tag "rem-#{vuln.id}", "🤖 Fix", class: "fh-ui-button hd-btn-sm", title: "View AI remediation" %>
+                  <% elsif vuln.remediation_in_progress? %>
+                    <span class="fh-ui-button hd-btn-sm hd-btn-busy" title="Generating…">⏳ Fix</span>
+                  <% elsif vuln.remediation_failed? %>
+                    <%= button_to "🤖 Retry", remediate_vulnerability_path(vuln), class: "fh-ui-button hd-btn-sm", title: "Retry remediation" %>
+                  <% else %>
+                    <%= button_to "🤖 Fix", remediate_vulnerability_path(vuln), class: "fh-ui-button hd-btn-sm", title: "Generate AI remediation" %>
+                  <% end %>
+
+                  <%# 2. Download PDF report (orange, download icon). %>
+                  <%= link_to "⬇️ PDF", vulnerability_report_path(vuln), class: "fh-ui-button hd-btn-sm hd-btn-accent", title: "Download PDF report" %>
+
+                  <%# 3. Select for bulk remediation (associated with the bulk form). %>
+                  <%= check_box_tag "vulnerability_ids[]", vuln.id, false,
+                        form: "hd-bulk-form", class: "hd-select",
+                        aria: { label: "Select #{vuln.package_name} #{vuln.cve_id}" } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <%# CSS-only remediation dialogs (FatheadUI). Kept outside the table so the
+        markup stays valid; each trigger label above targets one by id. %>
+    <% vulnerabilities.select(&:remediation_ready?).each do |vuln| %>
+      <input type="checkbox" id="rem-<%= vuln.id %>" class="fh-ui-dialog-checkbox">
+      <div class="fh-ui-dialog">
+        <label for="rem-<%= vuln.id %>" class="fh-ui-close-overlay" aria-label="Close"></label>
+        <div class="fh-ui-dialog-content hd-fix-dialog">
+          <h3>🤖 <%= vuln.package_name %> · <%= vuln.cve_id %></h3>
+          <div class="hd-remediation-body"><%= vuln.remediation %></div>
+          <div class="popup-button-container">
+            <%= link_to "⬇️ Download PDF", vulnerability_report_path(vuln), class: "fh-ui-button hd-btn-sm" %>
+            <%= label_tag "rem-#{vuln.id}", "Close", class: "fh-ui-button hd-btn-sm" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
