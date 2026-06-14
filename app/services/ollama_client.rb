@@ -4,7 +4,7 @@ require "json"
 # OllamaClient
 # ------------
 # Thin wrapper over a locally running Ollama server's HTTP API. Uses only the
-# Ruby stdlib (Net::HTTP + JSON) — no extra gems. This powers HoundDog's
+# Ruby stdlib (Net::HTTP + JSON) — no extra gems. This powers Guardrail's
 # post-MVP "AI remediation" feature: given a vulnerability, ask a local
 # open-source model to write remediation guidance entirely on-device.
 #

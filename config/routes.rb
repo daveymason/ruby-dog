@@ -16,6 +16,6 @@ Rails.application.routes.draw do
   # Downloadable PDF report for a single vulnerability + how to patch it.
   get "vulnerabilities/:id/report" => "reports#vulnerability", as: :vulnerability_report
 
-  # Root is the HoundDog dashboard.
+  # Root is the Guardrail dashboard.
   root "dashboards#index"
 end

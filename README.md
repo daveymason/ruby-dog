@@ -1,7 +1,7 @@
-# 🐶 HoundDog — Automated Dependency Vulnerability Auditor
+# 🛡️ Guardrail — Automated Dependency Vulnerability Auditor
 
-HoundDog sniffs out known vulnerabilities in your project's dependencies.
-Upload a `Gemfile.lock` (RubyGems) or `package.json` (npm) and HoundDog parses
+Guardrail catches known vulnerabilities in your project's dependencies.
+Upload a `Gemfile.lock` (RubyGems) or `package.json` (npm) and Guardrail parses
 the manifest, matches each dependency against an advisory feed, and renders a
 clean report of the CVEs that affect you — split by severity.
 
@@ -24,7 +24,7 @@ Upload (form_with)                 ScansController#create
 AuditManifestJob (ActiveJob)        DashboardsController#index
   pending → processing              renders the latest scan:
   • parse manifest (native Ruby)      • empty state (no scans)
-  • match vs AdvisoryClient           • "sniffing…" + auto-refresh (in progress)
+  • match vs AdvisoryClient           • "scanning…" + auto-refresh (in progress)
   • insert Vulnerability rows         • summary tiles + CVE table (completed)
   → completed | failed
 ```
@@ -34,7 +34,7 @@ AuditManifestJob (ActiveJob)        DashboardsController#index
 - **`package.json`** → `JSON.parse`, merging `dependencies` + `devDependencies`.
 
 ### Advisory matching
-By default HoundDog queries the free [**OSV.dev**](https://osv.dev) API for real
+By default Guardrail queries the free [**OSV.dev**](https://osv.dev) API for real
 vulnerabilities via [`OsvClient`](app/services/osv_client.rb) (stdlib `Net::HTTP`,
 no key). It detects actual CVEs in any npm/RubyGems manifest and recommends the
 lowest fix above the installed version. **Privacy note:** this sends package
@@ -50,21 +50,63 @@ interchangeably.
 
 ## Getting started
 
+### Option A — Docker Compose (recommended, zero local Ruby)
+
+Everything a new dev needs in one command:
+
+```bash
+docker compose up --build
+# visit http://localhost:3000
+```
+
+This builds the dev image from [`Dockerfile.dev`](Dockerfile.dev), creates and
+migrates the SQLite database, and boots the server with your working tree
+bind-mounted (edit files on the host, no rebuild needed). Stop with `Ctrl-C`;
+`docker compose down` removes the containers, `docker compose down -v` also wipes
+the database volume.
+
+To also run the optional on-device AI remediation model, start the `ai` profile,
+which adds an [Ollama](https://ollama.com) sidecar:
+
+```bash
+cp .env.example .env                                  # optional: customise OLLAMA_MODEL
+docker compose --profile ai up --build
+docker compose exec ollama ollama pull k9/Doggo:3b    # first run only — downloads the model
+```
+
+### Option B — Local Ruby
+
+Requires Ruby `4.0.2` (see [`.ruby-version`](.ruby-version)).
+
 ```bash
 bundle install
-bin/rails db:create db:migrate
+bin/rails db:prepare
 bin/rails server
 # visit http://localhost:3000
 ```
 
-Try it with the bundled fixtures in [`samples/`](samples/):
-`samples/Gemfile.lock` and `samples/package.json`.
+### Try it out
+Use the bundled fixtures in [`samples/`](samples/) — `samples/Gemfile.lock` and
+`samples/package.json` — or upload your own manifest.
 
 ### Background jobs
-For the MVP the ActiveJob adapter is set to **`:async`** (in-process thread
-pool) in [`config/application.rb`](config/application.rb), so audits run without
-a separate worker. For production, switch to the bundled **Solid Queue** adapter
+The ActiveJob adapter is set to **`:async`** (in-process thread pool) in
+[`config/application.rb`](config/application.rb), so audits run without a
+separate worker. For production, switch to the bundled **Solid Queue** adapter
 and run `bin/jobs`.
+
+---
+
+## Running the tests
+
+Guardrail has a Minitest suite covering the models, services (`OsvClient`,
+`AdvisoryClient`), the audit job, and the controllers. The service/job tests
+stub HTTP so the suite never touches the network.
+
+```bash
+bin/rails test                                              # local
+docker compose run --rm -e RAILS_ENV=test web bin/rails test   # in Docker
+```
 
 ---
 

@@ -1,0 +1,52 @@
+require "test_helper"
+
+class ScansControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
+  def upload(filename, content)
+    file = Tempfile.new(filename)
+    file.write(content)
+    file.rewind
+    Rack::Test::UploadedFile.new(file.path, "text/plain", original_filename: filename)
+  end
+
+  test "uploading a Gemfile.lock creates a scan and enqueues the audit" do
+    assert_difference -> { Scan.count }, 1 do
+      assert_enqueued_with(job: AuditManifestJob) do
+        post scans_path, params: { manifest: upload("Gemfile.lock", "GEM\n") }
+      end
+    end
+
+    scan = Scan.recent.first
+    assert_equal "gemfile", scan.file_type
+    assert_equal "pending", scan.status
+    assert_redirected_to root_path(scan_id: scan.id)
+  end
+
+  test "uploading a package.json is detected as the npm ecosystem" do
+    post scans_path, params: { manifest: upload("package.json", "{}") }
+    assert_equal "package_json", Scan.recent.first.file_type
+  end
+
+  test "a missing file redirects back with an alert and creates nothing" do
+    assert_no_difference -> { Scan.count } do
+      post scans_path, params: {}
+    end
+    assert_redirected_to root_path
+    assert_equal "Please choose a Gemfile.lock or package.json to scan.", flash[:alert]
+  end
+
+  test "an unsupported file is rejected without creating a scan" do
+    assert_no_difference -> { Scan.count } do
+      post scans_path, params: { manifest: upload("notes.txt", "hello") }
+    end
+    assert_redirected_to root_path
+    assert_match(/Unsupported file/, flash[:alert])
+  end
+
+  test "show redirects to the dashboard for that scan" do
+    scan = create_scan
+    get scan_path(scan)
+    assert_redirected_to root_path(scan_id: scan.id)
+  end
+end

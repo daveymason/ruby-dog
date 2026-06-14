@@ -9,9 +9,9 @@
   <%# A scan exists → report goes full width; upload collapses into a "Scan Again"
       disclosure rendered inline with the masthead title (native <details>, no JS). %>
   <% content_for :masthead_action do %>
-    <details class="hd-scan-again">
-      <summary class="fh-ui-button hd-btn-sm">📤 Scan Again</summary>
-      <div class="fh-ui-card hd-scan-panel">
+    <details class="gr-scan-again">
+      <summary class="fh-ui-button gr-btn-sm">📤 Scan Again</summary>
+      <div class="fh-ui-card gr-scan-panel">
         <%= render "dashboards/upload", compact: true %>
       </div>
     </details>

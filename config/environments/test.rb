@@ -28,6 +28,11 @@ Rails.application.configure do
   # Disable request forgery protection in test environment.
   config.action_controller.allow_forgery_protection = false
 
+  # Use the in-memory test adapter so jobs are captured (not executed) during
+  # tests. This keeps the suite from making real OSV.dev / Ollama HTTP calls and
+  # lets us assert on enqueued jobs via ActiveJob::TestHelper.
+  config.active_job.queue_adapter = :test
+
   # Tell Action Mailer not to deliver emails to the real world.
   # The :test delivery method accumulates sent emails in the
   # ActionMailer::Base.deliveries array.

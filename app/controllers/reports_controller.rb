@@ -11,7 +11,7 @@ class ReportsController < ApplicationController
 
     pdf = build_pdf(vuln)
     send_data pdf.render,
-      filename: "hounddog-#{vuln.package_name}-#{vuln.cve_id}.pdf".parameterize + ".pdf",
+      filename: "guardrail-#{vuln.package_name}-#{vuln.cve_id}.pdf".parameterize + ".pdf",
       type: "application/pdf",
       disposition: "attachment"
   end
@@ -22,7 +22,7 @@ class ReportsController < ApplicationController
     pdf = Prawn::Document.new(page_size: "A4", margin: 48)
 
     pdf.fill_color "219EFF"
-    pdf.text "HoundDog", size: 20, style: :bold
+    pdf.text "Guardrail", size: 20, style: :bold
     pdf.fill_color "000000"
     pdf.text "Dependency Vulnerability Report", size: 11, color: "666666"
     pdf.move_down 16
@@ -56,10 +56,10 @@ class ReportsController < ApplicationController
       target = vuln.fixed_version.presence || "the latest patched release"
       pdf.text clean("Upgrade #{vuln.package_name} to #{target} or later, then re-audit."), size: 10, leading: 3
       pdf.move_down 6
-      pdf.text "Tip: generate AI remediation in HoundDog for step-by-step guidance.", size: 9, color: "888888", style: :italic
+      pdf.text "Tip: generate AI remediation in Guardrail for step-by-step guidance.", size: 9, color: "888888", style: :italic
     end
 
-    pdf.number_pages "HoundDog · generated <page> — not a substitute for vendor advisories",
+    pdf.number_pages "Guardrail · generated <page> — not a substitute for vendor advisories",
       at: [ 0, 0 ], size: 8, color: "AAAAAA", align: :center
     pdf
   end

@@ -1,7 +1,7 @@
 <%#
   Future roadmap (post-MVP). See README.md for the full write-up.
 
-  HoundDog's MVP ships the upload → parse → match → report loop. After the MVP
+  Guardrail's MVP ships the upload → parse → match → report loop. After the MVP
   the product scales toward:
 
     1. Local RAG remediation — an open-source model served via Ollama generates
@@ -12,9 +12,9 @@
     3. Multi-tenant enterprise dashboards — org-scoped views mapped directly to
        EU compliance frameworks such as NIS2.
 %>
-<details class="fh-ui-card hd-block">
+<details class="fh-ui-card gr-block">
   <summary style="cursor:pointer;font-weight:600;">🚧 Roadmap (post-MVP)</summary>
-  <ul class="hd-muted" style="line-height:1.6;margin-top:var(--fh-sm);">
+  <ul class="gr-muted" style="line-height:1.6;margin-top:var(--fh-sm);">
     <li><strong>✅ Local AI remediation (shipped)</strong> — an open-source model served via <code>Ollama</code> generates remediation guidance on-device. Drafting full git patches is next.</li>
     <li><strong>Scheduled monitoring</strong> — background jobs and repository webhooks continuously re-audit tracked repos and alert on newly disclosed CVEs.</li>
     <li><strong>Multi-tenant enterprise dashboards</strong> — org-scoped reporting mapped directly to EU compliance frameworks like <strong>NIS2</strong>.</li>

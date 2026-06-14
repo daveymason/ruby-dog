@@ -1,5 +1,5 @@
 /*
- * HoundDog supplemental styles.
+ * Guardrail supplemental styles.
  *
  * The heavy lifting — glassmorphism, hover-lift, microfeedbacks, typography —
  * comes from FatheadUI's own classes (fh-ui-card, fh-ui-button, fh-ui-table,
@@ -39,31 +39,31 @@
 .fh-ui-header p { animation: none !important; }
 
 /* 1. Page shell ---------------------------------------------------------- */
-.hd-shell {
+.gr-shell {
   max-width: 100%;
   margin: 0;
   padding: var(--fh-lg) var(--fh-xl) var(--fh-xxl);
 }
 
-.hd-masthead {
+.gr-masthead {
   display: flex;
   align-items: center;
   gap: var(--fh-md);
   margin-bottom: var(--fh-lg);
 }
-.hd-masthead .hd-logo { font-size: 2.2rem; line-height: 1; }
-.hd-masthead .fh-ui-main-title,
-.hd-masthead .fh-ui-subtitle { margin-bottom: 0; }
+.gr-masthead .gr-logo { font-size: 2.2rem; line-height: 1; }
+.gr-masthead .fh-ui-main-title,
+.gr-masthead .fh-ui-subtitle { margin-bottom: 0; }
 /* Dial the signature gradient title down to a sensible dashboard size. */
-.hd-masthead .fh-ui-main-title { font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.3rem); letter-spacing: 1px; }
-.hd-masthead .fh-ui-subtitle   { font-size: clamp(0.95rem, 0.8rem + 0.5vw, 1.2rem); }
+.gr-masthead .fh-ui-main-title { font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.3rem); letter-spacing: 1px; }
+.gr-masthead .fh-ui-subtitle   { font-size: clamp(0.95rem, 0.8rem + 0.5vw, 1.2rem); }
 
 /* Drag & drop upload zone ------------------------------------------------ */
-.hd-visually-hidden {
+.gr-visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
-.hd-dropzone {
+.gr-dropzone {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; gap: 4px;
   padding: var(--fh-lg);
@@ -74,42 +74,42 @@
   margin-bottom: var(--fh-md);
   transition: var(--fh-transition);
 }
-.hd-dropzone:hover { border-color: var(--fh-primary); transform: translateY(-2px); }
-.hd-dropzone.is-dragover {
+.gr-dropzone:hover { border-color: var(--fh-primary); transform: translateY(-2px); }
+.gr-dropzone.is-dragover {
   border-color: var(--fh-primary);
   background: rgba(var(--fh-primary-rgb), 0.08);
   transform: translateY(-2px);
   box-shadow: 0 6px 18px var(--fh-glow);
 }
-.hd-dropzone.has-file { border-style: solid; border-color: var(--fh-success); }
-.hd-dropzone-icon { font-size: 2rem; }
-.hd-dropzone-text { font-size: calc(var(--fh-base) * 0.95); }
-.hd-dropzone-sub  { color: var(--fh-text-tertiary); font-size: calc(var(--fh-base) * 0.8); }
-.hd-dropzone-file { color: var(--fh-success); font-weight: 600; margin-top: 4px; }
+.gr-dropzone.has-file { border-style: solid; border-color: var(--fh-success); }
+.gr-dropzone-icon { font-size: 2rem; }
+.gr-dropzone-text { font-size: calc(var(--fh-base) * 0.95); }
+.gr-dropzone-sub  { color: var(--fh-text-tertiary); font-size: calc(var(--fh-base) * 0.8); }
+.gr-dropzone-file { color: var(--fh-success); font-weight: 600; margin-top: 4px; }
 
 /* 2. 33 / 66 columns ----------------------------------------------------- */
 /* fh-ui-two-columns makes children flex:1 (50/50). We re-weight to 1:2. */
-.hd-col-left  { flex: 1 1 0; }
-.hd-col-right { flex: 2 1 0; }
+.gr-col-left  { flex: 1 1 0; }
+.gr-col-right { flex: 2 1 0; }
 
 /* 3. Severity badges ----------------------------------------------------- */
 /* Ride on .fh-ui-badge (keeps its hover-lift + glass shadow), recolour with
    FatheadUI's semantic palette so the look stays native to the kit. */
-.fh-ui-badge.hd-sev-critical { background: var(--fh-error);   color: #fff; border-color: transparent; }
-.fh-ui-badge.hd-sev-high     { background: var(--fh-accent);  color: #fff; border-color: transparent; }
-.fh-ui-badge.hd-sev-medium   { background: var(--fh-warning); color: #1a1205; border-color: transparent; }
-.fh-ui-badge.hd-sev-low      { background: var(--fh-success); color: #fff; border-color: transparent; }
+.fh-ui-badge.gr-sev-critical { background: var(--fh-error);   color: #fff; border-color: transparent; }
+.fh-ui-badge.gr-sev-high     { background: var(--fh-accent);  color: #fff; border-color: transparent; }
+.fh-ui-badge.gr-sev-medium   { background: var(--fh-warning); color: #1a1205; border-color: transparent; }
+.fh-ui-badge.gr-sev-low      { background: var(--fh-success); color: #fff; border-color: transparent; }
 
 /* 4. Summary metric tiles ----------------------------------------------- */
-.hd-metrics { display: grid; gap: var(--fh-sm); }
+.gr-metrics { display: grid; gap: var(--fh-sm); }
 /* Totals on top (2 wide), severity breakdown in one row of 4 beneath. */
-.hd-metrics-top      { grid-template-columns: repeat(2, 1fr); margin: var(--fh-md) 0 var(--fh-sm); }
-.hd-metrics-severity { grid-template-columns: repeat(4, 1fr); margin: 0 0 var(--fh-lg); }
-.hd-metric--lg .hd-metric-value { font-size: calc(var(--fh-xl) * 1.25); }
+.gr-metrics-top      { grid-template-columns: repeat(2, 1fr); margin: var(--fh-md) 0 var(--fh-sm); }
+.gr-metrics-severity { grid-template-columns: repeat(4, 1fr); margin: 0 0 var(--fh-lg); }
+.gr-metric--lg .gr-metric-value { font-size: calc(var(--fh-xl) * 1.25); }
 @media (max-width: 640px) {
-  .hd-metrics-severity { grid-template-columns: repeat(2, 1fr); }
+  .gr-metrics-severity { grid-template-columns: repeat(2, 1fr); }
 }
-.hd-metric {
+.gr-metric {
   background: var(--fh-glass-bg);
   border: 1px solid var(--fh-glass-border);
   border-radius: var(--fh-radius);
@@ -117,62 +117,62 @@
   box-shadow: 0 2px 5px var(--fh-shadow);
   transition: var(--fh-transition);
 }
-.hd-metric:hover { transform: translateY(-3px); box-shadow: 0 6px 16px var(--fh-shadow); }
-.hd-metric .hd-metric-value { font-size: var(--fh-xl); font-weight: 700; line-height: 1.1; }
-.hd-metric .hd-metric-label {
+.gr-metric:hover { transform: translateY(-3px); box-shadow: 0 6px 16px var(--fh-shadow); }
+.gr-metric .gr-metric-value { font-size: var(--fh-xl); font-weight: 700; line-height: 1.1; }
+.gr-metric .gr-metric-label {
   color: var(--fh-text-tertiary);
   font-size: calc(var(--fh-base) * 0.72);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-top: 2px;
 }
-.hd-metric--critical .hd-metric-value { color: var(--fh-error); }
-.hd-metric--high     .hd-metric-value { color: var(--fh-accent); }
-.hd-metric--medium   .hd-metric-value { color: var(--fh-warning); }
-.hd-metric--low      .hd-metric-value { color: var(--fh-success); }
+.gr-metric--critical .gr-metric-value { color: var(--fh-error); }
+.gr-metric--high     .gr-metric-value { color: var(--fh-accent); }
+.gr-metric--medium   .gr-metric-value { color: var(--fh-warning); }
+.gr-metric--low      .gr-metric-value { color: var(--fh-success); }
 
 /* Misc helpers ----------------------------------------------------------- */
-.hd-empty { text-align: center; padding: var(--fh-xxl) var(--fh-md); }
-.hd-empty .hd-emoji { font-size: 3.5rem; display: block; margin-bottom: var(--fh-sm); }
-.hd-empty p { color: var(--fh-text-tertiary); max-width: 460px; margin: var(--fh-xs) auto 0; }
+.gr-empty { text-align: center; padding: var(--fh-xxl) var(--fh-md); }
+.gr-empty .gr-emoji { font-size: 3.5rem; display: block; margin-bottom: var(--fh-sm); }
+.gr-empty p { color: var(--fh-text-tertiary); max-width: 460px; margin: var(--fh-xs) auto 0; }
 
-.hd-report-head { display: flex; justify-content: space-between; align-items: center; gap: var(--fh-md); flex-wrap: wrap; }
-.hd-report-head h2 { margin: 0; }
-.hd-report-meta { color: var(--fh-text-tertiary); font-size: calc(var(--fh-base) * 0.85); margin-top: 2px; }
+.gr-report-head { display: flex; justify-content: space-between; align-items: center; gap: var(--fh-md); flex-wrap: wrap; }
+.gr-report-head h2 { margin: 0; }
+.gr-report-meta { color: var(--fh-text-tertiary); font-size: calc(var(--fh-base) * 0.85); margin-top: 2px; }
 
-.hd-block { margin-top: var(--fh-md); }
-.hd-file-field { margin-bottom: var(--fh-md); }
-.hd-w-full { width: 100%; }
-.hd-code { font-family: var(--fh-font-mono, monospace); background: rgba(var(--fh-primary-rgb), 0.12); padding: 0.05em 0.4em; border-radius: 6px; }
-.hd-muted { color: var(--fh-text-tertiary); }
+.gr-block { margin-top: var(--fh-md); }
+.gr-file-field { margin-bottom: var(--fh-md); }
+.gr-w-full { width: 100%; }
+.gr-code { font-family: var(--fh-font-mono, monospace); background: rgba(var(--fh-primary-rgb), 0.12); padding: 0.05em 0.4em; border-radius: 6px; }
+.gr-muted { color: var(--fh-text-tertiary); }
 
 /* Actions column + bulk bar --------------------------------------------- */
 /* A compact button variant (FatheadUI's default is 44px tall). */
-.hd-btn-sm { min-height: 0; padding: var(--fh-xs) var(--fh-sm); font-size: calc(var(--fh-base) * 0.8); }
+.gr-btn-sm { min-height: 0; padding: var(--fh-xs) var(--fh-sm); font-size: calc(var(--fh-base) * 0.8); }
 
-.hd-bulk-actions { display: flex; gap: var(--fh-xs); align-items: center; }
-.hd-bulk-actions form { margin: 0; }
+.gr-bulk-actions { display: flex; gap: var(--fh-xs); align-items: center; }
+.gr-bulk-actions form { margin: 0; }
 
-.hd-actions-col { width: 1%; white-space: nowrap; text-align: right; }
-.hd-actions-row {
+.gr-actions-col { width: 1%; white-space: nowrap; text-align: right; }
+.gr-actions-row {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--fh-xs);
 }
-.hd-actions-row form { margin: 0; display: inline-flex; }
-.hd-select { width: 18px; height: 18px; margin-left: var(--fh-xs); cursor: pointer; accent-color: var(--fh-primary); }
+.gr-actions-row form { margin: 0; display: inline-flex; }
+.gr-select { width: 18px; height: 18px; margin-left: var(--fh-xs); cursor: pointer; accent-color: var(--fh-primary); }
 
 /* Orange button variant (used for the PDF download, to differ from blue Fix). */
-.hd-btn-accent { background: var(--fh-accent); box-shadow: 0 2px 12px rgba(var(--fh-accent-rgb), 0.4); }
+.gr-btn-accent { background: var(--fh-accent); box-shadow: 0 2px 12px rgba(var(--fh-accent-rgb), 0.4); }
 /* Non-interactive "busy" button look while a remediation is generating. */
-.hd-btn-busy { background: var(--fh-text-tertiary); cursor: default; box-shadow: none; }
+.gr-btn-busy { background: var(--fh-text-tertiary); cursor: default; box-shadow: none; }
 
 /* Remediation dialog (FatheadUI CSS-only modal) ------------------------- */
-.hd-fix-dialog { text-align: left; width: min(640px, 92vw); }
-.hd-fix-dialog h3 { justify-content: flex-start; }
-.hd-fix-dialog .popup-button-container { justify-content: flex-end; gap: var(--fh-sm); margin-top: var(--fh-md); }
-.hd-remediation-body {
+.gr-fix-dialog { text-align: left; width: min(640px, 92vw); }
+.gr-fix-dialog h3 { justify-content: flex-start; }
+.gr-fix-dialog .popup-button-container { justify-content: flex-end; gap: var(--fh-sm); margin-top: var(--fh-md); }
+.gr-remediation-body {
   white-space: pre-wrap;
   padding: var(--fh-sm) var(--fh-md);
   border-left: 3px solid var(--fh-success);
@@ -198,11 +198,11 @@
 .fh-ui-table td { vertical-align: top; }
 
 /* "Scan Again" disclosure (inline, right side of the masthead) ----------- */
-.hd-masthead-action { margin-left: auto; }
-.hd-scan-again { position: relative; }
-.hd-scan-again > summary { list-style: none; display: inline-flex; }
-.hd-scan-again > summary::-webkit-details-marker { display: none; }
-.hd-scan-panel {
+.gr-masthead-action { margin-left: auto; }
+.gr-scan-again { position: relative; }
+.gr-scan-again > summary { list-style: none; display: inline-flex; }
+.gr-scan-again > summary::-webkit-details-marker { display: none; }
+.gr-scan-panel {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
@@ -212,12 +212,12 @@
 }
 
 /* Upload form (hero + compact panel) ------------------------------------ */
-.hd-upload { display: flex; flex-wrap: wrap; gap: var(--fh-lg); align-items: center; }
-.hd-upload-intro { flex: 1 1 240px; }
-.hd-upload-intro h2 { margin-top: 0; }
-.hd-upload-form { flex: 2 1 360px; display: flex; flex-direction: column; }
-.hd-upload-submit { align-self: flex-start; }
+.gr-upload { display: flex; flex-wrap: wrap; gap: var(--fh-lg); align-items: center; }
+.gr-upload-intro { flex: 1 1 240px; }
+.gr-upload-intro h2 { margin-top: 0; }
+.gr-upload-form { flex: 2 1 360px; display: flex; flex-direction: column; }
+.gr-upload-submit { align-self: flex-start; }
 /* Compact variant (inside the Scan Again panel): stack vertically. */
-.hd-upload--compact { flex-direction: column; align-items: stretch; gap: var(--fh-sm); }
-.hd-upload--compact .hd-upload-submit { align-self: stretch; }
+.gr-upload--compact { flex-direction: column; align-items: stretch; gap: var(--fh-sm); }
+.gr-upload--compact .gr-upload-submit { align-self: stretch; }
 

@@ -1,18 +1,18 @@
 <%# Upload form, reused for the first-run hero and the "Scan Again" panel. %>
-<div class="hd-upload<%= " hd-upload--compact" if local_assigns[:compact] %>">
-  <div class="hd-upload-intro">
+<div class="gr-upload<%= " gr-upload--compact" if local_assigns[:compact] %>">
+  <div class="gr-upload-intro">
     <h2>Scan a manifest</h2>
-    <p class="hd-muted">Upload a <strong>Gemfile.lock</strong> or <strong>package.json</strong> to audit its dependencies against live OSV.dev advisories.</p>
+    <p class="gr-muted">Upload a <strong>Gemfile.lock</strong> or <strong>package.json</strong> to audit its dependencies against live OSV.dev advisories.</p>
   </div>
 
-  <%= form_with url: scans_path, method: :post, multipart: true, class: "hd-upload-form", id: "hd-scan-form" do |f| %>
+  <%= form_with url: scans_path, method: :post, multipart: true, class: "gr-upload-form", id: "gr-scan-form" do |f| %>
     <%# The label IS the drop zone — clicking it opens the picker, and the tiny
         vanilla script below assigns dropped files to the input. %>
-    <label class="hd-dropzone" id="hd-dropzone" for="manifest">
-      <span class="hd-dropzone-icon" aria-hidden="true">📥</span>
-      <span class="hd-dropzone-text"><strong>Drag &amp; drop</strong> a Gemfile.lock or package.json</span>
-      <span class="hd-dropzone-sub">or click to browse</span>
-      <span class="hd-dropzone-file" id="hd-filename" hidden></span>
+    <label class="gr-dropzone" id="gr-dropzone" for="manifest">
+      <span class="gr-dropzone-icon" aria-hidden="true">📥</span>
+      <span class="gr-dropzone-text"><strong>Drag &amp; drop</strong> a Gemfile.lock or package.json</span>
+      <span class="gr-dropzone-sub">or click to browse</span>
+      <span class="gr-dropzone-file" id="gr-filename" hidden></span>
     </label>
 
     <%# Hint common manifest types, but include text/* so GTK doesn't hide
@@ -21,18 +21,18 @@
     <%= f.file_field :manifest,
           id: "manifest",
           accept: ".lock,.json,application/json,text/plain",
-          class: "hd-visually-hidden" %>
+          class: "gr-visually-hidden" %>
 
-    <%= f.submit "Run audit 🔎", class: "fh-ui-button hd-upload-submit" %>
+    <%= f.submit "Run audit 🔎", class: "fh-ui-button gr-upload-submit" %>
   <% end %>
 </div>
 
 <%# Minimal vanilla JS: the only script in the app. Drag-and-drop + filename. %>
 <script>
   (function () {
-    var dz    = document.getElementById("hd-dropzone");
+    var dz    = document.getElementById("gr-dropzone");
     var input = document.getElementById("manifest");
-    var name  = document.getElementById("hd-filename");
+    var name  = document.getElementById("gr-filename");
     if (!dz || !input) return;
 
     function showName() {
