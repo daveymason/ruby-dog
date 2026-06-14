@@ -211,6 +211,75 @@
   margin-bottom: 0;
 }
 
+/* Report head actions (SBOM download + status badge) -------------------- */
+.gr-report-head-actions { display: flex; align-items: center; gap: var(--fh-sm); }
+
+/* CSS-only tabs ---------------------------------------------------------- */
+/* FatheadUI ships the tab *look* (.fh-ui-tabs / -nav / -tab-item / -tab-pane)
+   and a hidden-input class (.fh-ui-css-tab-input), but NOT the :checked rules
+   that actually switch panes — that's left to JS via an `.active` class. We add
+   the wiring here so the tabs work with zero JavaScript: three sibling radios
+   precede the nav + content, so `:checked ~` can light the active label and
+   reveal the matching pane. (See the FatheadUI notes in instructions.md.) */
+#gr-tab-vuln:checked        ~ .fh-ui-tabs-nav label[for="gr-tab-vuln"],
+#gr-tab-remediation:checked ~ .fh-ui-tabs-nav label[for="gr-tab-remediation"],
+#gr-tab-compliance:checked  ~ .fh-ui-tabs-nav label[for="gr-tab-compliance"] {
+  background: var(--fh-glass-bg);
+  border: 1px solid var(--fh-glass-border);
+  border-bottom-color: transparent;
+  color: var(--fh-primary);
+  font-weight: 600;
+}
+#gr-tab-vuln:checked        ~ .fh-ui-tabs-content #gr-pane-vuln,
+#gr-tab-remediation:checked ~ .fh-ui-tabs-content #gr-pane-remediation,
+#gr-tab-compliance:checked  ~ .fh-ui-tabs-content #gr-pane-compliance {
+  display: block;
+}
+/* Keyboard users still focus the hidden radio; show a ring on its label. */
+.fh-ui-css-tab-input:focus-visible ~ .fh-ui-tabs-nav label[for] { outline: none; }
+#gr-tab-vuln:focus-visible        ~ .fh-ui-tabs-nav label[for="gr-tab-vuln"],
+#gr-tab-remediation:focus-visible ~ .fh-ui-tabs-nav label[for="gr-tab-remediation"],
+#gr-tab-compliance:focus-visible  ~ .fh-ui-tabs-nav label[for="gr-tab-compliance"] {
+  outline: 2px solid var(--fh-primary);
+  outline-offset: 2px;
+}
+.gr-tab-count {
+  display: inline-block; min-width: 1.4em; padding: 0 0.4em;
+  border-radius: 999px; background: rgba(var(--fh-primary-rgb), 0.16);
+  font-size: 0.78em; font-weight: 700; text-align: center;
+}
+
+/* Remediation tab -------------------------------------------------------- */
+.gr-rem-item {
+  border: 1px solid var(--fh-glass-border);
+  border-radius: var(--fh-radius);
+  padding: var(--fh-sm) var(--fh-md);
+  margin-bottom: var(--fh-sm);
+  background: var(--fh-glass-bg);
+}
+.gr-rem-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--fh-xs); margin-bottom: var(--fh-xs); }
+.gr-rem-versions { margin-left: auto; }
+.gr-rem-step { margin: var(--fh-xs) 0; font-size: calc(var(--fh-base) * 0.92); }
+.gr-rem-actions { display: flex; gap: var(--fh-xs); margin-top: var(--fh-xs); }
+.gr-rem-actions form { margin: 0; display: inline-flex; }
+
+/* Compliance tab (NIS2 article mapping) --------------------------------- */
+.gr-nis2 {
+  border-left: 3px solid var(--fh-primary);
+  padding: var(--fh-xs) var(--fh-md);
+  margin-bottom: var(--fh-sm);
+  background: rgba(var(--fh-primary-rgb), 0.05);
+  border-radius: 0 var(--fh-radius) var(--fh-radius) 0;
+}
+.gr-nis2-title { margin: 0 0 var(--fh-xs); font-size: calc(var(--fh-base) * 0.98); }
+.gr-nis2-clause {
+  margin: 0 0 var(--fh-xs); padding-left: var(--fh-sm);
+  border-left: 2px solid var(--fh-glass-border);
+  color: var(--fh-text-secondary); font-style: italic;
+  font-size: calc(var(--fh-base) * 0.88);
+}
+.gr-nis2-rel { margin: 0; font-size: calc(var(--fh-base) * 0.88); color: var(--fh-text-tertiary); }
+
 /* Upload form (hero + compact panel) ------------------------------------ */
 .gr-upload { display: flex; flex-wrap: wrap; gap: var(--fh-lg); align-items: center; }
 .gr-upload-intro { flex: 1 1 240px; }

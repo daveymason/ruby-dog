@@ -19,31 +19,10 @@ class AuditManifestJobTest < ActiveSupport::TestCase
        2.4.0
   LOCK
 
-  PACKAGE_JSON = {
-    "dependencies" => { "lodash" => "4.17.11" },
-    "devDependencies" => { "left-pad" => "1.0.0" }
-  }.to_json
-
   # A stand-in OSV client that always fails, forcing the offline fallback path.
   class FailingOsv
     def initialize(*) = nil
     def advisories_for(*) = raise(OsvClient::Error, "offline in tests")
-  end
-
-  test "parses a Gemfile.lock into name/version/ecosystem rows" do
-    deps = AuditManifestJob.new.send(:parse_gemfile_lock, GEMFILE_LOCK)
-    names = deps.map { |d| d[:name] }
-    assert_includes names, "nokogiri"
-    assert_includes names, "rack"
-    assert deps.all? { |d| d[:ecosystem] == "rubygems" }
-    assert_equal "1.13.0", deps.find { |d| d[:name] == "nokogiri" }[:version]
-  end
-
-  test "parses package.json merging dependencies and devDependencies" do
-    deps = AuditManifestJob.new.send(:parse_package_json, PACKAGE_JSON)
-    names = deps.map { |d| d[:name] }
-    assert_equal %w[left-pad lodash].sort, names.sort
-    assert deps.all? { |d| d[:ecosystem] == "npm" }
   end
 
   test "records vulnerabilities and completes the scan (offline fallback)" do

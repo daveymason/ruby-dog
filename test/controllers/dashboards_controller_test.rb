@@ -32,4 +32,35 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     get root_path(scan_id: 999_999)
     assert_response :success
   end
+
+  test "a completed report renders the three tabs and the SBOM download" do
+    scan = create_scan(filename: "Gemfile.lock")
+    create_vulnerability(scan, severity: "high", cve_id: "CVE-2022-23437")
+
+    get root_path(scan_id: scan.id)
+    assert_response :success
+
+    # Tab nav + panes (CSS-only, radio-driven).
+    assert_select "input#gr-tab-vuln[checked]"
+    assert_select "label[for=?]", "gr-tab-vuln", text: /Vulnerabilities/
+    assert_select "label[for=?]", "gr-tab-remediation", text: /Remediation/
+    assert_select "label[for=?]", "gr-tab-compliance", text: /Compliance/
+    assert_select "#gr-pane-vuln table.fh-ui-table"
+    assert_select "#gr-pane-remediation .gr-rem-item"
+
+    # Compliance pane cites the exact NIS2 clause.
+    assert_select "#gr-pane-compliance", text: /Article 21\(2\)\(e\)/
+    assert_select "#gr-pane-compliance", text: /Directive \(EU\) 2022\/2555/
+
+    # SBOM download link.
+    assert_select "a[href=?]", scan_sbom_path(scan)
+  end
+
+  test "the compliance tab adds Article 23 only for high/critical findings" do
+    low = create_scan(filename: "low.lock")
+    create_vulnerability(low, severity: "low", cve_id: "L1")
+    get root_path(scan_id: low.id)
+    assert_select "#gr-pane-compliance", text: /Article 21\(2\)\(d\)/
+    assert_select "#gr-pane-compliance", { text: /Article 23/, count: 0 }
+  end
 end

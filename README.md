@@ -3,7 +3,8 @@
 Guardrail catches known vulnerabilities in your project's dependencies.
 Upload a `Gemfile.lock` (RubyGems) or `package.json` (npm) and Guardrail parses
 the manifest, matches each dependency against an advisory feed, and renders a
-clean report of the CVEs that affect you — split by severity.
+clean report of the CVEs that affect you — split by severity, with remediation
+steps, a **CycloneDX SBOM export**, and a **NIS2 compliance mapping**.
 
 Built with **Rails 8.1** (≥ 7.2), **SQLite3**, server-rendered HTML, and the
 **FatheadUI** CSS framework. There is effectively **no JavaScript**: the live
@@ -45,6 +46,52 @@ If OSV is unreachable, the audit transparently falls back to
 well-known CVEs (`actionpack`, `nokogiri`, `express`, `lodash`, …). Both expose
 the same `advisories_for(name, version)` interface, so the job uses them
 interchangeably.
+
+---
+
+## The report
+
+A completed scan shows summary tiles (dependencies, vulnerabilities, severity
+breakdown), then three tabs above the detail — all rendered server-side and
+switched with **zero JavaScript** (CSS-only, radio-driven):
+
+| Tab | What it shows |
+|-----|----------------|
+| 🛡️ **Vulnerabilities** | The findings table — package, installed/fixed version, advisory, severity, with per-row AI remediation + PDF export. |
+| 🤖 **Remediation** | The recommended fix for each finding: the plain upgrade step, plus on-device AI guidance (Risk / Fix / Verify) when generated. |
+| 📋 **Compliance** | The exact **NIS2** clauses this audit produces evidence for (see below). |
+
+### SBOM export (CycloneDX) — `⬇️ SBOM`
+
+Every completed report can download a **[CycloneDX 1.5](https://cyclonedx.org)**
+SBOM of all third-party packages via
+[`SbomGenerator`](app/services/sbom_generator.rb). CycloneDX is the OWASP SBOM
+standard built for security: the export carries both the component inventory
+(with [purls](https://github.com/package-url/purl-spec)) **and** a
+`vulnerabilities` array linking each known CVE back to the component it affects —
+the supply-chain evidence NIS2 asks for, in one machine-readable artifact.
+
+```
+GET /scans/:id/sbom  →  application/vnd.cyclonedx+json
+```
+
+### NIS2 compliance mapping
+
+The **Compliance** tab maps Guardrail's output onto the operative clauses of the
+**NIS2 Directive — [Directive (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj)**,
+via [`Nis2Mapping`](app/services/nis2_mapping.rb). Rather than a vague "helps with
+NIS2" claim, it quotes the exact article text and explains *why* a dependency
+audit is evidence for it:
+
+- **Article 21(2)(d)** — supply chain security (the dependency inventory + SBOM).
+- **Article 21(2)(e)** — vulnerability handling and disclosure (the OSV matching).
+- **Article 21(2)(a)** — risk analysis (severity ranking).
+- **Article 21(2)(f)** — assessing measure effectiveness (re-scan after a fix).
+- **Article 23** — reporting obligations (surfaced only when critical/high
+  findings exist — the 24h/72h notification candidates).
+
+> ⚠️ This is engineering evidence to support a compliance process, not legal
+> advice or a certification of NIS2 conformance.
 
 ---
 
@@ -131,9 +178,11 @@ The MVP ships the upload → parse → match → report loop.
 1. ✅ **Local AI remediation (Ollama)** — *shipped.* For any finding, a local
    open-source model writes Risk/Fix/Verify remediation guidance entirely
    on-device. See below.
-2. 🚧 **Scheduled monitoring** — background jobs and repository **webhooks**
+2. ✅ **SBOM export + NIS2 mapping** — *shipped.* CycloneDX SBOM download and the
+   Compliance tab mapping findings to NIS2 article clauses (see above).
+3. 🚧 **Scheduled monitoring** — background jobs and repository **webhooks**
    continuously re-audit tracked repos and alert on newly disclosed CVEs.
-3. 🚧 **Multi-tenant enterprise dashboards** — org-scoped reporting mapped
+4. 🚧 **Multi-tenant enterprise dashboards** — org-scoped reporting mapped
    directly to EU compliance frameworks such as **NIS2**.
 
 ### AI remediation (Ollama)

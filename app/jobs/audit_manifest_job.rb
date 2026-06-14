@@ -1,11 +1,9 @@
-require "bundler"
-require "json"
-
 # AuditManifestJob
 # ----------------
 # Runs asynchronously after a manifest is uploaded. It parses the stored file
-# text with native Ruby, asks the AdvisoryClient which dependencies are
-# vulnerable, persists the findings, and flips the scan to "completed".
+# text with native Ruby (via ManifestParser), asks the AdvisoryClient which
+# dependencies are vulnerable, persists the findings, and flips the scan to
+# "completed".
 #
 # Flow: pending -> processing -> completed | failed
 class AuditManifestJob < ApplicationJob
@@ -15,7 +13,7 @@ class AuditManifestJob < ApplicationJob
     scan = Scan.find(scan_id)
     scan.update!(status: "processing")
 
-    dependencies = parse_dependencies(scan)
+    dependencies = ManifestParser.new(scan.file_type, scan.raw_content).dependencies
     record_vulnerabilities(scan, dependencies)
 
     scan.update!(status: "completed", total_dependencies: dependencies.size)
@@ -25,43 +23,6 @@ class AuditManifestJob < ApplicationJob
   end
 
   private
-
-  # Returns [{ name:, version:, ecosystem: }, ...] for the manifest.
-  def parse_dependencies(scan)
-    case scan.file_type
-    when "gemfile"      then parse_gemfile_lock(scan.raw_content)
-    when "package_json" then parse_package_json(scan.raw_content)
-    else
-      raise ArgumentError, "Unsupported file_type: #{scan.file_type.inspect}"
-    end
-  end
-
-  # --- Gemfile.lock -------------------------------------------------------
-  # Bundler::LockfileParser is the canonical, native parser. We fall back to a
-  # simple regex sweep if the lockfile is malformed enough to raise.
-  def parse_gemfile_lock(content)
-    parser = Bundler::LockfileParser.new(content)
-    parser.specs.map do |spec|
-      { name: spec.name, version: spec.version.to_s, ecosystem: "rubygems" }
-    end
-  rescue StandardError
-    content.to_s.scan(/^\s{4}([a-zA-Z0-9\-_]+) \(([^)]+)\)/).map do |name, version|
-      { name: name, version: version, ecosystem: "rubygems" }
-    end
-  end
-
-  # --- package.json -------------------------------------------------------
-  # Merges dependencies + devDependencies into one list of npm packages.
-  def parse_package_json(content)
-    data = JSON.parse(content.to_s)
-    deps = {}
-    deps.merge!(data["dependencies"])    if data["dependencies"].is_a?(Hash)
-    deps.merge!(data["devDependencies"]) if data["devDependencies"].is_a?(Hash)
-
-    deps.map do |name, version|
-      { name: name, version: version.to_s, ecosystem: "npm" }
-    end
-  end
 
   # Match each dependency against the advisory feed and store any hits.
   # A scan is single-ecosystem, so one OSV client serves every dependency.

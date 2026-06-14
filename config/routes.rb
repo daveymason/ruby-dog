@@ -16,6 +16,9 @@ Rails.application.routes.draw do
   # Downloadable PDF report for a single vulnerability + how to patch it.
   get "vulnerabilities/:id/report" => "reports#vulnerability", as: :vulnerability_report
 
+  # Downloadable CycloneDX SBOM of every third-party package in a scan (NIS2).
+  get "scans/:id/sbom" => "sboms#show", as: :scan_sbom
+
   # Root is the Guardrail dashboard.
   root "dashboards#index"
 end
