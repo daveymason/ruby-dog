@@ -22,4 +22,5 @@ jobs:
           bundle exec rubocop
           bundle exec bundler-audit check
           bundle exec brakeman --no-pager --exit-on-warn
-          bin/rails db:prepare test
+          bin/rails db:prepare
+          bin/rails test
