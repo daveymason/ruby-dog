@@ -36,12 +36,14 @@
           <p class="fh-ui-subtitle">Automated Dependency Vulnerability &amp; Compliance Auditor</p>
         </div>
         <div class="gr-masthead-action">
-          <%= link_to "🛡️ Dashboard", root_path, class: "fh-ui-button gr-btn-sm ghost" %>
-          <%= link_to "📁 Projects", projects_path, class: "fh-ui-button gr-btn-sm ghost" %>
-          <%= link_to "📋 Compliance", compliance_path, class: "fh-ui-button gr-btn-sm ghost" %>
+          <nav class="gr-nav-pills" aria-label="Primary navigation">
+            <%= link_to "Dashboard", root_path, class: "gr-nav-pill #{'is-active' if current_page?(root_path)}" %>
+            <%= link_to "Projects", projects_path, class: "gr-nav-pill #{'is-active' if controller_name == 'projects'}" %>
+            <%= link_to "Compliance", compliance_path, class: "gr-nav-pill #{'is-active' if controller_name == 'compliance'}" %>
+          </nav>
           <%= yield :masthead_action %>
           <% if authentication_enabled? && authenticated? %>
-            <%= button_to "Sign out", session_path, method: :delete, class: "fh-ui-button gr-btn-sm gr-btn-muted" %>
+            <%= button_to "Sign out", session_path, method: :delete, class: "fh-ui-button gr-btn-sm ghost" %>
           <% end %>
         </div>
       </header>

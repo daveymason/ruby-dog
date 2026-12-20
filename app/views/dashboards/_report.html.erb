@@ -27,26 +27,29 @@
   <%# Completed. %>
   <div class="gr-report-head">
     <div>
-      <h2>
-        Report for <span class="gr-code"><%= scan.filename %></span>
+      <h2 class="gr-report-title-row">
+        <span>Report for</span>
+        <span class="gr-code"><%= scan.filename %></span>
         <% if scan.project %>
           <span class="fh-ui-badge primary"><%= scan.project.name %></span>
         <% end %>
+        <span class="fh-ui-badge gr-sev-low">Completed</span>
       </h2>
       <p class="gr-report-meta"><%= scan.human_file_type %> · scanned <%= scan.updated_at.strftime("%b %-d, %Y at %H:%M") %></p>
     </div>
     <div class="gr-report-head-actions">
-      <%= link_to "⬇️ Audit PDF", scan_report_path(scan), class: "fh-ui-button gr-btn-sm gr-btn-accent",
+      <%= link_to "Audit PDF", scan_report_path(scan), class: "fh-ui-button gr-btn-sm gr-btn-accent",
             title: "Download Executive Compliance Audit PDF (NIS2 + EU CRA + VEX findings)" %>
-      <%= link_to "📦 Evidence ZIP", scan_evidence_path(scan), class: "fh-ui-button gr-btn-sm",
+      <%= link_to "Evidence ZIP", scan_evidence_path(scan), class: "fh-ui-button gr-btn-sm",
             title: "Download SHA-256 checksummed Auditor Evidence Bundle (PDF + SBOM + Controls CSV + Audit Log)" %>
-      <%= link_to "⬇️ SBOM", scan_sbom_path(scan), class: "fh-ui-button gr-btn-sm",
-            title: "Download a CycloneDX 1.5 SBOM + VEX of every third-party package" %>
-      <%= link_to "⬇️ SARIF", scan_sarif_path(scan), class: "fh-ui-button gr-btn-sm ghost",
-            title: "Download OASIS SARIF v2.1.0 for GitHub Code Scanning" %>
-      <%= link_to "⬇️ GitLab", scan_gitlab_path(scan), class: "fh-ui-button gr-btn-sm ghost",
-            title: "Download GitLab Dependency Scanning JSON" %>
-      <span class="fh-ui-badge gr-sev-low">Completed</span>
+      <div class="gr-export-cluster" role="group" aria-label="Machine-readable exports">
+        <%= link_to "SBOM", scan_sbom_path(scan), class: "gr-export-link",
+              title: "Download a CycloneDX 1.5 SBOM + VEX of every third-party package" %>
+        <%= link_to "SARIF", scan_sarif_path(scan), class: "gr-export-link",
+              title: "Download OASIS SARIF v2.1.0 for GitHub Code Scanning" %>
+        <%= link_to "GitLab", scan_gitlab_path(scan), class: "gr-export-link",
+              title: "Download GitLab Dependency Scanning JSON" %>
+      </div>
     </div>
   </div>
 

@@ -46,7 +46,7 @@
 .gr-dropzone:hover { border-color: var(--fh-primary); transform: translateY(-2px); }
 .gr-dropzone.is-dragover {
   border-color: var(--fh-primary);
-  background: rgba(var(--fh-primary-rgb), 0.08);
+  background: var(--fh-primary-soft);
   transform: translateY(-2px);
   box-shadow: 0 6px 18px var(--fh-glow);
 }
@@ -62,12 +62,12 @@
 .gr-col-right { flex: 2 1 0; }
 
 /* 3. Severity badges ----------------------------------------------------- */
-/* Ride on .fh-ui-badge (keeps its hover-lift + glass shadow), recolour with
-   FatheadUI's semantic palette so the look stays native to the kit. */
-.fh-ui-badge.gr-sev-critical { background: var(--fh-error);   color: #fff; border-color: transparent; }
-.fh-ui-badge.gr-sev-high     { background: var(--fh-accent);  color: #fff; border-color: transparent; }
-.fh-ui-badge.gr-sev-medium   { background: var(--fh-warning); color: #1a1205; border-color: transparent; }
-.fh-ui-badge.gr-sev-low      { background: var(--fh-success); color: #fff; border-color: transparent; }
+/* Ride on .fh-ui-badge (keeps its luminous glass sheen + hover lift), recolour
+   with FatheadUI's semantic palette via --_bg / --_fg custom properties. */
+.fh-ui-badge.gr-sev-critical { background: var(--fh-sheen) var(--fh-error);   color: #fff;    border-color: #fff3; box-shadow: inset 0 1px 0 #fff5, 0 2px 8px color-mix(in oklab, var(--fh-error) 34%, transparent); }
+.fh-ui-badge.gr-sev-high     { background: var(--fh-sheen) var(--fh-accent);  color: #1A1002; border-color: #fff3; box-shadow: inset 0 1px 0 #fff5, 0 2px 8px color-mix(in oklab, var(--fh-accent) 36%, transparent); }
+.fh-ui-badge.gr-sev-medium   { background: var(--fh-sheen) var(--fh-warning); color: #1A1204; border-color: #fff3; box-shadow: inset 0 1px 0 #fff5, 0 2px 8px color-mix(in oklab, var(--fh-warning) 36%, transparent); }
+.fh-ui-badge.gr-sev-low      { background: var(--fh-sheen) var(--fh-success); color: #fff;    border-color: #fff3; box-shadow: inset 0 1px 0 #fff5, 0 2px 8px color-mix(in oklab, var(--fh-success) 34%, transparent); }
 
 /* 4. Summary metric tiles ----------------------------------------------- */
 .gr-metrics { display: grid; gap: var(--fh-sm); }
@@ -88,7 +88,7 @@
 }
 .gr-metric:hover {
   transform: translateY(-2px);
-  border-color: rgba(var(--fh-primary-rgb), 0.35);
+  border-color: var(--fh-primary-border);
   box-shadow: var(--fh-shadow-hover);
 }
 .gr-metric .gr-metric-value { font-size: var(--fh-xl); font-weight: 700; line-height: 1.1; }
@@ -99,10 +99,10 @@
   letter-spacing: 0.05em;
   margin-top: 2px;
 }
-.gr-metric--critical .gr-metric-value { color: var(--fh-error); }
-.gr-metric--high     .gr-metric-value { color: var(--fh-accent); }
-.gr-metric--medium   .gr-metric-value { color: var(--fh-warning); }
-.gr-metric--low      .gr-metric-value { color: var(--fh-success); }
+.gr-metric--critical .gr-metric-value { color: var(--fh-error-text); }
+.gr-metric--high     .gr-metric-value { color: var(--fh-accent-text); }
+.gr-metric--medium   .gr-metric-value { color: var(--fh-warning-text); }
+.gr-metric--low      .gr-metric-value { color: var(--fh-success-text); }
 
 /* Misc helpers ----------------------------------------------------------- */
 .gr-empty { text-align: center; padding: var(--fh-xxl) var(--fh-md); }
@@ -116,12 +116,74 @@
 .gr-block { margin-top: var(--fh-md); }
 .gr-file-field { margin-bottom: var(--fh-md); }
 .gr-w-full { width: 100%; }
-.gr-code { font-family: var(--fh-font-mono, monospace); background: rgba(var(--fh-primary-rgb), 0.12); padding: 0.05em 0.4em; border-radius: 6px; }
+.gr-code { font-family: var(--fh-font-mono, monospace); background: var(--fh-primary-soft); color: var(--fh-primary-text); padding: 0.1em 0.48em; border-radius: 8px; }
 .gr-muted { color: var(--fh-text-tertiary); }
 
 /* Actions column + bulk bar --------------------------------------------- */
-/* A compact button variant (FatheadUI's default is 44px tall). */
-.gr-btn-sm { min-height: 0; padding: var(--fh-xs) var(--fh-sm); font-size: calc(var(--fh-base) * 0.8); }
+/* Compact button variant riding on FatheadUI's luminous Apple glass buttons. */
+.gr-btn-sm { min-height: 32px; padding: 0.34rem 0.85rem; font-size: 0.83rem; border-radius: var(--fh-radius-sm); }
+
+/* Clean frosted pill nav bar in masthead (keeps Scan Again as the one primary CTA) */
+.gr-nav-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--fh-glass-bg);
+  border: 1px solid var(--fh-glass-border);
+  box-shadow: var(--fh-specular), var(--fh-shadow-sm);
+}
+.gr-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.32rem 0.82rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--fh-text-secondary);
+  text-decoration: none;
+  transition: background-color var(--fh-transition-fast), color var(--fh-transition-fast), box-shadow var(--fh-transition-fast);
+}
+.gr-nav-pill:hover {
+  color: var(--fh-text);
+  background: var(--fh-glass-hover);
+}
+.gr-nav-pill.is-active {
+  background: var(--fh-primary-soft);
+  color: var(--fh-primary-text);
+  font-weight: 600;
+}
+
+/* Report title inline status + clean export pill cluster */
+.gr-report-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--fh-xs); }
+.gr-export-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--fh-radius);
+  background: var(--fh-glass-hover);
+  border: 1px solid var(--fh-glass-border);
+}
+.gr-export-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.28rem 0.68rem;
+  border-radius: calc(var(--fh-radius) - 3px);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--fh-text-secondary);
+  text-decoration: none;
+  transition: background-color var(--fh-transition-fast), color var(--fh-transition-fast), box-shadow var(--fh-transition-fast);
+}
+.gr-export-link:hover {
+  background: var(--fh-surface);
+  color: var(--fh-primary-text);
+  box-shadow: var(--fh-shadow-sm);
+}
 
 .gr-bulk-actions { display: flex; gap: var(--fh-xs); align-items: center; }
 .gr-bulk-actions form { margin: 0; }
@@ -136,10 +198,10 @@
 .gr-actions-row form { margin: 0; display: inline-flex; }
 .gr-select { width: 18px; height: 18px; margin-left: var(--fh-xs); cursor: pointer; accent-color: var(--fh-primary); }
 
-/* Orange button variant (used for the PDF download, to differ from blue Fix). */
-.gr-btn-accent { background: var(--fh-accent); box-shadow: 0 2px 12px rgba(var(--fh-accent-rgb), 0.4); }
+/* Vibrant Apple orange accent button (PDF export) */
+.gr-btn-accent { --_btn-bg: var(--fh-accent); color: #1A1002; }
 /* Non-interactive "busy" button look while a remediation is generating. */
-.gr-btn-busy { background: var(--fh-text-tertiary); cursor: default; box-shadow: none; }
+.gr-btn-busy { --_btn-bg: var(--fh-text-tertiary); cursor: default; box-shadow: none; }
 
 /* Remediation dialog (FatheadUI CSS-only modal) ------------------------- */
 .gr-fix-dialog { text-align: left; width: min(640px, 92vw); }
@@ -173,13 +235,13 @@
   margin-bottom: 0;
 }
 
-/* Report head actions (SBOM download + status badge) -------------------- */
-.gr-report-head-actions { display: flex; align-items: center; gap: var(--fh-sm); }
+/* Report head actions (export downloads) -------------------- */
+.gr-report-head-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--fh-xs); }
 
-/* Report tab count badge (horizontal CSS-only tab switching is now native in FatheadUI v0.2) */
+/* Report tab count badge (horizontal CSS-only tab switching is now native in FatheadUI) */
 .gr-tab-count {
-  display: inline-block; min-width: 1.4em; padding: 0 0.4em;
-  border-radius: 999px; background: rgba(var(--fh-primary-rgb), 0.16);
+  display: inline-block; min-width: 1.5em; padding: 0.05em 0.48em;
+  border-radius: 999px; background: var(--fh-primary-soft); color: var(--fh-primary-text);
   font-size: 0.78em; font-weight: 700; text-align: center;
 }
 
@@ -195,7 +257,7 @@
 }
 .gr-rem-item:hover {
   transform: translateY(-1px);
-  border-color: rgba(var(--fh-primary-rgb), 0.35);
+  border-color: var(--fh-primary-border);
   box-shadow: var(--fh-shadow-hover);
 }
 .gr-rem-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--fh-xs); margin-bottom: var(--fh-xs); }
@@ -206,18 +268,18 @@
 
 /* Compliance tab (NIS2 & EU CRA article mapping) ------------------------ */
 .gr-nis2 {
-  border: 1px solid rgba(var(--fh-primary-rgb), 0.16);
+  border: 1px solid color-mix(in oklab, var(--fh-primary) 20%, transparent);
   border-left: 3px solid var(--fh-primary);
   padding: var(--fh-xs) var(--fh-md);
   margin-bottom: var(--fh-sm);
-  background: rgba(var(--fh-primary-rgb), 0.05);
+  background: color-mix(in oklab, var(--fh-primary) 6%, transparent);
   border-radius: 0 var(--fh-radius) var(--fh-radius) 0;
   transition: transform var(--fh-transition-fast), box-shadow var(--fh-transition-fast), border-color var(--fh-transition-fast), background-color var(--fh-transition-fast);
 }
 .gr-nis2:hover {
   transform: translateY(-1px);
-  border-color: rgba(var(--fh-primary-rgb), 0.38);
-  background: rgba(var(--fh-primary-rgb), 0.08);
+  border-color: var(--fh-primary-border);
+  background: color-mix(in oklab, var(--fh-primary) 10%, transparent);
   box-shadow: var(--fh-shadow-hover);
 }
 .gr-nis2-title { margin: 0 0 var(--fh-xs); font-size: calc(var(--fh-base) * 0.98); }
@@ -255,7 +317,7 @@
   margin: 0 0 var(--fh-md);
   border: 1px solid var(--fh-glass-border);
   border-radius: var(--fh-radius);
-  background: rgba(var(--fh-primary-rgb), 0.05);
+  background: color-mix(in oklab, var(--fh-primary) 6%, transparent);
   font-size: calc(var(--fh-base) * 0.85);
 }
 
@@ -268,13 +330,13 @@
 .gr-vex-label { font-size: calc(var(--fh-base) * 0.8); font-weight: 600; }
 .gr-vex-form .fh-ui-select { width: auto; min-width: 140px; }
 .gr-vex-notes { flex: 1 1 200px; width: auto; }
-.gr-vex-in_triage      { background: rgba(var(--fh-primary-rgb), 0.16); color: var(--fh-text); }
+.gr-vex-in_triage      { background: var(--fh-primary-soft); color: var(--fh-primary-text); }
 .gr-vex-exploitable    { background: var(--fh-error); color: #fff; border-color: transparent; }
 .gr-vex-resolved,
 .gr-vex-not_affected,
 .gr-vex-false_positive { background: var(--fh-success); color: #fff; border-color: transparent; }
 .gr-compliance-heading { margin: var(--fh-md) 0 var(--fh-xs); font-size: calc(var(--fh-base) * 1.05); }
-.gr-cra { border-left-color: var(--fh-secondary); background: rgba(var(--fh-secondary-rgb), 0.05); }
+.gr-cra { border-left-color: var(--fh-secondary); background: color-mix(in oklab, var(--fh-secondary) 7%, transparent); }
 
 /* Safe markdown rendering & scan history switcher ----------------------- */
 .gr-remediation-body { white-space: normal; }
@@ -299,7 +361,7 @@
   padding: 6px 8px; border-radius: 8px; text-decoration: none; color: var(--fh-text);
   font-size: 0.85rem;
 }
-.gr-history-link:hover, .gr-history-link.is-current { background: rgba(var(--fh-primary-rgb), 0.12); }
+.gr-history-link:hover, .gr-history-link.is-current { background: var(--fh-primary-soft); color: var(--fh-primary-text); }
 .gr-history-link small { display: block; font-size: 0.75rem; }
 
 
