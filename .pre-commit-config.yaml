@@ -1,0 +1,5 @@
+repos:
+  - repo: https://github.com/daveymason/the-patroller
+    rev: v0.2.1
+    hooks:
+      - id: patroller
