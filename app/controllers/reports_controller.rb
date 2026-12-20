@@ -36,6 +36,7 @@ class ReportsController < ApplicationController
       [ "Installed",      clean(vuln.current_version.to_s) ],
       [ "Fixed in",       clean(vuln.fixed_version.presence || "-") ],
       [ "Severity",       clean(vuln.severity.to_s.upcase) ],
+      [ "CISA KEV",       vuln.kev? ? "YES - Actively Exploited (24h NIS2/CRA escalation)" : "No" ],
       [ "Advisory",       clean(vuln.cve_id.to_s) ],
       [ "Ecosystem",      ecosystem(vuln) ]
     ]

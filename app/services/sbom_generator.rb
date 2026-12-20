@@ -95,7 +95,7 @@ class SbomGenerator
     @scan.vulnerabilities.map do |vuln|
       ref = ref_by_name[vuln.package_name] ||
             purl(ecosystem, vuln.package_name, vuln.current_version)
-      {
+      entry = {
         "bom-ref": "vuln-#{vuln.id}",
         id: vuln.cve_id.to_s,
         source: advisory_source_metadata,
@@ -103,7 +103,9 @@ class SbomGenerator
         description: vuln.description.to_s,
         recommendation: recommendation(vuln),
         affects: [ { ref: ref } ]
-      }.compact
+      }
+      entry[:properties] = [ { name: "cisa:kev", value: "true" } ] if vuln.kev?
+      entry.compact
     end
   end
 

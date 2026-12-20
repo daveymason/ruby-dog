@@ -75,12 +75,13 @@ module Nis2Mapping
 
   module_function
 
-  # Returns the directive articles relevant to a set of finding severities.
-  # Baseline supply-chain / vulnerability-handling articles always apply; the
-  # incident-reporting article is added when any critical or high finding exists.
-  def for_severities(severities)
+  # Returns the directive articles relevant to a set of finding severities
+  # (and optional CISA KEV presence). Baseline supply-chain / vulnerability-handling
+  # articles always apply; Article 23 is added when critical, high, or actively
+  # exploited (KEV) findings exist.
+  def for_severities(severities, has_kev: false)
     severities = Array(severities).map(&:to_s)
-    escalates  = severities.any? { |s| %w[critical high].include?(s) }
+    escalates  = has_kev || severities.any? { |s| %w[critical high].include?(s) }
 
     ARTICLES.select do |article|
       article.id == REPORTING_ID ? escalates : true
@@ -89,6 +90,9 @@ module Nis2Mapping
 
   # Convenience: the articles relevant to a completed scan.
   def for_scan(scan)
-    for_severities(scan.vulnerabilities.distinct.pluck(:severity))
+    for_severities(
+      scan.vulnerabilities.distinct.pluck(:severity),
+      has_kev: scan.vulnerabilities.where(kev: true).exists?
+    )
   end
 end

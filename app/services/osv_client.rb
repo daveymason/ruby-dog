@@ -1,19 +1,24 @@
 require "net/http"
 require "json"
+require "uri"
 
 # OsvClient
 # ---------
 # Queries the free OSV.dev API (https://osv.dev) for real vulnerabilities
-# affecting a given package + version. Stdlib only (Net::HTTP + JSON), no gems
-# and no API key. One TLS connection is reused across the whole scan.
-#
-# Exposes the same #advisories_for(name, version) shape as AdvisoryClient so the
-# audit job can use either interchangeably (OSV live, mock as offline fallback).
-# Each returned advisory: { severity:, cve_id:, description:, patched_version: }.
+# affecting packages + versions. Stdlib only (Net::HTTP + JSON), no gems and no
+# API key. Supports single-package queries (#advisories_for) and high-throughput
+# batched queries (#advisories_for_batch via POST /v1/querybatch + GET /v1/vulns/:id)
+# with local Rails.cache caching and exponential backoff retries.
 class OsvClient
   class Error < StandardError; end
 
-  ENDPOINT = URI("https://api.osv.dev/v1/query").freeze
+  ENDPOINT       = URI("https://api.osv.dev/v1/query").freeze
+  BATCH_ENDPOINT = URI("https://api.osv.dev/v1/querybatch").freeze
+  VULN_BASE_URL  = "https://api.osv.dev/v1/vulns/".freeze
+  BATCH_SIZE     = 200
+  CACHE_TTL      = 6.hours
+  MAX_RETRIES    = 2
+  RETRYABLE_HTTP = %w[429 500 502 503 504].freeze
 
   # Our ecosystem keys → OSV's ecosystem names.
   ECOSYSTEMS = {
@@ -24,21 +29,83 @@ class OsvClient
     "crates"   => "crates.io"
   }.freeze
 
-  def initialize(ecosystem, read_timeout: 15)
+  def initialize(ecosystem, read_timeout: 15, cache: Rails.cache)
     @osv_ecosystem = ECOSYSTEMS.fetch(ecosystem.to_s) do
       raise Error, "Unsupported ecosystem for OSV: #{ecosystem.inspect}"
     end
     @read_timeout = read_timeout
+    @cache        = cache
   end
 
+  # Single-package lookup (retains interface parity with AdvisoryClient).
   def advisories_for(package_name, current_version)
     version = normalize_version(current_version)
     return [] if version.nil?
 
+    cached = read_package_cache(package_name, version)
+    return cached unless cached.nil?
+
     payload = { package: { ecosystem: @osv_ecosystem, name: package_name }, version: version }
     vulns = post(payload)["vulns"] || []
 
-    vulns.map { |vuln| to_advisory(vuln, package_name, version) }
+    advisories = vulns.map { |vuln| to_advisory(vuln, package_name, version) }
+    write_package_cache(package_name, version, advisories)
+    advisories
+  end
+
+  # High-throughput batch lookup via POST /v1/querybatch + GET /v1/vulns/:id.
+  # Returns a Hash keyed by [dep[:name], dep[:version]] → Array of advisories.
+  def advisories_for_batch(dependencies)
+    results = {}
+    uncached = []
+
+    dependencies.each do |dep|
+      key = [ dep[:name], dep[:version] ]
+      version = normalize_version(dep[:version])
+      if version.nil?
+        results[key] = []
+        next
+      end
+
+      cached = read_package_cache(dep[:name], version)
+      if cached.nil?
+        uncached << { key: key, name: dep[:name], version: version }
+      else
+        results[key] = cached
+      end
+    end
+
+    return results if uncached.empty?
+
+    vuln_details_by_id = {}
+
+    uncached.each_slice(BATCH_SIZE) do |slice|
+      queries = slice.map do |item|
+        { package: { ecosystem: @osv_ecosystem, name: item[:name] }, version: item[:version] }
+      end
+
+      batch_response = post({ queries: queries }, uri: BATCH_ENDPOINT)
+      batch_results  = Array(batch_response["results"])
+
+      # Collect all unique vulnerability IDs that need full details fetched.
+      needed_ids = batch_results.flat_map { |r| Array(r["vulns"]).filter_map { |v| v["id"] } }.uniq
+      needed_ids.each do |id|
+        vuln_details_by_id[id] ||= fetch_vuln_detail(id)
+      end
+
+      slice.each_with_index do |item, idx|
+        raw_vulns = Array(batch_results.dig(idx, "vulns"))
+        advisories = raw_vulns.filter_map do |stub_vuln|
+          full = vuln_details_by_id[stub_vuln["id"]] || stub_vuln
+          to_advisory(full, item[:name], item[:version])
+        end.uniq { |a| a[:cve_id] }
+
+        write_package_cache(item[:name], item[:version], advisories)
+        results[item[:key]] = advisories
+      end
+    end
+
+    results
   end
 
   # Close any persistent keep-alive TLS socket cleanly.
@@ -51,6 +118,29 @@ class OsvClient
   end
 
   private
+
+  def fetch_vuln_detail(vuln_id)
+    cache_key = "guardrail:osv:vuln:#{vuln_id}"
+    cached = @cache&.read(cache_key)
+    return cached if cached
+
+    uri = URI("#{VULN_BASE_URL}#{URI.encode_uri_component(vuln_id.to_s)}")
+    detail = get(uri)
+    @cache&.write(cache_key, detail, expires_in: CACHE_TTL)
+    detail
+  end
+
+  def package_cache_key(name, version)
+    "guardrail:osv:pkg:#{@osv_ecosystem}:#{name}:#{version}"
+  end
+
+  def read_package_cache(name, version)
+    @cache&.read(package_cache_key(name, version))
+  end
+
+  def write_package_cache(name, version, advisories)
+    @cache&.write(package_cache_key(name, version), advisories, expires_in: CACHE_TTL)
+  end
 
   def to_advisory(vuln, package_name, current_version)
     {
@@ -124,7 +214,6 @@ class OsvClient
     ((raw * 10.0).ceil / 10.0)
   end
 
-  # Prefer a real CVE alias; otherwise fall back to the OSV/GHSA id.
   def extract_cve(vuln)
     aliases = vuln["aliases"] || []
     aliases.find { |a| a.to_s.start_with?("CVE-") } || vuln["id"]
@@ -137,10 +226,6 @@ class OsvClient
     vuln["details"].to_s.strip[0, 240]
   end
 
-  # An advisory can span several release branches (e.g. a 12.x fix AND a 15.x
-  # fix). Collect every "fixed" version for this package, then recommend the
-  # lowest fix strictly above the installed version — the immediate upgrade
-  # target. Falls back to the highest known fix if none is above current.
   def extract_fixed_version(vuln, package_name, current_version)
     fixes = []
     Array(vuln["affected"]).each do |affected|
@@ -178,8 +263,6 @@ class OsvClient
     nil
   end
 
-  # Strip range operators (^, ~, v, >=, …) while preserving 4+ part versions
-  # such as Rails security patch releases (e.g. 7.0.4.3, 8.1.4.1).
   def normalize_version(raw)
     return nil if raw.nil?
 
@@ -188,31 +271,55 @@ class OsvClient
     match && match[0]
   end
 
-  def post(payload)
-    response = connection.request(build_request(payload))
-    unless response.is_a?(Net::HTTPSuccess)
-      raise Error, "OSV returned HTTP #{response.code}: #{response.body.to_s[0, 200]}"
+  def post(payload, uri: ENDPOINT)
+    perform_with_retries do
+      request = Net::HTTP::Post.new(uri)
+      request["Content-Type"] = "application/json"
+      request.body = payload.to_json
+      connection.request(request)
     end
-
-    JSON.parse(response.body)
-  rescue Errno::ECONNREFUSED, Errno::ECONNRESET, SocketError, EOFError, IOError, OpenSSL::SSL::SSLError => e
-    close
-    raise Error, "Could not reach OSV.dev: #{e.message}"
-  rescue Net::OpenTimeout, Net::ReadTimeout
-    close
-    raise Error, "OSV.dev timed out."
-  rescue JSON::ParserError => e
-    raise Error, "Invalid JSON from OSV.dev: #{e.message}"
   end
 
-  def build_request(payload)
-    request = Net::HTTP::Post.new(ENDPOINT)
-    request["Content-Type"] = "application/json"
-    request.body = payload.to_json
-    request
+  def get(uri)
+    perform_with_retries do
+      connection.request(Net::HTTP::Get.new(uri))
+    end
   end
 
-  # Lazily opened, kept alive across the scan's many lookups.
+  def perform_with_retries
+    attempts = 0
+    begin
+      attempts += 1
+      response = yield
+      if RETRYABLE_HTTP.include?(response.code) && attempts <= MAX_RETRIES
+        sleep(0.25 * (2**(attempts - 1)))
+        next
+      end
+
+      unless response.is_a?(Net::HTTPSuccess)
+        raise Error, "OSV returned HTTP #{response.code}: #{response.body.to_s[0, 200]}"
+      end
+
+      return JSON.parse(response.body)
+    rescue Errno::ECONNREFUSED, Errno::ECONNRESET, SocketError, EOFError, IOError, OpenSSL::SSL::SSLError => e
+      close
+      if attempts <= MAX_RETRIES && !e.is_a?(Errno::ECONNREFUSED)
+        sleep(0.25 * (2**(attempts - 1)))
+        retry
+      end
+      raise Error, "Could not reach OSV.dev: #{e.message}"
+    rescue Net::OpenTimeout, Net::ReadTimeout
+      close
+      if attempts <= MAX_RETRIES
+        sleep(0.25 * (2**(attempts - 1)))
+        retry
+      end
+      raise Error, "OSV.dev timed out."
+    rescue JSON::ParserError => e
+      raise Error, "Invalid JSON from OSV.dev: #{e.message}"
+    end while true
+  end
+
   def connection
     @connection ||= begin
       http = Net::HTTP.new(ENDPOINT.host, ENDPOINT.port)

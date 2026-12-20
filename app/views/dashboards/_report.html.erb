@@ -129,7 +129,12 @@
               <tbody>
                 <% vulnerabilities.each do |vuln| %>
                   <tr>
-                    <td><%= severity_badge(vuln.severity) %></td>
+                    <td>
+                      <%= severity_badge(vuln.severity) %>
+                      <% if vuln.kev? %>
+                        <span class="fh-ui-badge gr-sev-critical" title="Listed in CISA Known Exploited Vulnerabilities (KEV) — active exploitation observed">🔥 KEV</span>
+                      <% end %>
+                    </td>
                     <td><strong><%= vuln.package_name %></strong></td>
                     <td><span class="gr-code"><%= vuln.current_version %></span></td>
                     <td><span class="gr-code"><%= vuln.fixed_version.presence || "—" %></span></td>
@@ -183,6 +188,9 @@
             <div class="gr-rem-item">
               <div class="gr-rem-head">
                 <%= severity_badge(vuln.severity) %>
+                <% if vuln.kev? %>
+                  <span class="fh-ui-badge gr-sev-critical" title="Actively exploited (CISA KEV)">🔥 KEV</span>
+                <% end %>
                 <strong><%= vuln.package_name %></strong>
                 <span class="gr-code"><%= vuln.cve_id %></span>
                 <span class="gr-muted gr-rem-versions"><span class="gr-code"><%= vuln.current_version %></span> → <span class="gr-code"><%= vuln.fixed_version.presence || "latest" %></span></span>

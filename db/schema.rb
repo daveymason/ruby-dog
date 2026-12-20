@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000002) do
   create_table "scans", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "error_message"
@@ -35,6 +35,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
     t.integer "scan_id", null: false
     t.string "severity"
     t.datetime "updated_at", null: false
+    t.boolean "kev", default: false, null: false
     t.index ["scan_id"], name: "index_vulnerabilities_on_scan_id"
     t.index ["severity"], name: "index_vulnerabilities_on_severity"
   end

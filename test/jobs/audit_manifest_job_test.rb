@@ -29,15 +29,19 @@ class AuditManifestJobTest < ActiveSupport::TestCase
     scan = create_scan(status: "pending", file_type: "gemfile", raw_content: GEMFILE_LOCK)
 
     OsvClient.stub(:new, ->(*) { FailingOsv.new }) do
-      AuditManifestJob.new.perform(scan.id)
+      KevClient.stub(:catalog, Set.new([ "CVE-2022-23437" ])) do
+        AuditManifestJob.new.perform(scan.id)
+      end
     end
 
     scan.reload
     assert scan.completed?
+    assert_equal "offline_fallback", scan.advisory_source
     assert_equal 2, scan.total_dependencies
     # nokogiri 1.13.0 is vulnerable; rack 3.0.0 is clean in the offline table.
     assert_equal [ "nokogiri" ], scan.vulnerabilities.pluck(:package_name)
     assert_equal "CVE-2022-23437", scan.vulnerabilities.first.cve_id
+    assert scan.vulnerabilities.first.kev?
   end
 
   test "a clean manifest completes with no vulnerabilities" do
