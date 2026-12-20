@@ -25,10 +25,11 @@ services:
       - "3000:3000"
     environment:
       RAILS_ENV: development
-      # Point the app at the Ollama sidecar; harmless if that service isn't up
-      # (remediation simply reports it can't reach Ollama).
-      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-k9/Doggo:3b}
+      # Point the app at any OpenAI-compatible /v1/chat/completions server.
+      # Defaults to the bundled Ollama sidecar (harmless if `--profile ai` isn't up).
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-k9/Doggo:3b}
     volumes:
       # Live-reload the source. Named volumes keep gems and the SQLite data from
       # being shadowed by / leaking onto the host bind mount.

@@ -97,7 +97,14 @@
           <%# Bulk action bar. The select checkboxes in the table associate with
               this form via form="gr-bulk-form", so no <form> nests in the table. %>
           <div class="gr-report-head">
-            <p class="gr-muted" style="margin:0;">🤖 AI remediation runs locally via Ollama — no data leaves your machine. Tick rows to bulk-generate, or act per row.</p>
+            <p class="gr-muted" style="margin:0;">
+              <% if LlmClient.local? %>
+                🤖 AI remediation runs locally (<strong><%= LlmClient.default_model %></strong> via <code><%= LlmClient.provider_host %></code>) — no remediation prompts leave your network.
+              <% else %>
+                🤖 AI remediation uses external LLM <strong><%= LlmClient.default_model %></strong> via <code><%= LlmClient.provider_host %></code>.
+              <% end %>
+              Tick rows to bulk-generate, or act per row.
+            </p>
             <div class="gr-bulk-actions">
               <%= form_with url: remediate_selected_path(scan), method: :post, id: "gr-bulk-form" do %>
                 <%= submit_tag "🤖 Remediate selected", class: "fh-ui-button gr-btn-sm" %>
@@ -163,7 +170,15 @@
         <% if vulnerabilities.empty? %>
           <p class="gr-muted">Nothing to remediate — no known vulnerabilities were found.</p>
         <% else %>
-          <p class="gr-muted gr-block">Recommended fix for each finding. AI guidance is generated on-device via Ollama; the plain upgrade step is always available.</p>
+          <p class="gr-muted gr-block">
+            Recommended fix for each finding.
+            <% if LlmClient.local? %>
+              AI guidance is generated locally via <code><%= LlmClient.provider_host %></code> (<strong><%= LlmClient.default_model %></strong>);
+            <% else %>
+              AI guidance is generated via external LLM <code><%= LlmClient.provider_host %></code> (<strong><%= LlmClient.default_model %></strong>);
+            <% end %>
+            the plain upgrade step is always available.
+          </p>
           <% vulnerabilities.each do |vuln| %>
             <div class="gr-rem-item">
               <div class="gr-rem-head">
