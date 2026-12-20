@@ -1,5 +1,5 @@
 class ScansController < ApplicationController
-  MAX_UPLOAD_BYTES = ENV.fetch("GUARDRAIL_MAX_UPLOAD_BYTES", 5 * 1024 * 1024).to_i
+  MAX_UPLOAD_BYTES = (ENV["RUBY_DOG_MAX_UPLOAD_BYTES"] || ENV["GUARDRAIL_MAX_UPLOAD_BYTES"] || (5 * 1024 * 1024)).to_i
 
   rate_limit to: 30, within: 1.minute, only: :create,
              with: -> { redirect_to root_path, alert: "Too many scans requested. Please wait a minute." }

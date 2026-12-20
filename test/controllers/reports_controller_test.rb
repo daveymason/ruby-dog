@@ -10,7 +10,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "application/pdf", response.media_type
     assert_match(/attachment/, response.headers["Content-Disposition"])
-    assert_match(/guardrail-nokogiri/, response.headers["Content-Disposition"])
+    assert_match(/ruby-dog-nokogiri/, response.headers["Content-Disposition"])
     refute_match(/-pdf\.pdf/, response.headers["Content-Disposition"])
     assert response.body.start_with?("%PDF"), "expected a PDF payload"
   end
@@ -29,7 +29,7 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "application/pdf", response.media_type
-    assert_match(/guardrail-audit-/, response.headers["Content-Disposition"])
+    assert_match(/ruby-dog-audit-/, response.headers["Content-Disposition"])
     assert response.body.start_with?("%PDF")
   end
 end

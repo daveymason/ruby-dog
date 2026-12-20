@@ -23,7 +23,7 @@ class SbomsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "application/vnd.cyclonedx+json", response.media_type
     assert_match(/attachment/, response.headers["Content-Disposition"])
-    assert_match(/guardrail-sbom-gemfile-lock\.cdx\.json/, response.headers["Content-Disposition"])
+    assert_match(/ruby-dog-sbom-gemfile-lock\.cdx\.json/, response.headers["Content-Disposition"])
 
     body = JSON.parse(response.body)
     assert_equal "CycloneDX", body["bomFormat"]

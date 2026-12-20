@@ -111,11 +111,13 @@ class AuditManifestJob < ApplicationJob
   end
 
   def offline_only?
-    ActiveModel::Type::Boolean.new.cast(ENV["GUARDRAIL_OFFLINE_ONLY"]) == true
+    val = ENV["RUBY_DOG_OFFLINE_ONLY"].presence || ENV["GUARDRAIL_OFFLINE_ONLY"].presence
+    ActiveModel::Type::Boolean.new.cast(val) == true
   end
 
   def private_package?(name)
-    scopes = ENV["GUARDRAIL_PRIVATE_SCOPES"].to_s.split(",").map(&:strip).reject(&:empty?)
+    raw = ENV["RUBY_DOG_PRIVATE_SCOPES"].presence || ENV["GUARDRAIL_PRIVATE_SCOPES"].presence
+    scopes = raw.to_s.split(",").map(&:strip).reject(&:empty?)
     return false if scopes.empty?
 
     scopes.any? { |prefix| name.to_s.start_with?(prefix) }

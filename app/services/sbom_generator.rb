@@ -37,7 +37,7 @@ class SbomGenerator
   # A filesystem-friendly name for the download.
   def filename
     base = @scan.filename.to_s.parameterize.presence || "scan-#{@scan.id}"
-    "guardrail-sbom-#{base}.cdx.json"
+    "ruby-dog-sbom-#{base}.cdx.json"
   end
 
   def as_json
@@ -66,10 +66,10 @@ class SbomGenerator
   def metadata
     {
       timestamp: Time.current.utc.iso8601,
-      tools: [ { vendor: "Guardrail", name: "Guardrail", version: TOOL_VERSION } ],
+      tools: [ { vendor: "Ruby Dog", name: "Ruby Dog", version: TOOL_VERSION } ],
       component: {
         type: "application",
-        "bom-ref": "guardrail:scan:#{@scan.id}",
+        "bom-ref": "ruby-dog:scan:#{@scan.id}",
         name: @scan.filename.presence || "uploaded-manifest"
       }
     }
@@ -125,9 +125,9 @@ class SbomGenerator
   def advisory_source_metadata
     case @scan.advisory_source
     when "offline_fallback"
-      { name: "Guardrail Offline Advisory Table" }
+      { name: "Ruby Dog Offline Advisory Table" }
     when "partial_fallback"
-      { name: "OSV (with Guardrail Offline Fallback)", url: "https://osv.dev" }
+      { name: "OSV (with Ruby Dog Offline Fallback)", url: "https://osv.dev" }
     else
       { name: "OSV", url: "https://osv.dev" }
     end

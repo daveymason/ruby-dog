@@ -12,7 +12,7 @@ require "set"
 # vulnerabilities trigger the mandatory 24-hour early-warning clock.
 class KevClient
   FEED_URI  = URI("https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json").freeze
-  CACHE_KEY = "guardrail:cisa_kev_cves:v1".freeze
+  CACHE_KEY = "ruby_dog:cisa_kev_cves:v1".freeze
   CACHE_TTL = 24.hours
 
   class << self
@@ -35,7 +35,8 @@ class KevClient
     end
 
     def offline_only?
-      ActiveModel::Type::Boolean.new.cast(ENV["GUARDRAIL_OFFLINE_ONLY"]) == true
+      val = ENV["RUBY_DOG_OFFLINE_ONLY"].presence || ENV["GUARDRAIL_OFFLINE_ONLY"].presence
+      ActiveModel::Type::Boolean.new.cast(val) == true
     end
 
     private

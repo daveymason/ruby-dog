@@ -1,6 +1,8 @@
-# 🛡️ Guardrail (v0.3) — Automated Dependency Vulnerability & EU Compliance Auditor
+# 🐶 Ruby Dog (v0.3) — Automated Dependency Vulnerability & EU Compliance Auditor
 
-Guardrail audits third-party dependencies across polyglot lockfiles and produces
+*(Formerly Guardrail.)*
+
+Ruby Dog audits third-party dependencies across polyglot lockfiles and produces
 developer-ready remediation alongside **CycloneDX 1.5 SBOM + VEX** exports,
 **CISA KEV** active-exploitation flags, and **EU NIS2 + Cyber Resilience Act (CRA)**
 compliance evidence.
@@ -34,7 +36,7 @@ heavy SDK dependencies).
 - **CycloneDX 1.5 SBOM + VEX Triage:** Persistent `Dependency` records back both audits and SBOM exports. Engineers and reviewers record CycloneDX VEX states (`in_triage`, `exploitable`, `resolved`, `not_affected`, `false_positive`) and justifications directly in the UI.
 - **EU NIS2 & CRA Compliance Evidence + Executive Audit PDF:** Maps findings onto exact clauses of **Directive (EU) 2022/2555 (NIS2)** and **Regulation (EU) 2024/2847 (CRA)**, downloadable as a single Executive Compliance Audit PDF (`GET /scans/:id/report`).
 - **Projects, Scan Diffing, CI API & Scheduled Re-scans:** Group scans by project, track newly introduced and resolved CVEs across scans, integrate into CI/CD via `POST /api/v1/scans`, and run daily Solid Queue re-scans with webhook alerts.
-- **Security Hardening:** Optional/production-enforced `GUARDRAIL_AUTH_TOKEN` (session + Bearer token), upload size & binary guards, Rails 8 `rate_limit`, prompt-injection delimiters, strict CSP, vendored FatheadUI CSS, and `GUARDRAIL_OFFLINE_ONLY` / `GUARDRAIL_PRIVATE_SCOPES` air-gap controls.
+- **Security Hardening:** Optional/production-enforced `RUBY_DOG_AUTH_TOKEN` (session + Bearer token), upload size & binary guards, Rails 8 `rate_limit`, prompt-injection delimiters, strict CSP, vendored FatheadUI CSS, and `RUBY_DOG_OFFLINE_ONLY` / `RUBY_DOG_PRIVATE_SCOPES` air-gap controls.
 
 ---
 
@@ -49,11 +51,11 @@ LLM_API_KEY=ollama
 LLM_MODEL=k9/Doggo:3b
 
 # Privacy / Air-Gap
-GUARDRAIL_OFFLINE_ONLY=false
-GUARDRAIL_PRIVATE_SCOPES=@myorg/,internal-
+RUBY_DOG_OFFLINE_ONLY=false
+RUBY_DOG_PRIVATE_SCOPES=@myorg/,internal-
 
 # Authentication (enforced automatically in production unless explicitly disabled)
-GUARDRAIL_AUTH_TOKEN=change-me
+RUBY_DOG_AUTH_TOKEN=change-me
 ```
 
 ---
@@ -62,7 +64,7 @@ GUARDRAIL_AUTH_TOKEN=change-me
 
 ```bash
 curl -X POST http://localhost:3000/api/v1/scans \
-  -H "Authorization: Bearer $GUARDRAIL_AUTH_TOKEN" \
+  -H "Authorization: Bearer $RUBY_DOG_AUTH_TOKEN" \
   -F "manifest=@Gemfile.lock" \
   -F "project=my-service" \
   -F "sync=true"

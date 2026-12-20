@@ -3,7 +3,7 @@
   <div class="gr-empty">
     <span class="gr-emoji" aria-hidden="true">🛡️</span>
     <h2>No scans yet</h2>
-    <p>Upload a <strong>Gemfile.lock</strong> or <strong>package.json</strong> above and Guardrail will check for vulnerable dependencies for you.</p>
+    <p>Upload a lockfile or manifest above and Ruby Dog will check for vulnerable dependencies for you.</p>
   </div>
 
 <% elsif scan.in_progress? %>
@@ -49,7 +49,7 @@
       <span class="fh-ui-alert-icon" aria-hidden="true">⚠️</span>
       <div class="fh-ui-alert-content">
         <p class="fh-ui-alert-title">Limited offline advisory coverage (<%= scan.advisory_source.humanize %>)</p>
-        <p class="fh-ui-alert-text">OSV.dev was unreachable for part or all of this scan, so Guardrail fell back to its bundled offline advisory table. Re-scan when OSV.dev is reachable for full CVE coverage.</p>
+        <p class="fh-ui-alert-text">OSV.dev was unreachable for part or all of this scan, so Ruby Dog fell back to its bundled offline advisory table. Re-scan when OSV.dev is reachable for full CVE coverage.</p>
       </div>
     </div>
   <% end %>

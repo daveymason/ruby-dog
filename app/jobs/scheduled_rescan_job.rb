@@ -58,7 +58,7 @@ class ScheduledRescanJob < ApplicationJob
     return unless allowed_webhook_host?(uri.host)
 
     payload = {
-      text: "🛡️ Guardrail detected #{new_vulns.size} new CVE(s) in #{project.name} (#{scan.filename})",
+      text: "🐶 Ruby Dog detected #{new_vulns.size} new CVE(s) in #{project.name} (#{scan.filename})",
       project: project.name,
       scan_id: scan.id,
       new_vulnerabilities: new_vulns.map do |v|
@@ -80,9 +80,9 @@ class ScheduledRescanJob < ApplicationJob
   end
 
   # SSRF defense: block loopback, RFC1918, and link-local/metadata IPs unless
-  # GUARDRAIL_ALLOW_PRIVATE_WEBHOOKS=true is explicitly set by the operator.
+  # RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS=true is explicitly set by the operator.
   def allowed_webhook_host?(host)
-    return true if ENV["GUARDRAIL_ALLOW_PRIVATE_WEBHOOKS"] == "true"
+    return true if (ENV["RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS"] || ENV["GUARDRAIL_ALLOW_PRIVATE_WEBHOOKS"]) == "true"
 
     addrs = Resolv.getaddresses(host)
     return false if addrs.empty?

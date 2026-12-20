@@ -11,7 +11,7 @@ class ReportsController < ApplicationController
 
     pdf = build_pdf(vuln)
     send_data pdf.render,
-      filename: "#{"guardrail-#{vuln.package_name}-#{vuln.cve_id}".parameterize}.pdf",
+      filename: "#{"ruby-dog-#{vuln.package_name}-#{vuln.cve_id}".parameterize}.pdf",
       type: "application/pdf",
       disposition: "attachment"
   end
@@ -25,7 +25,7 @@ class ReportsController < ApplicationController
     end
 
     pdf = build_scan_pdf(scan)
-    base = [ "guardrail-audit", scan.project&.name, scan.filename ].compact.join("-").parameterize
+    base = [ "ruby-dog-audit", scan.project&.name, scan.filename ].compact.join("-").parameterize
     send_data pdf.render,
       filename: "#{base}.pdf",
       type: "application/pdf",
@@ -41,7 +41,7 @@ class ReportsController < ApplicationController
     kev_count = vulns.count(&:kev?)
 
     pdf.fill_color "219EFF"
-    pdf.text "Guardrail — Executive Compliance Audit Report", size: 18, style: :bold
+    pdf.text "Ruby Dog — Executive Compliance Audit Report", size: 18, style: :bold
     pdf.fill_color "666666"
     pdf.text clean("#{scan.project ? "#{scan.project.name} · " : ""}#{scan.filename} (#{scan.human_file_type})"), size: 10
     pdf.text "Generated #{Time.current.utc.strftime('%Y-%m-%d %H:%M UTC')} · Advisory source: #{scan.advisory_source}", size: 9
@@ -113,7 +113,7 @@ class ReportsController < ApplicationController
       end
     end
 
-    pdf.number_pages "Guardrail Compliance Audit · Page <page> of <total> — Engineering evidence, not legal advice",
+    pdf.number_pages "Ruby Dog Compliance Audit · Page <page> of <total> — Engineering evidence, not legal advice",
       at: [ 0, 0 ], size: 8, color: "888888", align: :center
     pdf
   end
@@ -122,7 +122,7 @@ class ReportsController < ApplicationController
     pdf = Prawn::Document.new(page_size: "A4", margin: 48)
 
     pdf.fill_color "219EFF"
-    pdf.text "Guardrail", size: 20, style: :bold
+    pdf.text "Ruby Dog", size: 20, style: :bold
     pdf.fill_color "000000"
     pdf.text "Dependency Vulnerability Report", size: 11, color: "666666"
     pdf.move_down 16
@@ -157,10 +157,10 @@ class ReportsController < ApplicationController
       target = vuln.fixed_version.presence || "the latest patched release"
       pdf.text clean("Upgrade #{vuln.package_name} to #{target} or later, then re-audit."), size: 10, leading: 3
       pdf.move_down 6
-      pdf.text "Tip: generate AI remediation in Guardrail for step-by-step guidance.", size: 9, color: "888888", style: :italic
+      pdf.text "Tip: generate AI remediation in Ruby Dog for step-by-step guidance.", size: 9, color: "888888", style: :italic
     end
 
-    pdf.number_pages "Guardrail · generated <page> — not a substitute for vendor advisories",
+    pdf.number_pages "Ruby Dog · generated <page> — not a substitute for vendor advisories",
       at: [ 0, 0 ], size: 8, color: "AAAAAA", align: :center
     pdf
   end

@@ -2,7 +2,7 @@
 # enqueues background work and redirects back to the dashboard, which polls for
 # results via its auto-refresh.
 class RemediationsController < ApplicationController
-  MAX_BULK_REMEDIATIONS = ENV.fetch("GUARDRAIL_MAX_BULK_REMEDIATIONS", 25).to_i
+  MAX_BULK_REMEDIATIONS = (ENV["RUBY_DOG_MAX_BULK_REMEDIATIONS"] || ENV["GUARDRAIL_MAX_BULK_REMEDIATIONS"] || 25).to_i
 
   rate_limit to: 20, within: 1.minute,
              with: -> { redirect_to root_path, alert: "Remediation rate limit reached. Please wait a minute." }

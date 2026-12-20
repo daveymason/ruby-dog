@@ -12,25 +12,25 @@ class ApplicationController < ActionController::Base
   end
 
   def production_auth_required?
-    Rails.env.production? && ENV["GUARDRAIL_ALLOW_UNAUTHENTICATED"] != "true"
+    Rails.env.production? && (ENV["RUBY_DOG_ALLOW_UNAUTHENTICATED"] || ENV["GUARDRAIL_ALLOW_UNAUTHENTICATED"]) != "true"
   end
 
   def configured_auth_token
-    ENV["GUARDRAIL_AUTH_TOKEN"].to_s.presence
+    ENV["RUBY_DOG_AUTH_TOKEN"].to_s.presence || ENV["GUARDRAIL_AUTH_TOKEN"].to_s.presence
   end
 
   def authenticated?
     return true unless authentication_enabled?
     return false if configured_auth_token.blank?
 
-    valid_token?(bearer_token) || valid_token?(session[:guardrail_auth_digest], prehashed: true)
+    valid_token?(bearer_token) || valid_token?(session[:ruby_dog_auth_digest], prehashed: true)
   end
 
   def require_authentication!
     return unless authentication_enabled?
 
     if configured_auth_token.blank?
-      render plain: "GUARDRAIL_AUTH_TOKEN must be configured in production (or set GUARDRAIL_ALLOW_UNAUTHENTICATED=true).",
+      render plain: "RUBY_DOG_AUTH_TOKEN must be configured in production (or set RUBY_DOG_ALLOW_UNAUTHENTICATED=true).",
              status: :service_unavailable
       return
     end
@@ -38,7 +38,7 @@ class ApplicationController < ActionController::Base
     return if authenticated?
 
     respond_to do |format|
-      format.html { redirect_to new_session_path, alert: "Please sign in to access Guardrail." }
+      format.html { redirect_to new_session_path, alert: "Please sign in to access Ruby Dog." }
       format.any  { render json: { error: "Unauthorized" }, status: :unauthorized }
     end
   end

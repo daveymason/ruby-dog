@@ -1,4 +1,4 @@
-// Guardrail lightweight progressive enhancement (CSP-strict external file):
+// Ruby Dog lightweight progressive enhancement (CSP-strict external file):
 // 1. Drag-and-drop manifest upload
 // 2. Active tab URL sync (?tab=...) so refreshes never reset your active tab
 // 3. Non-disruptive JSON polling while scans/remediations are in progress
