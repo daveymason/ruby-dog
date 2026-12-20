@@ -1,6 +1,8 @@
+![Ruby Dog — Dependency & Compliance Gate by cyberdog.ie](assets/banner.jpg)
+
 # 🐶 Ruby Dog (v0.5.1) — Dependency Vulnerability, CI Gate & EU Compliance Platform
 
-*(Formerly Guardrail.)*
+> Built by **[cyberdog.ie](https://cyberdog.ie)** — part of the Cyberdog DevSecOps suite alongside **[The Patroller](https://github.com/daveymason/the-patroller)**. *(Formerly Guardrail.)*
 
 Ruby Dog audits third-party dependencies across polyglot lockfiles and produces
 developer-ready remediation alongside **CycloneDX 1.5 SBOM + VEX** exports,
