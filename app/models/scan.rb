@@ -1,7 +1,7 @@
 class Scan < ApplicationRecord
   STATUSES         = %w[pending processing completed failed].freeze
   FILE_TYPES       = ManifestParser::ECOSYSTEM_FOR.keys.freeze
-  ADVISORY_SOURCES = %w[osv offline_fallback partial_fallback].freeze
+  ADVISORY_SOURCES = %w[osv local_osv_mirror offline_fallback partial_fallback].freeze
   HUMAN_FILE_TYPES = {
     "gemfile"          => "Gemfile.lock (RubyGems)",
     "package_json"     => "package.json (npm)",
@@ -28,7 +28,7 @@ class Scan < ApplicationRecord
   end
 
   def offline_fallback?
-    advisory_source != "osv"
+    %w[offline_fallback partial_fallback].include?(advisory_source)
   end
 
   # True while the report should keep auto-refreshing in the browser.

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Ruby Dog — Self-Hosted Dependency Security &amp; EU NIS2/CRA Compliance</title>
+  <link rel="stylesheet" href="./fathead-ui.min.css" />
+  <link rel="stylesheet" href="./marketing.min.css" />
+</head>
+<body class="fh-ui" data-theme="light">
+  <header class="fh-ui-navbar">
+    <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm">
+      <strong>🐶 Ruby Dog</strong>
+      <span class="fh-ui-code">v0.4</span>
+      <span class="fh-ui-badge success">MIT · Self-Hosted</span>
+    </div>
+    <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm">
+      <a href="#quickstart" class="fh-ui-button fh-ui-button-sm ghost">Quickstart</a>
+      <a href="#config-gen" class="fh-ui-button fh-ui-button-sm ghost">Config Generator</a>
+      <a href="https://github.com/daveymason/ruby-dog" class="fh-ui-button fh-ui-button-sm">GitHub</a>
+    </div>
+  </header>
+
+  <main class="fh-ui-container fh-ui-container-wide">
+    <section class="fh-ui-hero">
+      <span class="fh-ui-badge primary fh-ui-hero-eyebrow">Self-Hosted Snyk + Vanta Essentials for EU NIS2 &amp; CRA</span>
+      <h1 class="fh-ui-hero-title">Audit lockfiles, prioritize active exploits, and export compliance proof in one container.</h1>
+      <p class="fh-ui-hero-lead">Scan 8 lockfile formats with OSV.dev + CISA KEV + EPSS priority scoring, generate CycloneDX 1.5 SBOM+VEX &amp; Executive Audit PDFs, and run BYO-LLM remediations locally or in your cloud.</p>
+      <div class="fh-ui-hero-actions">
+        <a href="#quickstart" class="fh-ui-button">30-Second Docker Start</a>
+        <a href="#config-gen" class="fh-ui-button ghost">Generate .env &amp; CI YAML</a>
+      </div>
+    </section>
+
+    <section class="fh-ui-feature-grid">
+      <article class="fh-ui-feature-card">
+        <div class="fh-ui-feature-icon">🔥</div>
+        <h3>KEV + EPSS Priority Score</h3>
+        <p class="fh-ui-text-muted">Rank CVEs 0–1000 by active exploitation, 30-day exploit probability, severity, and fix availability with deterministic copy-paste upgrade commands.</p>
+      </article>
+      <article class="fh-ui-feature-card">
+        <div class="fh-ui-feature-icon">🇪🇺</div>
+        <h3>EU NIS2 &amp; CRA Ready</h3>
+        <p class="fh-ui-text-muted">Automatic 24h CISA KEV escalation, CycloneDX 1.5 SBOM + VEX triage, and board-ready Executive Compliance Audit PDFs.</p>
+      </article>
+      <article class="fh-ui-feature-card">
+        <div class="fh-ui-feature-icon">🤖</div>
+        <h3>Bring Your Own LLM</h3>
+        <p class="fh-ui-text-muted">Standard OpenAI-compatible <code>/v1/chat/completions</code> — point at local Ollama, on-prem vLLM, Gemini, OpenRouter, or OpenAI.</p>
+      </article>
+      <article class="fh-ui-feature-card">
+        <div class="fh-ui-feature-icon">🔒</div>
+        <h3>Air-Gap &amp; CI Native</h3>
+        <p class="fh-ui-text-muted">Offline OSV mirror support, strict CSP, SARIF v2.1.0 for GitHub Code Scanning, and GitLab Dependency Scanning MR widgets.</p>
+      </article>
+    </section>
+
+    <section class="fh-ui-card" id="quickstart">
+      <h2>30-Second Quickstart</h2>
+      <div class="fh-ui-code-block">
+        <div class="fh-ui-code-block-header"><span>Run with Docker (GHCR multi-arch image)</span><kbd>bash</kbd></div>
+        <pre><code>docker run --rm -p 3000:3000 \
+  -e RUBY_DOG_ALLOW_UNAUTHENTICATED=true \
+  ghcr.io/daveymason/ruby-dog:latest</code></pre>
+      </div>
+      <p class="fh-ui-text-muted">Supports <span class="fh-ui-code">Gemfile.lock</span>, <span class="fh-ui-code">package-lock.json</span>, <span class="fh-ui-code">yarn.lock</span>, <span class="fh-ui-code">pnpm-lock.yaml</span>, <span class="fh-ui-code">package.json</span>, <span class="fh-ui-code">requirements.txt</span>, <span class="fh-ui-code">go.mod</span>, and <span class="fh-ui-code">Cargo.lock</span>.</p>
+    </section>
+
+    <section class="fh-ui-card" id="config-gen">
+      <h2>Interactive Config &amp; CI Generator</h2>
+      <div class="fh-ui-flex fh-ui-flex-wrap fh-ui-gap-md fh-ui-m-2">
+        <div>
+          <p class="fh-ui-form-label">LLM Provider</p>
+          <div class="fh-ui-segmented" role="radiogroup" aria-label="LLM provider">
+            <label><input type="radio" name="llm" value="ollama" checked /> Ollama (Local)</label>
+            <label><input type="radio" name="llm" value="vllm" /> vLLM (On-Prem)</label>
+            <label><input type="radio" name="llm" value="gemini" /> Gemini</label>
+            <label><input type="radio" name="llm" value="openai" /> OpenAI</label>
+          </div>
+        </div>
+        <div>
+          <p class="fh-ui-form-label">CI Platform</p>
+          <div class="fh-ui-segmented" role="radiogroup" aria-label="CI platform">
+            <label><input type="radio" name="ci" value="github" checked /> GitHub Actions</label>
+            <label><input type="radio" name="ci" value="gitlab" /> GitLab CI</label>
+          </div>
+        </div>
+        <div>
+          <p class="fh-ui-form-label">Privacy Mode</p>
+          <div class="fh-ui-segmented" role="radiogroup" aria-label="Privacy mode">
+            <label><input type="radio" name="privacy" value="live" checked /> Live OSV</label>
+            <label><input type="radio" name="privacy" value="airgap" /> Air-Gapped Mirror</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="fh-ui-split">
+        <div class="fh-ui-code-block">
+          <div class="fh-ui-code-block-header"><span>.env Configuration</span></div>
+          <pre><code id="env-out"></code></pre>
+        </div>
+        <div class="fh-ui-code-block">
+          <div class="fh-ui-code-block-header"><span id="ci-title">GitHub Actions (.github/workflows/ruby-dog.yml)</span></div>
+          <pre><code id="ci-out"></code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const LLM_PRESETS = {
+      ollama: "LLM_BASE_URL=http://host.docker.internal:11434/v1\nLLM_API_KEY=ollama\nLLM_MODEL=qwen2.5-coder:7b",
+      vllm:   "LLM_BASE_URL=https://vllm.internal/v1\nLLM_API_KEY=${VLLM_API_KEY}\nLLM_MODEL=meta-llama/Llama-3.1-8B-Instruct",
+      gemini: "LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai\nLLM_API_KEY=${GEMINI_API_KEY}\nLLM_MODEL=gemini-2.5-flash",
+      openai: "LLM_BASE_URL=https://api.openai.com/v1\nLLM_API_KEY=${OPENAI_API_KEY}\nLLM_MODEL=gpt-4o-mini"
+    };
+
+    function render() {
+      const llm = document.querySelector('input[name="llm"]:checked').value;
+      const ci = document.querySelector('input[name="ci"]:checked').value;
+      const privacy = document.querySelector('input[name="privacy"]:checked').value;
+
+      const envLines = [
+        "RUBY_DOG_AUTH_TOKEN=change-me-strong-random-token",
+        LLM_PRESETS[llm],
+        privacy === "airgap" ? "RUBY_DOG_OFFLINE_ONLY=true\n# Populate via: bin/rails ruby_dog:sync_osv" : "RUBY_DOG_OFFLINE_ONLY=false"
+      ];
+      document.getElementById("env-out").textContent = envLines.join("\n");
+
+      if (ci === "github") {
+        document.getElementById("ci-title").textContent = "GitHub Actions (.github/workflows/ruby-dog.yml)";
+        document.getElementById("ci-out").textContent =
+`- uses: daveymason/ruby-dog@v0.4.0
+  with:
+    url: \${{ secrets.RUBY_DOG_URL }}
+    token: \${{ secrets.RUBY_DOG_AUTH_TOKEN }}
+    manifest: Gemfile.lock
+    fail-on-kev: "true"
+    fail-on-severity: "high"
+- uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: ruby-dog.sarif`;
+      } else {
+        document.getElementById("ci-title").textContent = "GitLab CI (.gitlab-ci.yml)";
+        document.getElementById("ci-out").textContent =
+`include:
+  - remote: "https://raw.githubusercontent.com/daveymason/ruby-dog/main/ci/gitlab/ruby-dog.yml"
+
+ruby_dog_dependency_scan:
+  extends: .ruby_dog_scan
+  variables:
+    RUBY_DOG_MANIFEST: "Gemfile.lock"
+    RUBY_DOG_FAIL_ON_KEV: "true"
+    RUBY_DOG_FAIL_ON_SEVERITY: "high"`;
+      }
+    }
+
+    document.querySelectorAll('input[name="llm"], input[name="ci"], input[name="privacy"]').forEach((el) => {
+      el.addEventListener("change", render);
+    });
+    render();
+  </script>
+</body>
+</html>

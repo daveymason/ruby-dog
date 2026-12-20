@@ -16,7 +16,7 @@ require "uri"
 #   SbomGenerator.new(scan).to_json   # => String
 class SbomGenerator
   SPEC_VERSION = "1.5".freeze
-  TOOL_VERSION = "0.3".freeze
+  TOOL_VERSION = "0.4".freeze
 
   PURL_TYPE = {
     "rubygems" => "gem",
@@ -57,7 +57,7 @@ class SbomGenerator
   def dependencies
     @dependencies ||=
       if @scan.dependencies.any?
-        @scan.dependencies.map { |d| { name: d.name, version: d.version, ecosystem: d.ecosystem } }
+        @scan.dependencies.map { |d| { name: d.name, version: d.version, ecosystem: d.ecosystem, license: d.license } }
       else
         ManifestParser.new(@scan.file_type, @scan.raw_content).dependencies
       end
@@ -78,13 +78,15 @@ class SbomGenerator
   def components
     dependencies.map do |dep|
       ref = purl(dep[:ecosystem], dep[:name], dep[:version])
-      {
+      comp = {
         type: "library",
         "bom-ref": ref,
         name: dep[:name],
         version: dep[:version].presence || "unknown",
         purl: ref
       }
+      comp[:licenses] = [ { license: { id: dep[:license] } } ] if dep[:license].present?
+      comp
     end.uniq { |c| c[:"bom-ref"] }
   end
 
@@ -110,7 +112,11 @@ class SbomGenerator
         analysis: vex_analysis(vuln),
         affects: [ { ref: ref } ]
       }
-      entry[:properties] = [ { name: "cisa:kev", value: "true" } ] if vuln.kev?
+      props = []
+      props << { name: "cisa:kev", value: "true" } if vuln.kev?
+      props << { name: "ruby_dog:priority_score", value: vuln.priority_score.to_s } if vuln.priority_score.to_i.positive?
+      props << { name: "epss:score", value: vuln.epss_score.round(4).to_s } if vuln.epss_score.present?
+      entry[:properties] = props if props.any?
       entry.compact
     end
   end
@@ -124,6 +130,8 @@ class SbomGenerator
 
   def advisory_source_metadata
     case @scan.advisory_source
+    when "local_osv_mirror"
+      { name: "Ruby Dog Air-Gapped Local OSV Mirror", url: "https://osv.dev" }
     when "offline_fallback"
       { name: "Ruby Dog Offline Advisory Table" }
     when "partial_fallback"

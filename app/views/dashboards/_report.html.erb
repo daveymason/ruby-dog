@@ -40,6 +40,10 @@
             title: "Download Executive Compliance Audit PDF (NIS2 + EU CRA + VEX findings)" %>
       <%= link_to "⬇️ SBOM", scan_sbom_path(scan), class: "fh-ui-button gr-btn-sm",
             title: "Download a CycloneDX 1.5 SBOM + VEX of every third-party package" %>
+      <%= link_to "⬇️ SARIF", scan_sarif_path(scan), class: "fh-ui-button gr-btn-sm ghost",
+            title: "Download OASIS SARIF v2.1.0 for GitHub Code Scanning" %>
+      <%= link_to "⬇️ GitLab", scan_gitlab_path(scan), class: "fh-ui-button gr-btn-sm ghost",
+            title: "Download GitLab Dependency Scanning JSON" %>
       <span class="fh-ui-badge gr-sev-low">Completed</span>
     </div>
   </div>
@@ -131,10 +135,45 @@
             </div>
           </div>
 
+          <% top_upgrades = PriorityScorer.top_upgrades(vulnerabilities, file_type: scan.file_type, limit: 5) %>
+          <% if top_upgrades.any? %>
+            <div class="fh-ui-callout gr-upgrades-card">
+              <p class="gr-upgrades-title">⚡ Fix These First — Highest-Impact Upgrades</p>
+              <div class="fh-ui-list-group">
+                <% top_upgrades.each do |up| %>
+                  <div class="fh-ui-list-item fh-ui-flex-wrap">
+                    <div>
+                      <strong><%= up.package_name %></strong>
+                      <span class="fh-ui-code"><%= up.current_version %> → <%= up.target_version.presence || "latest" %></span>
+                      <span class="fh-ui-badge <%= up.kev_count.positive? ? 'fh-ui-badge-critical' : 'primary' %>">
+                        Resolves <%= up.cve_count %> CVE<%= "s" unless up.cve_count == 1 %>
+                      </span>
+                      <% if up.kev_count.positive? %>
+                        <span class="fh-ui-badge fh-ui-badge-critical">🔥 <%= up.kev_count %> KEV</span>
+                      <% end %>
+                    </div>
+                    <% if up.command.present? %>
+                      <code class="fh-ui-code gr-upgrade-cmd"><%= up.command %></code>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+
+          <%# Interactive FatheadUI filter chips (CSP-strict, wired in ruby_dog.js). %>
+          <div class="fh-ui-flex fh-ui-flex-wrap fh-ui-items-center fh-ui-gap-xs gr-block" role="group" aria-label="Filter vulnerabilities">
+            <label class="fh-ui-chip"><input type="checkbox" class="gr-filter-chip" data-filter="kev"> 🔥 KEV Only</label>
+            <label class="fh-ui-chip"><input type="checkbox" class="gr-filter-chip" data-filter="fixable"> 🔧 Fix Available</label>
+            <label class="fh-ui-chip"><input type="checkbox" class="gr-filter-chip" data-filter="unresolved"> ⏳ Unresolved VEX</label>
+            <label class="fh-ui-chip"><input type="checkbox" class="gr-filter-chip" data-filter="high_crit"> 🚨 Critical / High</label>
+          </div>
+
           <div class="fh-ui-table-responsive">
-            <table class="fh-ui-table fh-ui-table-hover">
+            <table class="fh-ui-table fh-ui-table-hover" id="gr-vuln-table">
               <thead>
                 <tr>
+                  <th>Priority</th>
                   <th>Severity</th>
                   <th>Package</th>
                   <th>Installed</th>
@@ -147,7 +186,17 @@
               </thead>
               <tbody>
                 <% vulnerabilities.each do |vuln| %>
-                  <tr>
+                  <tr data-kev="<%= vuln.kev? %>"
+                      data-fixable="<%= vuln.fixed_version.present? %>"
+                      data-vex="<%= vuln.vex_status %>"
+                      data-severity="<%= vuln.severity %>">
+                    <td class="gr-priority-cell">
+                      <strong><%= vuln.priority_score %></strong><span class="fh-ui-text-muted gr-small">/1000</span>
+                      <meter class="fh-ui-meter" min="0" max="1000" low="350" high="700" optimum="100" value="<%= vuln.priority_score %>"><%= vuln.priority_score %></meter>
+                      <% if vuln.epss_percent %>
+                        <div class="fh-ui-text-muted gr-small">EPSS <%= vuln.epss_percent %>%</div>
+                      <% end %>
+                    </td>
                     <td>
                       <%= severity_badge(vuln.severity) %>
                       <% if vuln.kev? %>
@@ -219,7 +268,11 @@
               <% if vuln.remediation_ready? %>
                 <div class="gr-remediation-body"><%= render_remediation_markdown(vuln.remediation) %></div>
               <% else %>
+                <% cmd = UpgradeCommandBuilder.for(file_type: scan.file_type, package_name: vuln.package_name, fixed_version: vuln.fixed_version) %>
                 <p class="gr-rem-step">Upgrade <strong><%= vuln.package_name %></strong> to <strong><%= vuln.fixed_version.presence || "the latest patched release" %></strong> or later, then re-audit.</p>
+                <% if cmd.present? %>
+                  <div class="fh-ui-code-block"><pre><code><%= cmd %></code></pre></div>
+                <% end %>
               <% end %>
 
               <div class="gr-rem-actions">

@@ -1,0 +1,50 @@
+<% content_for :title, "Edit #{@project.name} — Ruby Dog" %>
+
+<section class="fh-ui-card">
+  <div class="gr-report-head">
+    <div>
+      <h2>⚙️ Project Settings: <%= @project.name %></h2>
+      <p class="gr-report-meta">Configure repository metadata, SSRF-protected webhook alerts, and scheduled re-scanning.</p>
+    </div>
+    <%= link_to "← Back", project_path(@project), class: "fh-ui-button fh-ui-button-sm ghost" %>
+  </div>
+
+  <% if @project.errors.any? %>
+    <div class="fh-ui-alert fh-ui-alert-error" role="alert">
+      <div class="fh-ui-alert-content">
+        <p class="fh-ui-alert-title">Could not save project settings</p>
+        <p class="fh-ui-alert-text"><%= @project.errors.full_messages.join(". ") %></p>
+      </div>
+    </div>
+  <% end %>
+
+  <%= form_with model: @project, url: project_path(@project), method: :patch do |f| %>
+    <div class="fh-ui-form-group">
+      <%= f.label :name, "Project Name", class: "fh-ui-form-label" %>
+      <%= f.text_field :name, class: "fh-ui-input", required: true %>
+    </div>
+
+    <div class="fh-ui-form-group">
+      <%= f.label :repository_url, "Repository URL (optional)", class: "fh-ui-form-label" %>
+      <%= f.url_field :repository_url, class: "fh-ui-input", placeholder: "https://github.com/org/repo" %>
+    </div>
+
+    <div class="fh-ui-form-group">
+      <%= f.label :webhook_url, "Alert Webhook URL (optional — notified on newly disclosed CVEs)", class: "fh-ui-form-label" %>
+      <%= f.url_field :webhook_url, class: "fh-ui-input", placeholder: "https://hooks.slack.com/services/..." %>
+      <span class="fh-ui-form-help">Private/loopback IPs are blocked by default unless <code>RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS=true</code>.</span>
+    </div>
+
+    <div class="fh-ui-form-group">
+      <label class="fh-ui-checkbox">
+        <%= f.check_box :rescan_enabled %>
+        <span>Enable scheduled background re-scans for newly disclosed CVEs</span>
+      </label>
+    </div>
+
+    <div class="fh-ui-flex fh-ui-gap-sm">
+      <%= f.submit "Save Project Settings", class: "fh-ui-button" %>
+      <%= link_to "Cancel", project_path(@project), class: "fh-ui-button ghost" %>
+    </div>
+  <% end %>
+</section>

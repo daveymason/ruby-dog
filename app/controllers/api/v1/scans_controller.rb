@@ -2,9 +2,10 @@ module Api
   module V1
     # CI/CD Scanning API
     # ------------------
-    # POST /api/v1/scans   — upload a lockfile (multipart `manifest` or JSON
-    #                        `{ filename, content, project, sync }`)
-    # GET  /api/v1/scans/:id — fetch scan status, severity counts, diff & CVEs
+    # POST /api/v1/scans            — upload a lockfile + evaluate configurable CI gate
+    # GET  /api/v1/scans/:id        — fetch scan status, priority scores, gate & CVEs
+    # GET  /api/v1/scans/:id/sarif  — OASIS SARIF v2.1.0 JSON for GitHub Code Scanning
+    # GET  /api/v1/scans/:id/gitlab — GitLab Dependency Scanning JSON for MR widgets
     class ScansController < BaseController
       MAX_UPLOAD_BYTES = ::ScansController::MAX_UPLOAD_BYTES
 
@@ -59,6 +60,26 @@ module Api
         render json: serialize_scan(scan)
       end
 
+      def sarif
+        scan = Scan.includes(:vulnerabilities).find(params[:id])
+        unless scan.completed?
+          render json: { error: "Scan is not yet completed" }, status: :unprocessable_entity
+          return
+        end
+
+        render plain: SarifExporter.new(scan).to_json, content_type: "application/sarif+json; charset=utf-8"
+      end
+
+      def gitlab
+        scan = Scan.includes(:vulnerabilities).find(params[:id])
+        unless scan.completed?
+          render json: { error: "Scan is not yet completed" }, status: :unprocessable_entity
+          return
+        end
+
+        render plain: GitlabExporter.new(scan).to_json, content_type: "application/json; charset=utf-8"
+      end
+
       private
 
       def extract_payload
@@ -74,6 +95,16 @@ module Api
 
       def serialize_scan(scan)
         diff = ScanDiff.new(scan)
+        gate = CiGateEvaluator.new(
+          scan,
+          fail_on_kev:             params.fetch(:fail_on_kev, true),
+          fail_on_severity:        params.fetch(:fail_on_severity, "high"),
+          ignore_vex_not_affected: params.fetch(:ignore_vex_not_affected, true)
+        ).evaluate
+
+        vulns = scan.vulnerabilities.by_priority.to_a
+        top_upgrades = PriorityScorer.top_upgrades(vulns, file_type: scan.file_type)
+
         {
           id: scan.id,
           project: scan.project&.name,
@@ -84,10 +115,26 @@ module Api
           total_dependencies: scan.total_dependencies,
           total_vulnerabilities: scan.total_vulnerabilities,
           severity_counts: scan.severity_counts,
-          kev_count: scan.vulnerabilities.where(kev: true).count,
+          kev_count: vulns.count(&:kev?),
+          gate_passed: scan.completed? ? gate.passed : nil,
+          gate_reasons: scan.completed? ? gate.reasons : [],
+          gate_policy: gate.policy,
           sbom_url: scan.completed? ? scan_sbom_path(scan) : nil,
+          sarif_url: scan.completed? ? sarif_api_v1_scan_path(scan) : nil,
+          gitlab_url: scan.completed? ? gitlab_api_v1_scan_path(scan) : nil,
           diff: diff.as_json,
-          vulnerabilities: scan.vulnerabilities.by_severity.map do |v|
+          top_upgrades: top_upgrades.map do |u|
+            {
+              package: u.package_name,
+              current_version: u.current_version,
+              target_version: u.target_version,
+              cve_count: u.cve_count,
+              kev_count: u.kev_count,
+              max_priority: u.max_priority,
+              command: u.command
+            }
+          end,
+          vulnerabilities: vulns.map do |v|
             {
               id: v.id,
               package: v.package_name,
@@ -96,6 +143,11 @@ module Api
               severity: v.severity,
               cve_id: v.cve_id,
               kev: v.kev?,
+              epss_score: v.epss_score,
+              epss_percentile: v.epss_percentile,
+              priority_score: v.priority_score,
+              vex_status: v.vex_status,
+              upgrade_command: UpgradeCommandBuilder.for(file_type: scan.file_type, package_name: v.package_name, fixed_version: v.fixed_version),
               description: v.description
             }
           end

@@ -1,0 +1,86 @@
+<% content_for :title, "Projects — Ruby Dog" %>
+
+<section class="fh-ui-card">
+  <div class="gr-report-head">
+    <div>
+      <h2>📁 Tracked Projects</h2>
+      <p class="gr-report-meta">Manage repository metadata, scheduled re-scans, and webhook alert destinations.</p>
+    </div>
+    <%= link_to "← Back to Dashboard", root_path, class: "fh-ui-button fh-ui-button-sm ghost" %>
+  </div>
+
+  <% if @projects.empty? %>
+    <div class="fh-ui-empty">
+      <p>No projects tracked yet. Upload a manifest with a Project name on the dashboard or send <code>project</code> via <code>POST /api/v1/scans</code>.</p>
+    </div>
+  <% else %>
+    <div class="fh-ui-table-responsive">
+      <table class="fh-ui-table fh-ui-table-hover">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Latest Scan</th>
+            <th>Vulnerabilities</th>
+            <th>Auto-Rescan</th>
+            <th>Webhook</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @projects.each do |project| %>
+            <% latest = project.latest_completed_scan %>
+            <tr>
+              <td>
+                <strong><%= link_to project.name, project_path(project) %></strong>
+                <% if project.repository_url.present? %>
+                  <div class="fh-ui-text-muted gr-small"><%= project.repository_url %></div>
+                <% end %>
+              </td>
+              <td>
+                <% if latest %>
+                  <%= link_to latest.filename, dashboards_path(scan_id: latest.id) %>
+                  <div class="fh-ui-text-muted gr-small"><%= latest.updated_at.strftime("%b %-d, %Y %H:%M") %></div>
+                <% else %>
+                  <span class="fh-ui-text-muted">None completed</span>
+                <% end %>
+              </td>
+              <td>
+                <% if latest %>
+                  <% counts = latest.severity_counts %>
+                  <span class="fh-ui-badge <%= latest.total_vulnerabilities.zero? ? 'success' : 'error' %>"><%= latest.total_vulnerabilities %> total</span>
+                  <% if counts["critical"].to_i.positive? %>
+                    <span class="fh-ui-badge fh-ui-badge-critical"><%= counts["critical"] %> crit</span>
+                  <% end %>
+                  <% kev = latest.vulnerabilities.where(kev: true).count %>
+                  <% if kev.positive? %>
+                    <span class="fh-ui-badge fh-ui-badge-critical">🔥 <%= kev %> KEV</span>
+                  <% end %>
+                <% else %>
+                  —
+                <% end %>
+              </td>
+              <td>
+                <span class="fh-ui-badge <%= project.rescan_enabled? ? 'success' : 'secondary' %>">
+                  <%= project.rescan_enabled? ? "Enabled" : "Paused" %>
+                </span>
+              </td>
+              <td>
+                <% if project.webhook_url.present? %>
+                  <span class="fh-ui-badge primary">Configured</span>
+                <% else %>
+                  <span class="fh-ui-text-muted">Not set</span>
+                <% end %>
+              </td>
+              <td>
+                <div class="fh-ui-flex fh-ui-gap-xs">
+                  <%= link_to "View", project_path(project), class: "fh-ui-button fh-ui-button-sm ghost" %>
+                  <%= link_to "Settings", edit_project_path(project), class: "fh-ui-button fh-ui-button-sm" %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

@@ -302,3 +302,11 @@
 .gr-history-link:hover, .gr-history-link.is-current { background: rgba(var(--fh-primary-rgb), 0.12); }
 .gr-history-link small { display: block; font-size: 0.75rem; }
 
+
+/* --- v0.4 Snyk-essentials priority gauges & upgrade cards --- */
+.gr-small { font-size: 0.78rem; }
+.gr-priority-cell { min-width: 112px; white-space: nowrap; }
+.gr-priority-cell .fh-ui-meter { display: block; margin-top: 3px; }
+.gr-upgrades-card { margin-bottom: var(--fh-md); }
+.gr-upgrades-title { font-weight: 700; margin: 0 0 var(--fh-xs); font-size: 0.92rem; }
+.gr-upgrade-cmd { font-size: 0.8rem; word-break: break-all; }

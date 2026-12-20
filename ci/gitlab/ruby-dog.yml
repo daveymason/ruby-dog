@@ -1,0 +1,49 @@
+# Reusable GitLab CI Component for Ruby Dog (Dependency Scanning + CI Gate)
+# Include in your .gitlab-ci.yml:
+#   include:
+#     - remote: "https://raw.githubusercontent.com/daveymason/ruby-dog/main/ci/gitlab/ruby-dog.yml"
+#
+# Required CI/CD variables:
+#   RUBY_DOG_URL        (e.g. https://ruby-dog.internal)
+#   RUBY_DOG_AUTH_TOKEN (masked CI/CD variable)
+
+.ruby_dog_scan:
+  image: curlimages/curl:8.11.1
+  variables:
+    RUBY_DOG_MANIFEST: "Gemfile.lock"
+    RUBY_DOG_PROJECT: "$CI_PROJECT_PATH"
+    RUBY_DOG_FAIL_ON_KEV: "true"
+    RUBY_DOG_FAIL_ON_SEVERITY: "high"
+  script:
+    - |
+      set -euo pipefail
+      AUTH_HEADER=""
+      if [ -n "${RUBY_DOG_AUTH_TOKEN:-}" ]; then
+        AUTH_HEADER="Authorization: Bearer ${RUBY_DOG_AUTH_TOKEN}"
+      fi
+
+      RESP=$(curl -fsS -X POST "${RUBY_DOG_URL%/}/api/v1/scans" \
+        ${AUTH_HEADER:+-H "$AUTH_HEADER"} \
+        -F "manifest=@${RUBY_DOG_MANIFEST}" \
+        -F "project=${RUBY_DOG_PROJECT}" \
+        -F "sync=true" \
+        -F "fail_on_kev=${RUBY_DOG_FAIL_ON_KEV}" \
+        -F "fail_on_severity=${RUBY_DOG_FAIL_ON_SEVERITY}")
+
+      echo "$RESP" > ruby-dog-scan.json
+      SCAN_ID=$(printf '%s' "$RESP" | sed -n 's/.*"id":\([0-9][0-9]*\).*/\1/p' | head -n1)
+      curl -fsS ${AUTH_HEADER:+-H "$AUTH_HEADER"} \
+        "${RUBY_DOG_URL%/}/api/v1/scans/${SCAN_ID}/gitlab" \
+        -o gl-dependency-scanning-report.json
+
+      if printf '%s' "$RESP" | grep -q '"gate_passed":false'; then
+        echo "Ruby Dog CI gate failed — see ruby-dog-scan.json and Merge Request Security widget."
+        exit 1
+      fi
+  artifacts:
+    when: always
+    paths:
+      - ruby-dog-scan.json
+      - gl-dependency-scanning-report.json
+    reports:
+      dependency_scanning: gl-dependency-scanning-report.json

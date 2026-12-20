@@ -41,6 +41,7 @@ class AuditManifestJob < ApplicationJob
         name:       dep[:name],
         version:    dep[:version],
         ecosystem:  dep[:ecosystem],
+        license:    dep[:license],
         created_at: now,
         updated_at: now
       }
@@ -58,8 +59,15 @@ class AuditManifestJob < ApplicationJob
     offline   = AdvisoryClient.new(ecosystem)
 
     if offline_only?
-      rows = dependencies.flat_map { |dep| offline.advisories_for(dep[:name], dep[:version]).map { |adv| advisory_row(scan, dep, adv) } }
-      Vulnerability.insert_all(rows) if rows.any?
+      local_mirror = LocalOsvClient.new(ecosystem)
+      if local_mirror.available?
+        pairs = dependencies.flat_map { |dep| local_mirror.advisories_for(dep[:name], dep[:version]).map { |adv| [ dep, adv ] } }
+        insert_enriched_vulnerabilities(scan, pairs)
+        return "local_osv_mirror"
+      end
+
+      pairs = dependencies.flat_map { |dep| offline.advisories_for(dep[:name], dep[:version]).map { |adv| [ dep, adv ] } }
+      insert_enriched_vulnerabilities(scan, pairs)
       return "offline_fallback"
     end
 
@@ -93,11 +101,11 @@ class AuditManifestJob < ApplicationJob
       advisories_by_dep[[ dep[:name], dep[:version] ]] = offline.advisories_for(dep[:name], dep[:version])
     end
 
-    rows = dependencies.flat_map do |dep|
-      Array(advisories_by_dep[[ dep[:name], dep[:version] ]]).map { |adv| advisory_row(scan, dep, adv) }
+    pairs = dependencies.flat_map do |dep|
+      Array(advisories_by_dep[[ dep[:name], dep[:version] ]]).map { |adv| [ dep, adv ] }
     end
 
-    Vulnerability.insert_all(rows) if rows.any?
+    insert_enriched_vulnerabilities(scan, pairs)
 
     if !used_offline
       "osv"
@@ -123,7 +131,27 @@ class AuditManifestJob < ApplicationJob
     scopes.any? { |prefix| name.to_s.start_with?(prefix) }
   end
 
-  def advisory_row(scan, dep, adv)
+  def insert_enriched_vulnerabilities(scan, pairs)
+    return if pairs.empty?
+
+    cve_ids = pairs.filter_map { |(_dep, adv)| adv[:cve_id].presence }.uniq
+    epss_by_cve = EpssClient.scores_for(cve_ids)
+
+    rows = pairs.map { |dep, adv| advisory_row(scan, dep, adv, epss_by_cve) }
+    Vulnerability.insert_all(rows)
+  end
+
+  def advisory_row(scan, dep, adv, epss_by_cve = {})
+    cve_key = adv[:cve_id].to_s.strip.upcase
+    epss    = epss_by_cve[cve_key]
+    kev     = KevClient.known_exploited?(adv[:cve_id])
+    score   = PriorityScorer.score(
+      severity:      adv[:severity],
+      kev:           kev,
+      epss_score:    epss&.dig(:score),
+      fixed_version: adv[:patched_version]
+    )
+
     {
       scan_id:         scan.id,
       package_name:    dep[:name],
@@ -132,7 +160,10 @@ class AuditManifestJob < ApplicationJob
       cve_id:          adv[:cve_id],
       description:     adv[:description],
       fixed_version:   adv[:patched_version],
-      kev:             KevClient.known_exploited?(adv[:cve_id]),
+      kev:             kev,
+      epss_score:      epss&.dig(:score),
+      epss_percentile: epss&.dig(:percentile),
+      priority_score:  score,
       created_at:      Time.current,
       updated_at:      Time.current
     }

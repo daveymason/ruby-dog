@@ -8,6 +8,9 @@ Rails.application.routes.draw do
   # The single-page audit dashboard (left: upload, right: live report).
   resources :dashboards, only: [ :index ]
 
+  # Project management UI (tracked repos, webhooks, rescan policy).
+  resources :projects, only: [ :index, :show, :edit, :update ]
+
   # File uploads kick off an audit; #show lets the report poll for completion.
   resources :scans, only: [ :create, :show ]
 
@@ -23,13 +26,20 @@ Rails.application.routes.draw do
   get "vulnerabilities/:id/report" => "reports#vulnerability", as: :vulnerability_report
   get "scans/:id/report"           => "reports#scan",          as: :scan_report
 
-  # Downloadable CycloneDX SBOM of every third-party package in a scan (NIS2).
-  get "scans/:id/sbom" => "sboms#show", as: :scan_sbom
+  # Downloadable CycloneDX SBOM, OASIS SARIF v2.1.0 & GitLab Dependency Scanning exports.
+  get "scans/:id/sbom"   => "sboms#show",     as: :scan_sbom
+  get "scans/:id/sarif"  => "exports#sarif",  as: :scan_sarif
+  get "scans/:id/gitlab" => "exports#gitlab", as: :scan_gitlab
 
-  # CI/CD JSON API for automated pipeline scanning & diffing.
+  # CI/CD JSON API for automated pipeline scanning, gating, SARIF & GitLab reports.
   namespace :api do
     namespace :v1 do
-      resources :scans, only: [ :create, :show ]
+      resources :scans, only: [ :create, :show ] do
+        member do
+          get :sarif
+          get :gitlab
+        end
+      end
     end
   end
 

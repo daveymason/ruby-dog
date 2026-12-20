@@ -110,7 +110,8 @@ class ManifestParser
         name = info["name"].presence || extract_npm_name_from_path(pkg_path)
         next if name.blank?
 
-        results << { name: name, version: version, ecosystem: "npm" }
+        license = info["license"].is_a?(String) ? info["license"].strip.presence : nil
+        results << { name: name, version: version, ecosystem: "npm", license: license }.compact
       end
     elsif data["dependencies"].is_a?(Hash)
       collect_lockfile_v1_deps(data["dependencies"], results)

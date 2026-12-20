@@ -2,6 +2,7 @@
 // 1. Drag-and-drop manifest upload
 // 2. Active tab URL sync (?tab=...) so refreshes never reset your active tab
 // 3. Non-disruptive JSON polling while scans/remediations are in progress
+// 4. Client-side FatheadUI filter chips for vulnerability table
 document.addEventListener("DOMContentLoaded", function () {
   // --- 1. Drag-and-drop upload -------------------------------------------
   var dz    = document.getElementById("gr-dropzone");
@@ -65,7 +66,6 @@ document.addEventListener("DOMContentLoaded", function () {
     var initialState = pollEl.getAttribute("data-poll-state");
 
     var timer = window.setInterval(function () {
-      // Avoid interrupting the user while typing inside a form input.
       var active = document.activeElement;
       if (active && (active.tagName === "INPUT" || active.tagName === "SELECT" || active.tagName === "TEXTAREA")) {
         if (active.type !== "radio" && active.type !== "checkbox") return;
@@ -92,5 +92,37 @@ document.addEventListener("DOMContentLoaded", function () {
         })
         .catch(function () { /* retry on next tick */ });
     }, 2500);
+  }
+
+  // --- 4. Client-side FatheadUI filter chips for vulnerability table -----
+  var vulnTable = document.getElementById("gr-vuln-table");
+  var filterChips = document.querySelectorAll(".gr-filter-chip");
+  if (vulnTable && filterChips.length) {
+    function applyVulnFilters() {
+      var active = {};
+      filterChips.forEach(function (cb) {
+        if (cb.checked) active[cb.getAttribute("data-filter")] = true;
+      });
+
+      var rows = vulnTable.querySelectorAll("tbody tr");
+      rows.forEach(function (row) {
+        var visible = true;
+        if (active.kev && row.getAttribute("data-kev") !== "true") visible = false;
+        if (active.fixable && row.getAttribute("data-fixable") !== "true") visible = false;
+        if (active.unresolved) {
+          var vex = row.getAttribute("data-vex");
+          if (vex === "resolved" || vex === "not_affected" || vex === "false_positive") visible = false;
+        }
+        if (active.high_crit) {
+          var sev = row.getAttribute("data-severity");
+          if (sev !== "critical" && sev !== "high") visible = false;
+        }
+        row.hidden = !visible;
+      });
+    }
+
+    filterChips.forEach(function (cb) {
+      cb.addEventListener("change", applyVulnFilters);
+    });
   }
 });
