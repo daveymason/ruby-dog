@@ -157,18 +157,7 @@
   overflow-y: auto;
 }
 
-/* Table header readability ---------------------------------------------- */
-/* FatheadUI's th colour washed out on the light theme; force high contrast. */
-.fh-ui-table th {
-  color: var(--fh-text);
-  background: rgba(var(--fh-primary-rgb), 0.16);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: calc(var(--fh-base) * 0.72);
-  white-space: nowrap;
-}
-.fh-ui-table td { vertical-align: top; }
+/* Table header readability handled natively by FatheadUI v0.2 */
 
 /* "Scan Again" disclosure (inline, right side of the masthead) ----------- */
 .gr-masthead-action { margin-left: auto; }
@@ -187,35 +176,7 @@
 /* Report head actions (SBOM download + status badge) -------------------- */
 .gr-report-head-actions { display: flex; align-items: center; gap: var(--fh-sm); }
 
-/* CSS-only tabs ---------------------------------------------------------- */
-/* FatheadUI ships the tab *look* (.fh-ui-tabs / -nav / -tab-item / -tab-pane)
-   and a hidden-input class (.fh-ui-css-tab-input), but NOT the :checked rules
-   that actually switch panes — that's left to JS via an `.active` class. We add
-   the wiring here so the tabs work with zero JavaScript: three sibling radios
-   precede the nav + content, so `:checked ~` can light the active label and
-   reveal the matching pane. (See the FatheadUI notes in instructions.md.) */
-#gr-tab-vuln:checked        ~ .fh-ui-tabs-nav label[for="gr-tab-vuln"],
-#gr-tab-remediation:checked ~ .fh-ui-tabs-nav label[for="gr-tab-remediation"],
-#gr-tab-compliance:checked  ~ .fh-ui-tabs-nav label[for="gr-tab-compliance"] {
-  background: var(--fh-glass-bg);
-  border: 1px solid var(--fh-glass-border);
-  border-bottom-color: transparent;
-  color: var(--fh-primary);
-  font-weight: 600;
-}
-#gr-tab-vuln:checked        ~ .fh-ui-tabs-content #gr-pane-vuln,
-#gr-tab-remediation:checked ~ .fh-ui-tabs-content #gr-pane-remediation,
-#gr-tab-compliance:checked  ~ .fh-ui-tabs-content #gr-pane-compliance {
-  display: block;
-}
-/* Keyboard users still focus the hidden radio; show a ring on its label. */
-.fh-ui-css-tab-input:focus-visible ~ .fh-ui-tabs-nav label[for] { outline: none; }
-#gr-tab-vuln:focus-visible        ~ .fh-ui-tabs-nav label[for="gr-tab-vuln"],
-#gr-tab-remediation:focus-visible ~ .fh-ui-tabs-nav label[for="gr-tab-remediation"],
-#gr-tab-compliance:focus-visible  ~ .fh-ui-tabs-nav label[for="gr-tab-compliance"] {
-  outline: 2px solid var(--fh-primary);
-  outline-offset: 2px;
-}
+/* Report tab count badge (horizontal CSS-only tab switching is now native in FatheadUI v0.2) */
 .gr-tab-count {
   display: inline-block; min-width: 1.4em; padding: 0 0.4em;
   border-radius: 999px; background: rgba(var(--fh-primary-rgb), 0.16);
