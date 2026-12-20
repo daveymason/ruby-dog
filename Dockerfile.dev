@@ -13,10 +13,10 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim
 
 WORKDIR /rails
 
-# Build toolchain + sqlite client/headers needed to compile native gems.
+# Build toolchain + sqlite/openssl headers needed to compile native gems.
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y \
-      build-essential git curl libyaml-dev pkg-config sqlite3 libsqlite3-dev && \
+      build-essential git curl libyaml-dev libssl-dev pkg-config sqlite3 libsqlite3-dev && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 ENV RAILS_ENV="development" \
