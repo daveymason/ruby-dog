@@ -80,7 +80,7 @@ docker compose up --build
 # Optional Ollama sidecar:
 docker compose --profile ai up --build
 
-# Local Ruby (4.0.2)
+# Local Ruby (4.0.10)
 bundle install
 bin/rails db:prepare
 bin/rails server
