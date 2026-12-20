@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_13_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
   create_table "scans", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "error_message"
@@ -20,6 +20,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_13_000003) do
     t.string "status", default: "pending", null: false
     t.integer "total_dependencies", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.string "advisory_source", default: "osv", null: false
   end
 
   create_table "vulnerabilities", force: :cascade do |t|

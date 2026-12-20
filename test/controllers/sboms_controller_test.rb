@@ -30,6 +30,12 @@ class SbomsControllerTest < ActionDispatch::IntegrationTest
     assert_includes body["components"].map { |c| c["purl"] }, "pkg:gem/rack@3.0.0"
   end
 
+  test "returns 422 for an incomplete scan" do
+    scan = create_scan(status: "failed", file_type: "package_json", raw_content: "not-json")
+    get scan_sbom_path(scan)
+    assert_response :unprocessable_entity
+  end
+
   test "returns 404 for an unknown scan" do
     get scan_sbom_path(999_999)
     assert_response :not_found

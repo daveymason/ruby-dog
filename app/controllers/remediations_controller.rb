@@ -5,6 +5,11 @@ class RemediationsController < ApplicationController
   # POST /vulnerabilities/:id/remediate
   def vulnerability
     vuln = Vulnerability.find(params[:id])
+    if vuln.remediation_in_progress?
+      redirect_to root_path(scan_id: vuln.scan_id), notice: "⏳ Remediation for #{vuln.package_name} is already generating."
+      return
+    end
+
     enqueue(vuln)
     redirect_to root_path(scan_id: vuln.scan_id), notice: "🤖 Generating remediation for #{vuln.package_name}…"
   end
@@ -13,8 +18,12 @@ class RemediationsController < ApplicationController
   def scan
     scan = Scan.find(params[:id])
     pending = scan.vulnerabilities.where.not(remediation_status: %w[pending processing])
-    pending.find_each { |vuln| enqueue(vuln) }
-    redirect_to root_path(scan_id: scan.id), notice: "🤖 Generating remediations for #{pending.size} findings…"
+    count = 0
+    pending.find_each do |vuln|
+      enqueue(vuln)
+      count += 1
+    end
+    redirect_to root_path(scan_id: scan.id), notice: "🤖 Generating remediations for #{count} findings…"
   end
 
   # POST /scans/:id/remediate_selected  (checkbox bulk action)
@@ -23,11 +32,16 @@ class RemediationsController < ApplicationController
     ids  = Array(params[:vulnerability_ids]).reject(&:blank?)
     chosen = scan.vulnerabilities.where(id: ids).where.not(remediation_status: %w[pending processing])
 
-    if chosen.empty?
+    count = 0
+    chosen.find_each do |vuln|
+      enqueue(vuln)
+      count += 1
+    end
+
+    if count.zero?
       redirect_to root_path(scan_id: scan.id), alert: "Select at least one finding to remediate."
     else
-      chosen.find_each { |vuln| enqueue(vuln) }
-      redirect_to root_path(scan_id: scan.id), notice: "🤖 Generating remediations for #{chosen.size} selected findings…"
+      redirect_to root_path(scan_id: scan.id), notice: "🤖 Generating remediations for #{count} selected findings…"
     end
   end
 

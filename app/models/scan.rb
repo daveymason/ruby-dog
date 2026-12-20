@@ -1,16 +1,22 @@
 class Scan < ApplicationRecord
-  STATUSES   = %w[pending processing completed failed].freeze
-  FILE_TYPES = %w[gemfile package_json].freeze
+  STATUSES         = %w[pending processing completed failed].freeze
+  FILE_TYPES       = %w[gemfile package_json].freeze
+  ADVISORY_SOURCES = %w[osv offline_fallback partial_fallback].freeze
 
   has_many :vulnerabilities, dependent: :destroy
 
   validates :status, inclusion: { in: STATUSES }
   validates :file_type, inclusion: { in: FILE_TYPES }, allow_nil: true
+  validates :advisory_source, inclusion: { in: ADVISORY_SOURCES }
 
   scope :recent, -> { order(created_at: :desc) }
 
   STATUSES.each do |state|
     define_method("#{state}?") { status == state }
+  end
+
+  def offline_fallback?
+    advisory_source != "osv"
   end
 
   # True while the report should keep auto-refreshing in the browser.

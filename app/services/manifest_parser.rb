@@ -41,21 +41,26 @@ class ManifestParser
   private
 
   # Bundler::LockfileParser is the canonical, native parser. We fall back to a
-  # simple regex sweep if the lockfile is malformed enough to raise.
+  # simple regex sweep if the lockfile is malformed enough to raise. Multi-platform
+  # lockfiles repeat the same gem/version per platform; deduplicate so scans and
+  # CycloneDX SBOMs emit each unique package once.
   def parse_gemfile_lock
     parser = Bundler::LockfileParser.new(@raw_content)
-    parser.specs.map do |spec|
-      { name: spec.name, version: spec.version.to_s, ecosystem: "rubygems" }
-    end
+    parser.specs
+          .map { |spec| { name: spec.name, version: spec.version.to_s, ecosystem: "rubygems" } }
+          .uniq { |dep| [ dep[:name], dep[:version] ] }
   rescue StandardError
-    @raw_content.scan(/^\s{4}([a-zA-Z0-9\-_]+) \(([^)]+)\)/).map do |name, version|
+    @raw_content.scan(/^\s{4}([a-zA-Z0-9\-_.]+) \(([^)]+)\)/).map do |name, raw_ver|
+      version = raw_ver.sub(/-(?:x86_64|aarch64|arm64|arm|universal|java|jruby|mswin|mingw|linux|darwin).*\z/i, "")
       { name: name, version: version, ecosystem: "rubygems" }
-    end
+    end.uniq { |dep| [ dep[:name], dep[:version] ] }
   end
 
   # Merges dependencies + devDependencies into one list of npm packages.
   def parse_package_json
     data = JSON.parse(@raw_content)
+    raise JSON::ParserError, "package.json root must be a JSON object" unless data.is_a?(Hash)
+
     deps = {}
     deps.merge!(data["dependencies"])    if data["dependencies"].is_a?(Hash)
     deps.merge!(data["devDependencies"]) if data["devDependencies"].is_a?(Hash)

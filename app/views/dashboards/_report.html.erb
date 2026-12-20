@@ -37,6 +37,16 @@
     </div>
   </div>
 
+  <% if scan.offline_fallback? %>
+    <div class="fh-ui-alert fh-ui-alert-warning gr-block" role="status">
+      <span class="fh-ui-alert-icon" aria-hidden="true">⚠️</span>
+      <div class="fh-ui-alert-content">
+        <p class="fh-ui-alert-title">Limited offline advisory coverage (<%= scan.advisory_source.humanize %>)</p>
+        <p class="fh-ui-alert-text">OSV.dev was unreachable for part or all of this scan, so Guardrail fell back to its bundled offline advisory table. Re-scan when OSV.dev is reachable for full CVE coverage.</p>
+      </div>
+    </div>
+  <% end %>
+
   <%# Summary metrics: totals on top, severity breakdown in a row beneath. %>
   <div class="gr-metrics gr-metrics-top">
     <div class="gr-metric gr-metric--lg">

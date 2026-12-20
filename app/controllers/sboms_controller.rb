@@ -5,6 +5,11 @@ class SbomsController < ApplicationController
   # GET /scans/:id/sbom  → application/vnd.cyclonedx+json
   def show
     scan = Scan.find(params[:id])
+    unless scan.completed?
+      render plain: "SBOM is only available for completed scans.", status: :unprocessable_entity
+      return
+    end
+
     sbom = SbomGenerator.new(scan)
 
     send_data sbom.to_json,

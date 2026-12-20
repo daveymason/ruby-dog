@@ -49,6 +49,31 @@ class ManifestParserTest < ActiveSupport::TestCase
     assert deps.all? { |d| d[:ecosystem] == "npm" }
   end
 
+  test "deduplicates multi-platform Gemfile.lock specs" do
+    multi = <<~LOCK
+      GEM
+        remote: https://rubygems.org/
+        specs:
+          nokogiri (1.19.3-x86_64-linux-gnu)
+          nokogiri (1.19.3-arm64-darwin)
+          nokogiri (1.19.3)
+
+      PLATFORMS
+        arm64-darwin
+        ruby
+        x86_64-linux-gnu
+
+      DEPENDENCIES
+        nokogiri
+    LOCK
+    deps = ManifestParser.new("gemfile", multi).dependencies
+    assert_equal [ { name: "nokogiri", version: "1.19.3", ecosystem: "rubygems" } ], deps
+  end
+
+  test "raises JSON::ParserError if package.json root is not an object" do
+    assert_raises(JSON::ParserError) { ManifestParser.new("package_json", "[]").dependencies }
+  end
+
   test "raises for an unsupported file type" do
     assert_raises(ArgumentError) { ManifestParser.new(nil, "{}").dependencies }
   end

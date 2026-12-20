@@ -11,7 +11,7 @@ class ReportsController < ApplicationController
 
     pdf = build_pdf(vuln)
     send_data pdf.render,
-      filename: "guardrail-#{vuln.package_name}-#{vuln.cve_id}.pdf".parameterize + ".pdf",
+      filename: "#{"guardrail-#{vuln.package_name}-#{vuln.cve_id}".parameterize}.pdf",
       type: "application/pdf",
       disposition: "attachment"
   end
@@ -27,16 +27,16 @@ class ReportsController < ApplicationController
     pdf.text "Dependency Vulnerability Report", size: 11, color: "666666"
     pdf.move_down 16
 
-    pdf.text vuln.package_name, size: 18, style: :bold
-    pdf.text "#{vuln.severity.to_s.upcase} · #{vuln.cve_id}", size: 11, color: severity_hex(vuln.severity), style: :bold
+    pdf.text clean(vuln.package_name), size: 18, style: :bold
+    pdf.text clean("#{vuln.severity.to_s.upcase} · #{vuln.cve_id}"), size: 11, color: severity_hex(vuln.severity), style: :bold
     pdf.move_down 14
 
     rows = [
-      [ "Package",        vuln.package_name ],
-      [ "Installed",      vuln.current_version.to_s ],
-      [ "Fixed in",       vuln.fixed_version.presence || "—" ],
-      [ "Severity",       vuln.severity.to_s.upcase ],
-      [ "Advisory",       vuln.cve_id.to_s ],
+      [ "Package",        clean(vuln.package_name) ],
+      [ "Installed",      clean(vuln.current_version.to_s) ],
+      [ "Fixed in",       clean(vuln.fixed_version.presence || "-") ],
+      [ "Severity",       clean(vuln.severity.to_s.upcase) ],
+      [ "Advisory",       clean(vuln.cve_id.to_s) ],
       [ "Ecosystem",      ecosystem(vuln) ]
     ]
     pdf.table(rows, width: pdf.bounds.width, cell_style: { borders: [ :bottom ], border_color: "DDDDDD", padding: [ 6, 8 ], size: 10 }) do

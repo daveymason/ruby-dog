@@ -64,13 +64,27 @@ class OsvClientTest < ActiveSupport::TestCase
     assert_equal "medium", adv[:severity]
   end
 
-  test "normalize_version strips operators and prefixes" do
+  test "normalize_version strips operators and preserves 4-part Ruby versions" do
     client = OsvClient.new("npm")
     assert_equal "4.17.21", client.send(:normalize_version, "^4.17.21")
     assert_equal "1.2.3", client.send(:normalize_version, "v1.2.3")
     assert_equal "2.0", client.send(:normalize_version, ">= 2.0")
+    assert_equal "7.0.4.3", client.send(:normalize_version, "7.0.4.3")
+    assert_equal "8.1.4.1", client.send(:normalize_version, "8.1.4.1")
     assert_nil client.send(:normalize_version, nil)
     assert_nil client.send(:normalize_version, "latest")
+  end
+
+  test "derives severity from CVSS v3 vector when database_specific.severity is absent" do
+    client = OsvClient.new("rubygems")
+    response = {
+      "vulns" => [ {
+        "id" => "OSV-CVSS-CRIT",
+        "severity" => [ { "type" => "CVSS_V3", "score" => "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H" } ]
+      } ]
+    }
+    adv = client.stub(:post, response) { client.advisories_for("pkg", "1.0.0") }.first
+    assert_equal "critical", adv[:severity]
   end
 
   test "pick_fixed recommends the lowest fix above the installed version" do

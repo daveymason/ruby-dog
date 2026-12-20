@@ -14,9 +14,13 @@ class AuditManifestJob < ApplicationJob
     scan.update!(status: "processing")
 
     dependencies = ManifestParser.new(scan.file_type, scan.raw_content).dependencies
-    record_vulnerabilities(scan, dependencies)
+    advisory_source = record_vulnerabilities(scan, dependencies)
 
-    scan.update!(status: "completed", total_dependencies: dependencies.size)
+    scan.update!(
+      status: "completed",
+      total_dependencies: dependencies.size,
+      advisory_source: advisory_source
+    )
   rescue => e
     Rails.logger.error("[AuditManifestJob] scan=#{scan_id} failed: #{e.class}: #{e.message}")
     scan&.update(status: "failed", error_message: "#{e.class}: #{e.message}")
@@ -26,26 +30,33 @@ class AuditManifestJob < ApplicationJob
 
   # Match each dependency against the advisory feed and store any hits.
   # A scan is single-ecosystem, so one OSV client serves every dependency.
-  # If OSV is unreachable we fall back to the bundled offline advisory table.
+  # If OSV is unreachable we fall back to the bundled offline advisory table and
+  # record the actual advisory provenance on the scan.
   def record_vulnerabilities(scan, dependencies)
-    return if dependencies.empty?
+    return "osv" if dependencies.empty?
 
     ecosystem = dependencies.first[:ecosystem]
     live      = OsvClient.new(ecosystem)
     offline   = AdvisoryClient.new(ecosystem)
     use_live  = true
+    live_hits = 0
+    offline_hits = 0
 
     rows = dependencies.flat_map do |dep|
       advisories =
         if use_live
           begin
-            live.advisories_for(dep[:name], dep[:version])
+            res = live.advisories_for(dep[:name], dep[:version])
+            live_hits += 1
+            res
           rescue OsvClient::Error => e
             Rails.logger.warn("[AuditManifestJob] OSV unavailable (#{e.message}); using offline advisory table")
             use_live = false
+            offline_hits += 1
             offline.advisories_for(dep[:name], dep[:version])
           end
         else
+          offline_hits += 1
           offline.advisories_for(dep[:name], dep[:version])
         end
 
@@ -53,6 +64,16 @@ class AuditManifestJob < ApplicationJob
     end
 
     Vulnerability.insert_all(rows) if rows.any?
+
+    if offline_hits == 0
+      "osv"
+    elsif live_hits == 0
+      "offline_fallback"
+    else
+      "partial_fallback"
+    end
+  ensure
+    live&.close if live.respond_to?(:close)
   end
 
   def advisory_row(scan, dep, adv)
