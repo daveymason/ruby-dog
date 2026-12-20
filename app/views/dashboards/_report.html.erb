@@ -27,7 +27,12 @@
   <%# Completed. %>
   <div class="gr-report-head">
     <div>
-      <h2>Report for <span class="gr-code"><%= scan.filename %></span></h2>
+      <h2>
+        Report for <span class="gr-code"><%= scan.filename %></span>
+        <% if scan.project %>
+          <span class="fh-ui-badge primary"><%= scan.project.name %></span>
+        <% end %>
+      </h2>
       <p class="gr-report-meta"><%= scan.human_file_type %> · scanned <%= scan.updated_at.strftime("%b %-d, %Y at %H:%M") %></p>
     </div>
     <div class="gr-report-head-actions">
@@ -67,6 +72,16 @@
       </div>
     <% end %>
   </div>
+
+  <% diff = ScanDiff.new(scan) %>
+  <% if diff.comparable? %>
+    <div class="gr-diff-bar">
+      <span><strong>Compared to scan #<%= diff.previous_scan.id %>:</strong></span>
+      <span class="fh-ui-badge <%= diff.new_vulnerabilities.any? ? 'gr-sev-critical' : 'gr-sev-low' %>">+<%= diff.new_vulnerabilities.size %> new CVEs</span>
+      <span class="fh-ui-badge gr-sev-low">−<%= diff.resolved_vulnerabilities.size %> resolved</span>
+      <span class="gr-muted">(+<%= diff.added_dependencies.size %> / −<%= diff.removed_dependencies.size %> deps)</span>
+    </div>
+  <% end %>
 
   <%# Tabs above the table. CSS-only: FatheadUI ships the look (.fh-ui-tabs etc.)
       but not the radio-driven show/hide wiring, so the three hidden radios below

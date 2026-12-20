@@ -10,7 +10,30 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000003) do
+  create_table "dependencies", force: :cascade do |t|
+    t.integer "scan_id", null: false
+    t.string "name", null: false
+    t.string "version"
+    t.string "ecosystem", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["scan_id", "name", "version"], name: "index_dependencies_on_scan_id_and_name_and_version", unique: true
+    t.index ["scan_id"], name: "index_dependencies_on_scan_id"
+  end
+
+  create_table "projects", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "repository_url"
+    t.string "webhook_url"
+    t.boolean "rescan_enabled", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_projects_on_name", unique: true
+    t.index ["slug"], name: "index_projects_on_slug", unique: true
+  end
+
   create_table "scans", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "error_message"
@@ -21,6 +44,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_000002) do
     t.integer "total_dependencies", default: 0, null: false
     t.datetime "updated_at", null: false
     t.string "advisory_source", default: "osv", null: false
+    t.integer "project_id"
+    t.index ["project_id"], name: "index_scans_on_project_id"
   end
 
   create_table "vulnerabilities", force: :cascade do |t|
@@ -40,5 +65,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_000002) do
     t.index ["severity"], name: "index_vulnerabilities_on_severity"
   end
 
+  add_foreign_key "dependencies", "scans"
+  add_foreign_key "scans", "projects"
   add_foreign_key "vulnerabilities", "scans"
 end

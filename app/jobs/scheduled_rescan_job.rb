@@ -1,0 +1,66 @@
+require "net/http"
+require "json"
+
+# ScheduledRescanJob
+# ------------------
+# Re-audits the latest manifest of every project with `rescan_enabled: true`.
+# When newly disclosed CVEs appear compared to the prior scan, posts a JSON
+# notification to the project's configured webhook_url (if set).
+class ScheduledRescanJob < ApplicationJob
+  queue_as :default
+
+  def perform(project_id = nil)
+    scope = project_id ? Project.where(id: project_id) : Project.rescan_active
+    scope.find_each { |project| rescan_project(project) }
+  end
+
+  private
+
+  def rescan_project(project)
+    previous = project.latest_completed_scan
+    return unless previous && previous.raw_content.present?
+
+    fresh = project.scans.create!(
+      status:      "pending",
+      file_type:   previous.file_type,
+      filename:    previous.filename,
+      raw_content: previous.raw_content
+    )
+
+    AuditManifestJob.perform_now(fresh.id)
+    fresh.reload
+    return unless fresh.completed?
+
+    diff = ScanDiff.new(fresh, previous)
+    new_vulns = diff.new_vulnerabilities
+    return if new_vulns.empty? || project.webhook_url.blank?
+
+    notify_webhook(project, fresh, new_vulns)
+  end
+
+  def notify_webhook(project, scan, new_vulns)
+    uri = URI.parse(project.webhook_url)
+    return unless %w[http https].include?(uri.scheme) && uri.host.present?
+
+    payload = {
+      text: "🛡️ Guardrail detected #{new_vulns.size} new CVE(s) in #{project.name} (#{scan.filename})",
+      project: project.name,
+      scan_id: scan.id,
+      new_vulnerabilities: new_vulns.map do |v|
+        { package: v.package_name, cve_id: v.cve_id, severity: v.severity, kev: v.kev?, fixed_version: v.fixed_version }
+      end
+    }
+
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = uri.scheme == "https"
+    http.open_timeout = 5
+    http.read_timeout = 10
+
+    request = Net::HTTP::Post.new(uri)
+    request["Content-Type"] = "application/json"
+    request.body = payload.to_json
+    http.request(request)
+  rescue StandardError => e
+    Rails.logger.warn("[ScheduledRescanJob] Webhook failed for project=#{project.id}: #{e.message}")
+  end
+end

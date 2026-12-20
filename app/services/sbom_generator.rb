@@ -55,7 +55,12 @@ class SbomGenerator
   private
 
   def dependencies
-    @dependencies ||= ManifestParser.new(@scan.file_type, @scan.raw_content).dependencies
+    @dependencies ||=
+      if @scan.dependencies.any?
+        @scan.dependencies.map { |d| { name: d.name, version: d.version, ecosystem: d.ecosystem } }
+      else
+        ManifestParser.new(@scan.file_type, @scan.raw_content).dependencies
+      end
   end
 
   def metadata

@@ -1,0 +1,7 @@
+# Solid Queue recurring schedule (used in production when bin/jobs or
+# SOLID_QUEUE_IN_PUMA=1 is active).
+production:
+  daily_project_rescan:
+    class: ScheduledRescanJob
+    schedule: every day at 3am
+    description: "Re-audit all tracked projects for newly disclosed CVEs and alert via webhook."

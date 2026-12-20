@@ -22,6 +22,13 @@ Rails.application.routes.draw do
   # Downloadable CycloneDX SBOM of every third-party package in a scan (NIS2).
   get "scans/:id/sbom" => "sboms#show", as: :scan_sbom
 
+  # CI/CD JSON API for automated pipeline scanning & diffing.
+  namespace :api do
+    namespace :v1 do
+      resources :scans, only: [ :create, :show ]
+    end
+  end
+
   # Root is the Guardrail dashboard.
   root "dashboards#index"
 end

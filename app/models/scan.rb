@@ -13,6 +13,8 @@ class Scan < ApplicationRecord
     "cargo_lock"       => "Cargo.lock (crates.io)"
   }.freeze
 
+  belongs_to :project, optional: true
+  has_many :dependencies, dependent: :destroy
   has_many :vulnerabilities, dependent: :destroy
 
   validates :status, inclusion: { in: STATUSES }
@@ -51,5 +53,13 @@ class Scan < ApplicationRecord
   # True while any vulnerability is still having its AI remediation generated.
   def remediation_in_progress?
     vulnerabilities.where(remediation_status: %w[pending processing]).exists?
+  end
+
+  # Immediately preceding completed scan for the same project (or same filename
+  # if ungrouped), powering ScanDiff and NIS2 Art. 21(2)(f) effectiveness proof.
+  def previous_completed_scan
+    scope = Scan.where(status: "completed").where("id < ?", id)
+    scope = project_id.present? ? scope.where(project_id: project_id) : scope.where(project_id: nil, filename: filename)
+    scope.order(id: :desc).first
   end
 end

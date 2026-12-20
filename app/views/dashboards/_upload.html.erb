@@ -23,6 +23,14 @@
           accept: ".lock,.json,.yaml,.yml,.txt,.mod,application/json,text/plain",
           class: "gr-visually-hidden" %>
 
+    <div class="gr-project-field">
+      <%= f.text_field :project_name,
+            class: "fh-ui-input gr-input-sm",
+            placeholder: "Project name (optional — groups scans for diffing & re-scans)",
+            maxlength: 120,
+            aria: { label: "Project name (optional)" } %>
+    </div>
+
     <%= f.submit "Run audit 🔎", class: "fh-ui-button gr-upload-submit" %>
   <% end %>
 </div>

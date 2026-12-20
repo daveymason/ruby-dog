@@ -14,6 +14,7 @@ class AuditManifestJob < ApplicationJob
     scan.update!(status: "processing")
 
     dependencies = ManifestParser.new(scan.file_type, scan.raw_content).dependencies
+    persist_dependencies(scan, dependencies)
     advisory_source = record_vulnerabilities(scan, dependencies)
 
     scan.update!(
@@ -27,6 +28,25 @@ class AuditManifestJob < ApplicationJob
   end
 
   private
+
+  # Persist parsed dependencies as the single source of truth for SBOMs & diffs.
+  def persist_dependencies(scan, dependencies)
+    scan.dependencies.delete_all
+    return if dependencies.empty?
+
+    now = Time.current
+    dep_rows = dependencies.map do |dep|
+      {
+        scan_id:    scan.id,
+        name:       dep[:name],
+        version:    dep[:version],
+        ecosystem:  dep[:ecosystem],
+        created_at: now,
+        updated_at: now
+      }
+    end
+    Dependency.insert_all(dep_rows)
+  end
 
   # Match dependencies against OSV.dev via batched queries (/v1/querybatch),
   # respecting GUARDRAIL_OFFLINE_ONLY and GUARDRAIL_PRIVATE_SCOPES. Enriches

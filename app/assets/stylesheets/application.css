@@ -298,4 +298,15 @@
 .gr-masthead-action { display: flex; align-items: center; gap: var(--fh-xs); }
 .gr-masthead-action form { margin: 0; display: inline-flex; }
 .gr-btn-muted { background: var(--fh-text-tertiary); box-shadow: none; }
+.gr-project-field { margin-bottom: var(--fh-sm); }
+.gr-input-sm { padding: var(--fh-xs) var(--fh-sm); font-size: calc(var(--fh-base) * 0.85); }
+.gr-diff-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--fh-xs);
+  padding: var(--fh-xs) var(--fh-md);
+  margin: 0 0 var(--fh-md);
+  border: 1px solid var(--fh-glass-border);
+  border-radius: var(--fh-radius);
+  background: rgba(var(--fh-primary-rgb), 0.05);
+  font-size: calc(var(--fh-base) * 0.85);
+}
 

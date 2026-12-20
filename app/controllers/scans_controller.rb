@@ -37,7 +37,9 @@ class ScansController < ApplicationController
       return
     end
 
+    project = Project.find_or_create_by_name(params[:project_name])
     scan = Scan.create!(
+      project:     project,
       status:      "pending",
       file_type:   file_type,
       filename:    File.basename(upload.original_filename.to_s),
