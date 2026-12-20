@@ -327,3 +327,29 @@
 .gr-compliance-heading { margin: var(--fh-md) 0 var(--fh-xs); font-size: calc(var(--fh-base) * 1.05); }
 .gr-cra { border-left-color: var(--fh-secondary); background: rgba(var(--fh-secondary-rgb), 0.05); }
 
+/* Safe markdown rendering & scan history switcher ----------------------- */
+.gr-remediation-body { white-space: normal; }
+.gr-md-p { margin: 0 0 0.45em; }
+.gr-md-p:last-child { margin-bottom: 0; }
+.gr-md-list { margin: 0.35em 0 0.5em 1.25em; padding: 0; }
+.gr-md-list li { margin-bottom: 0.25em; }
+.gr-code-block {
+  font-family: var(--fh-font-mono, monospace);
+  background: rgba(0, 0, 0, 0.08);
+  padding: var(--fh-xs) var(--fh-sm);
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.4em 0;
+  font-size: 0.88em;
+}
+.gr-history-panel { width: min(380px, 90vw); padding: var(--fh-sm); }
+.gr-history-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--fh-xs); }
+.gr-history-list { list-style: none; max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.gr-history-link {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--fh-xs);
+  padding: 6px 8px; border-radius: 8px; text-decoration: none; color: var(--fh-text);
+  font-size: 0.85rem;
+}
+.gr-history-link:hover, .gr-history-link.is-current { background: rgba(var(--fh-primary-rgb), 0.12); }
+.gr-history-link small { display: block; font-size: 0.75rem; }
+

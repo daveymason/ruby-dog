@@ -60,9 +60,15 @@ class ScansControllerTest < ActionDispatch::IntegrationTest
     assert_match(/Unsupported file/, flash[:alert])
   end
 
-  test "show redirects to the dashboard for that scan" do
+  test "show redirects to the dashboard for HTML and returns status JSON for polling" do
     scan = create_scan
     get scan_path(scan)
     assert_redirected_to root_path(scan_id: scan.id)
+
+    get scan_path(scan, format: :json)
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal "completed", body["status"]
+    assert_equal false, body["in_progress"]
   end
 end

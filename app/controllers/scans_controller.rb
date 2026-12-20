@@ -51,9 +51,20 @@ class ScansController < ApplicationController
     redirect_to root_path(scan_id: scan.id), notice: "Scan started for #{scan.filename}."
   end
 
-  # Lightweight redirect endpoint for direct scan links.
+  # Lightweight status endpoint (JSON for smart polling; HTML redirects to dashboard).
   def show
     @scan = Scan.find(params[:id])
-    redirect_to root_path(scan_id: @scan.id)
+    respond_to do |format|
+      format.json do
+        render json: {
+          status: @scan.status,
+          in_progress: @scan.in_progress?,
+          remediation_in_progress: @scan.remediation_in_progress?,
+          remediation_completed_count: @scan.vulnerabilities.where(remediation_status: "completed").count,
+          remediation_failed_count: @scan.vulnerabilities.where(remediation_status: "failed").count
+        }
+      end
+      format.any { redirect_to root_path(scan_id: @scan.id) }
+    end
   end
 end

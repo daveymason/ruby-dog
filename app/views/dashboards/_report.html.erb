@@ -88,10 +88,11 @@
   <%# Tabs above the table. CSS-only: FatheadUI ships the look (.fh-ui-tabs etc.)
       but not the radio-driven show/hide wiring, so the three hidden radios below
       drive it via the :checked rules in application.css. Zero JavaScript. %>
+  <% active = local_assigns[:active_tab].presence || "vuln" %>
   <div class="fh-ui-tabs gr-tabs">
-    <input type="radio" name="gr-report-tab" id="gr-tab-vuln" class="fh-ui-css-tab-input" checked>
-    <input type="radio" name="gr-report-tab" id="gr-tab-remediation" class="fh-ui-css-tab-input">
-    <input type="radio" name="gr-report-tab" id="gr-tab-compliance" class="fh-ui-css-tab-input">
+    <input type="radio" name="gr-report-tab" id="gr-tab-vuln" class="fh-ui-css-tab-input"<%= " checked" if active == "vuln" %>>
+    <input type="radio" name="gr-report-tab" id="gr-tab-remediation" class="fh-ui-css-tab-input"<%= " checked" if active == "remediation" %>>
+    <input type="radio" name="gr-report-tab" id="gr-tab-compliance" class="fh-ui-css-tab-input"<%= " checked" if active == "compliance" %>>
 
     <div class="fh-ui-tabs-nav" role="tablist">
       <label class="fh-ui-tab-item" for="gr-tab-vuln">🛡️ Vulnerabilities <span class="gr-tab-count"><%= scan.total_vulnerabilities %></span></label>
@@ -216,7 +217,7 @@
               </div>
 
               <% if vuln.remediation_ready? %>
-                <div class="gr-remediation-body"><%= vuln.remediation %></div>
+                <div class="gr-remediation-body"><%= render_remediation_markdown(vuln.remediation) %></div>
               <% else %>
                 <p class="gr-rem-step">Upgrade <strong><%= vuln.package_name %></strong> to <strong><%= vuln.fixed_version.presence || "the latest patched release" %></strong> or later, then re-audit.</p>
               <% end %>
@@ -294,7 +295,7 @@
       <label for="rem-<%= vuln.id %>" class="fh-ui-close-overlay" aria-label="Close"></label>
       <div class="fh-ui-dialog-content gr-fix-dialog">
         <h3>🤖 <%= vuln.package_name %> · <%= vuln.cve_id %></h3>
-        <div class="gr-remediation-body"><%= vuln.remediation %></div>
+        <div class="gr-remediation-body"><%= render_remediation_markdown(vuln.remediation) %></div>
         <div class="popup-button-container">
           <%= link_to "⬇️ Download PDF", vulnerability_report_path(vuln), class: "fh-ui-button gr-btn-sm" %>
           <%= label_tag "rem-#{vuln.id}", "Close", class: "fh-ui-button gr-btn-sm" %>

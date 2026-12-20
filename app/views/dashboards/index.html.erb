@@ -1,14 +1,35 @@
-<%# Auto-refresh while a scan runs, so the report fills in with zero JavaScript. %>
-<% if @scan&.in_progress? || @scan&.remediation_in_progress? %>
+<%# Zero-JS fallback auto-refresh; JS-enabled browsers use non-disruptive JSON polling. %>
+<% polling = @scan&.in_progress? || @scan&.remediation_in_progress? %>
+<% if polling %>
   <% content_for :head do %>
-    <meta http-equiv="refresh" content="2">
+    <noscript><meta http-equiv="refresh" content="2"></noscript>
   <% end %>
 <% end %>
 
 <% if @scan %>
-  <%# A scan exists → report goes full width; upload collapses into a "Scan Again"
-      disclosure rendered inline with the masthead title (native <details>, no JS). %>
   <% content_for :masthead_action do %>
+    <% if @recent_scans.size > 1 %>
+      <details class="gr-scan-again gr-scan-history">
+        <summary class="fh-ui-button gr-btn-sm gr-btn-muted">🕒 History (<%= @recent_scans.size %>)</summary>
+        <div class="fh-ui-card gr-scan-panel gr-history-panel">
+          <p class="gr-muted gr-history-title">Recent scans</p>
+          <ul class="gr-history-list">
+            <% @recent_scans.each do |s| %>
+              <li>
+                <%= link_to root_path(scan_id: s.id, tab: @active_tab), class: "gr-history-link#{' is-current' if s.id == @scan.id}" do %>
+                  <span>
+                    <strong><%= s.project ? "#{s.project.name} / " : "" %><%= s.filename %></strong>
+                    <small class="gr-muted"><%= s.updated_at.strftime("%b %-d, %H:%M") %></small>
+                  </span>
+                  <span class="fh-ui-badge <%= s.completed? ? 'gr-sev-low' : 'primary' %>"><%= s.status %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </details>
+    <% end %>
+
     <details class="gr-scan-again">
       <summary class="fh-ui-button gr-btn-sm">📤 Scan Again</summary>
       <div class="fh-ui-card gr-scan-panel">
@@ -17,17 +38,25 @@
     </details>
   <% end %>
 
-  <section class="fh-ui-card" aria-label="Scan report">
-    <%= render "dashboards/report", scan: @scan, vulnerabilities: @vulnerabilities %>
+  <% poll_state = polling ? [
+       @scan.status,
+       @scan.in_progress?,
+       @scan.remediation_in_progress?,
+       @scan.vulnerabilities.where(remediation_status: "completed").count,
+       @scan.vulnerabilities.where(remediation_status: "failed").count
+     ].join(":") : nil %>
+
+  <section class="fh-ui-card" aria-label="Scan report"
+           <% if polling %>data-poll-url="<%= scan_path(@scan, format: :json) %>" data-poll-state="<%= poll_state %>"<% end %>>
+    <%= render "dashboards/report", scan: @scan, vulnerabilities: @vulnerabilities, active_tab: @active_tab %>
   </section>
 <% else %>
-  <%# No scan yet → full-width upload hero, with the empty-state report below. %>
   <section class="fh-ui-card" aria-label="Upload manifest">
     <%= render "dashboards/upload", compact: false %>
   </section>
 
   <section class="fh-ui-card" aria-label="Scan report">
-    <%= render "dashboards/report", scan: nil, vulnerabilities: [] %>
+    <%= render "dashboards/report", scan: nil, vulnerabilities: [], active_tab: @active_tab %>
   </section>
 <% end %>
 
