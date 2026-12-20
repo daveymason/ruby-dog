@@ -1,42 +1,11 @@
 /*
- * Ruby Dog supplemental styles.
+ * Ruby Dog supplemental styles (built on FatheadUI v2.0).
  *
- * The heavy lifting — glassmorphism, hover-lift, microfeedbacks, typography —
- * comes from FatheadUI's own classes (fh-ui-card, fh-ui-button, fh-ui-table,
- * fh-ui-badge, fh-ui-two-columns, …). The rules below ONLY add the few things
- * FatheadUI leaves to the app:
- *   1. a page-width shell,
- *   2. the 33 / 66 column ratio (fh-ui-two-columns is 50/50 by default),
- *   3. severity badge colours mapped onto FatheadUI's palette variables,
- *   4. glassy metric tiles that reuse FatheadUI's --fh-* tokens.
- * No JavaScript is involved.
+ * FatheadUI v2.0 now ships grounded cards, WCAG AA light-theme table headers,
+ * opt-in animations, and localized alert/control hover states natively — so
+ * this file only adds Ruby Dog's layout shell, severity palette, CSS-only
+ * report tab wiring, and domain-specific compliance/remediation components.
  */
-
-/* 0a. Disable backdrop-filter app-wide ---------------------------------- */
-/* FatheadUI applies `backdrop-filter: blur(20px)` to cards, tables, inputs AND
-   every badge. Our report stacks dozens of these (a badge per finding ×2, plus
-   tiles/table/card), and many overlapping blur layers overwhelm the browser's
-   compositor — elements drop out at random. On the flat light theme the blur is
-   invisible anyway, so we switch it off everywhere. (Was the cause of the
-   "scattered / disappearing cards" bug.) */
-.fh-ui *,
-.fh-ui *::before,
-.fh-ui *::after {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* 0b. Tame FatheadUI entrance animations -------------------------------- */
-/* fh-slide-up / fh-fade-in use `both` fill-mode, so they can leave elements
-   stuck at opacity:0 / offset (e.g. on a meta-refresh that interrupts them).
-   We keep hover/transition microfeedbacks but drop the one-shot entrances. */
-.fh-ui-card,
-.fh-ui-main-title,
-.fh-ui-subtitle,
-.fh-ui-description,
-.fh-ui-section-title,
-.fh-ui-header h1,
-.fh-ui-header p { animation: none !important; }
 
 /* 1. Page shell ---------------------------------------------------------- */
 .gr-shell {
@@ -110,14 +79,18 @@
   .gr-metrics-severity { grid-template-columns: repeat(2, 1fr); }
 }
 .gr-metric {
-  background: var(--fh-glass-bg);
+  background: var(--fh-surface);
   border: 1px solid var(--fh-glass-border);
   border-radius: var(--fh-radius);
   padding: var(--fh-sm) var(--fh-md);
-  box-shadow: 0 2px 5px var(--fh-shadow);
-  transition: var(--fh-transition);
+  box-shadow: var(--fh-shadow-sm);
+  transition: transform var(--fh-transition-fast), box-shadow var(--fh-transition-fast), border-color var(--fh-transition-fast);
 }
-.gr-metric:hover { transform: translateY(-3px); box-shadow: 0 6px 16px var(--fh-shadow); }
+.gr-metric:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--fh-primary-rgb), 0.35);
+  box-shadow: var(--fh-shadow-hover);
+}
 .gr-metric .gr-metric-value { font-size: var(--fh-xl); font-weight: 700; line-height: 1.1; }
 .gr-metric .gr-metric-label {
   color: var(--fh-text-tertiary);
@@ -255,7 +228,14 @@
   border-radius: var(--fh-radius);
   padding: var(--fh-sm) var(--fh-md);
   margin-bottom: var(--fh-sm);
-  background: var(--fh-glass-bg);
+  background: var(--fh-surface);
+  box-shadow: var(--fh-shadow-sm);
+  transition: transform var(--fh-transition-fast), box-shadow var(--fh-transition-fast), border-color var(--fh-transition-fast);
+}
+.gr-rem-item:hover {
+  transform: translateY(-1px);
+  border-color: rgba(var(--fh-primary-rgb), 0.35);
+  box-shadow: var(--fh-shadow-hover);
 }
 .gr-rem-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--fh-xs); margin-bottom: var(--fh-xs); }
 .gr-rem-versions { margin-left: auto; }
@@ -263,13 +243,21 @@
 .gr-rem-actions { display: flex; gap: var(--fh-xs); margin-top: var(--fh-xs); }
 .gr-rem-actions form { margin: 0; display: inline-flex; }
 
-/* Compliance tab (NIS2 article mapping) --------------------------------- */
+/* Compliance tab (NIS2 & EU CRA article mapping) ------------------------ */
 .gr-nis2 {
+  border: 1px solid rgba(var(--fh-primary-rgb), 0.16);
   border-left: 3px solid var(--fh-primary);
   padding: var(--fh-xs) var(--fh-md);
   margin-bottom: var(--fh-sm);
   background: rgba(var(--fh-primary-rgb), 0.05);
   border-radius: 0 var(--fh-radius) var(--fh-radius) 0;
+  transition: transform var(--fh-transition-fast), box-shadow var(--fh-transition-fast), border-color var(--fh-transition-fast), background-color var(--fh-transition-fast);
+}
+.gr-nis2:hover {
+  transform: translateY(-1px);
+  border-color: rgba(var(--fh-primary-rgb), 0.38);
+  background: rgba(var(--fh-primary-rgb), 0.08);
+  box-shadow: var(--fh-shadow-hover);
 }
 .gr-nis2-title { margin: 0 0 var(--fh-xs); font-size: calc(var(--fh-base) * 0.98); }
 .gr-nis2-clause {
