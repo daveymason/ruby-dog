@@ -107,11 +107,19 @@ class SbomGenerator
         ratings: [ { severity: cyclonedx_severity(vuln.severity) } ],
         description: vuln.description.to_s,
         recommendation: recommendation(vuln),
+        analysis: vex_analysis(vuln),
         affects: [ { ref: ref } ]
       }
       entry[:properties] = [ { name: "cisa:kev", value: "true" } ] if vuln.kev?
       entry.compact
     end
+  end
+
+  def vex_analysis(vuln)
+    analysis = { state: vuln.vex_status }
+    analysis[:justification] = vuln.vex_justification if vuln.vex_justification.present?
+    analysis[:detail]        = vuln.vex_notes if vuln.vex_notes.present?
+    analysis
   end
 
   def advisory_source_metadata

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000004) do
   create_table "dependencies", force: :cascade do |t|
     t.integer "scan_id", null: false
     t.string "name", null: false
@@ -61,6 +61,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_000003) do
     t.string "severity"
     t.datetime "updated_at", null: false
     t.boolean "kev", default: false, null: false
+    t.string "vex_status", default: "in_triage", null: false
+    t.string "vex_justification"
+    t.text "vex_notes"
     t.index ["scan_id"], name: "index_vulnerabilities_on_scan_id"
     t.index ["severity"], name: "index_vulnerabilities_on_severity"
   end

@@ -16,8 +16,12 @@ Rails.application.routes.draw do
   post "scans/:id/remediate_all"       => "remediations#scan",          as: :remediate_scan
   post "scans/:id/remediate_selected"  => "remediations#selected",      as: :remediate_selected
 
-  # Downloadable PDF report for a single vulnerability + how to patch it.
+  # VEX triage updates (CycloneDX analysis state/justification/notes).
+  resources :vulnerabilities, only: [ :update ]
+
+  # Downloadable PDF reports (single vulnerability & full-scan Executive Compliance Audit).
   get "vulnerabilities/:id/report" => "reports#vulnerability", as: :vulnerability_report
+  get "scans/:id/report"           => "reports#scan",          as: :scan_report
 
   # Downloadable CycloneDX SBOM of every third-party package in a scan (NIS2).
   get "scans/:id/sbom" => "sboms#show", as: :scan_sbom

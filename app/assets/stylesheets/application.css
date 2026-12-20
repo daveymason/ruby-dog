@@ -310,3 +310,20 @@
   font-size: calc(var(--fh-base) * 0.85);
 }
 
+/* VEX triage & EU CRA compliance styles --------------------------------- */
+.gr-vex-form {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--fh-xs);
+  margin-top: var(--fh-sm); padding-top: var(--fh-xs);
+  border-top: 1px dashed var(--fh-glass-border);
+}
+.gr-vex-label { font-size: calc(var(--fh-base) * 0.8); font-weight: 600; }
+.gr-vex-form .fh-ui-select { width: auto; min-width: 140px; }
+.gr-vex-notes { flex: 1 1 200px; width: auto; }
+.gr-vex-in_triage      { background: rgba(var(--fh-primary-rgb), 0.16); color: var(--fh-text); }
+.gr-vex-exploitable    { background: var(--fh-error); color: #fff; border-color: transparent; }
+.gr-vex-resolved,
+.gr-vex-not_affected,
+.gr-vex-false_positive { background: var(--fh-success); color: #fff; border-color: transparent; }
+.gr-compliance-heading { margin: var(--fh-md) 0 var(--fh-xs); font-size: calc(var(--fh-base) * 1.05); }
+.gr-cra { border-left-color: var(--fh-secondary); background: rgba(var(--fh-secondary-rgb), 0.05); }
+

@@ -22,4 +22,14 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :success
   end
+
+  test "renders a full-scan Executive Compliance Audit PDF" do
+    create_vulnerability(@scan, severity: "critical", kev: true, cve_id: "CVE-2026-99999")
+    get scan_report_path(@scan)
+
+    assert_response :success
+    assert_equal "application/pdf", response.media_type
+    assert_match(/guardrail-audit-/, response.headers["Content-Disposition"])
+    assert response.body.start_with?("%PDF")
+  end
 end
