@@ -9,10 +9,10 @@ class ScansController < ApplicationController
       return
     end
 
-    file_type = detect_file_type(upload.original_filename)
+    file_type = ManifestParser.detect_file_type(upload.original_filename)
 
     unless file_type
-      redirect_to root_path, alert: "Unsupported file. Upload a Gemfile.lock or package.json."
+      redirect_to root_path, alert: "Unsupported file. Upload Gemfile.lock, package-lock.json, package.json, yarn.lock, pnpm-lock.yaml, requirements.txt, go.mod, or Cargo.lock."
       return
     end
 
@@ -33,15 +33,5 @@ class ScansController < ApplicationController
   def show
     @scan = Scan.find(params[:id])
     redirect_to root_path(scan_id: @scan.id)
-  end
-
-  private
-
-  def detect_file_type(filename)
-    name = filename.to_s.downcase
-    return "gemfile"      if name.end_with?("gemfile.lock")
-    return "package_json" if name.end_with?("package.json")
-
-    nil
   end
 end

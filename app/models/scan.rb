@@ -1,7 +1,17 @@
 class Scan < ApplicationRecord
   STATUSES         = %w[pending processing completed failed].freeze
-  FILE_TYPES       = %w[gemfile package_json].freeze
+  FILE_TYPES       = ManifestParser::ECOSYSTEM_FOR.keys.freeze
   ADVISORY_SOURCES = %w[osv offline_fallback partial_fallback].freeze
+  HUMAN_FILE_TYPES = {
+    "gemfile"          => "Gemfile.lock (RubyGems)",
+    "package_json"     => "package.json (npm)",
+    "package_lock"     => "package-lock.json (npm)",
+    "yarn_lock"        => "yarn.lock (npm)",
+    "pnpm_lock"        => "pnpm-lock.yaml (npm)",
+    "requirements_txt" => "requirements.txt (PyPI)",
+    "go_mod"           => "go.mod (Go)",
+    "cargo_lock"       => "Cargo.lock (crates.io)"
+  }.freeze
 
   has_many :vulnerabilities, dependent: :destroy
 
@@ -35,7 +45,7 @@ class Scan < ApplicationRecord
   end
 
   def human_file_type
-    { "gemfile" => "Gemfile.lock (RubyGems)", "package_json" => "package.json (npm)" }[file_type]
+    HUMAN_FILE_TYPES[file_type]
   end
 
   # True while any vulnerability is still having its AI remediation generated.

@@ -18,8 +18,13 @@ class SbomGenerator
   SPEC_VERSION = "1.5".freeze
   TOOL_VERSION = "0.3".freeze
 
-  # OSV/CycloneDX qualitative severities line up with ours one-to-one.
-  PURL_TYPE = { "rubygems" => "gem", "npm" => "npm" }.freeze
+  PURL_TYPE = {
+    "rubygems" => "gem",
+    "npm"      => "npm",
+    "pypi"     => "pypi",
+    "go"       => "golang",
+    "crates"   => "cargo"
+  }.freeze
 
   def initialize(scan)
     @scan = scan

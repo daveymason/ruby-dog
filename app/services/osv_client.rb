@@ -16,7 +16,13 @@ class OsvClient
   ENDPOINT = URI("https://api.osv.dev/v1/query").freeze
 
   # Our ecosystem keys → OSV's ecosystem names.
-  ECOSYSTEMS = { "rubygems" => "RubyGems", "npm" => "npm" }.freeze
+  ECOSYSTEMS = {
+    "rubygems" => "RubyGems",
+    "npm"      => "npm",
+    "pypi"     => "PyPI",
+    "go"       => "Go",
+    "crates"   => "crates.io"
+  }.freeze
 
   def initialize(ecosystem, read_timeout: 15)
     @osv_ecosystem = ECOSYSTEMS.fetch(ecosystem.to_s) do

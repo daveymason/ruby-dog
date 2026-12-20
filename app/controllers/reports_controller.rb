@@ -85,7 +85,7 @@ class ReportsController < ApplicationController
   end
 
   def ecosystem(vuln)
-    vuln.scan&.file_type == "gemfile" ? "RubyGems (bundler)" : "npm"
+    vuln.scan&.human_file_type || "Unknown"
   end
 
   def severity_hex(severity)
