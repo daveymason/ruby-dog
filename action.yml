@@ -1,5 +1,9 @@
-name: "Ruby Dog — Dependency Vulnerability & Compliance Gate"
-description: "Upload a lockfile to Ruby Dog, evaluate CISA KEV / EPSS / severity gates, and export OASIS SARIF v2.1.0 for GitHub Code Scanning."
+name: "Ruby Dog — Dependency & Compliance Gate"
+author: "daveymason"
+description: "Scan lockfiles with Ruby Dog, enforce CISA KEV / EPSS / severity CI gates, and export SARIF for GitHub Code Scanning."
+branding:
+  icon: "shield"
+  color: "red"
 inputs:
   url:
     description: "Base URL of your Ruby Dog instance (e.g. https://ruby-dog.internal)"

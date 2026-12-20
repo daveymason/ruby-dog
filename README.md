@@ -1,4 +1,4 @@
-# 🐶 Ruby Dog (v0.3) — Automated Dependency Vulnerability & EU Compliance Auditor
+# 🐶 Ruby Dog (v0.5.1) — Dependency Vulnerability, CI Gate & EU Compliance Platform
 
 *(Formerly Guardrail.)*
 
@@ -28,15 +28,32 @@ heavy SDK dependencies).
 
 ---
 
-## Key Features (v0.3)
+## Key Features (v0.5)
 
-- **Fast OSV.dev Batch Auditing + Local Caching:** Queries `POST /v1/querybatch` in chunks of 200 with 6-hour `Rails.cache` caching, CVSS v3.x vector severity scoring, exponential backoff retries, and honest offline-fallback provenance banners.
-- **CISA KEV Active-Exploitation Enrichment:** Flags CVEs listed in CISA's Known Exploited Vulnerabilities catalog to trigger mandatory 24-hour NIS2 Art. 23 & EU CRA Art. 14 escalation warnings.
-- **BYO-LLM Remediation (OpenAI-Compatible `/v1/chat/completions`):** Standard stdlib [`LlmClient`](app/services/llm_client.rb) works out of the box with **Ollama** (local), **vLLM / LiteLLM** (enterprise on-prem), and **Gemini / OpenRouter / OpenAI** (cloud). Dynamically displays local vs. external LLM host status in the UI.
-- **CycloneDX 1.5 SBOM + VEX Triage:** Persistent `Dependency` records back both audits and SBOM exports. Engineers and reviewers record CycloneDX VEX states (`in_triage`, `exploitable`, `resolved`, `not_affected`, `false_positive`) and justifications directly in the UI.
-- **EU NIS2 & CRA Compliance Evidence + Executive Audit PDF:** Maps findings onto exact clauses of **Directive (EU) 2022/2555 (NIS2)** and **Regulation (EU) 2024/2847 (CRA)**, downloadable as a single Executive Compliance Audit PDF (`GET /scans/:id/report`).
-- **Projects, Scan Diffing, CI API & Scheduled Re-scans:** Group scans by project, track newly introduced and resolved CVEs across scans, integrate into CI/CD via `POST /api/v1/scans`, and run daily Solid Queue re-scans with webhook alerts.
-- **Security Hardening:** Optional/production-enforced `RUBY_DOG_AUTH_TOKEN` (session + Bearer token), upload size & binary guards, Rails 8 `rate_limit`, prompt-injection delimiters, strict CSP, vendored FatheadUI CSS, and `RUBY_DOG_OFFLINE_ONLY` / `RUBY_DOG_PRIVATE_SCOPES` air-gap controls.
+- **Snyk-Class Prioritization & CI Gates:** OSV.dev batch auditing + **CISA KEV** active-exploitation flags + **FIRST.org EPSS** exploit-probability enrichment + deterministic `0–1000` Priority Score, upgrade planner, OASIS **SARIF v2.1.0** (`GET /scans/:id/sarif`), GitLab Dependency Scanning JSON (`GET /scans/:id/gitlab`), and CI gates (`fail_on_kev`, `fail_on_severity`).
+- **Vanta-Class Continuous Compliance & Evidence Packs:** 6-control NIS2 + EU CRA readiness dashboard (`/compliance`) with **The Patroller** AI Agent & MCP SARIF ingestion (`POST /api/v1/patroller_reports`), per-user PBKDF2 RBAC (`admin` / `reviewer` / `viewer`), immutable `AuditEvent` timeline, SHA-256 checksummed **Auditor Evidence ZIP** (`GET /scans/:id/evidence`), and sanitized public **Trust Reports** (`/trust/:token`).
+- **BYO-LLM Remediation (OpenAI-Compatible `/v1/chat/completions`):** Standard stdlib [`LlmClient`](app/services/llm_client.rb) works out of the box with **Ollama** (local), **vLLM / LiteLLM** (enterprise on-prem), and **Gemini / OpenRouter / OpenAI** (cloud).
+- **CycloneDX 1.5 SBOM + VEX Triage & Executive Audit PDF:** Persistent `Dependency` records back audits, VEX triage (`in_triage`, `exploitable`, `resolved`, `not_affected`, `false_positive`), and Executive Compliance Audit PDFs (`GET /scans/:id/report`).
+- **Air-Gap & Security Hardening:** Offline OSV mirror (`bin/rails ruby_dog:mirror_osv`), `RUBY_DOG_OFFLINE_ONLY` / `RUBY_DOG_PRIVATE_SCOPES`, upload size & binary guards, Rails 8 `rate_limit`, strict CSP, and vendored **FatheadUI `v0.5.1`** CSS (zero external CDN egress).
+
+---
+
+## GitHub Action Usage
+
+```yaml
+- uses: daveymason/ruby-dog@v0.5.1
+  with:
+    url: ${{ secrets.RUBY_DOG_URL }}
+    token: ${{ secrets.RUBY_DOG_AUTH_TOKEN }}
+    manifest: Gemfile.lock
+    fail-on-kev: "true"
+    fail-on-severity: "high"
+    sarif-output: ruby-dog.sarif
+- uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: ruby-dog.sarif
+```
 
 ---
 
