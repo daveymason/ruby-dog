@@ -16,6 +16,8 @@ class Project < ApplicationRecord
 
     slug = cleaned.parameterize.presence || "project"
     find_by(slug: slug) || create!(name: cleaned, slug: slug)
+  rescue ActiveRecord::RecordNotUnique
+    find_by!(slug: slug)
   end
 
   def latest_completed_scan

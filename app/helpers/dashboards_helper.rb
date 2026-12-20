@@ -8,27 +8,38 @@ module DashboardsHelper
   end
 
   # Safely renders lightweight LLM remediation markdown (**bold**, `code`,
-  # fenced ```code``` blocks, and bullet lists) by HTML-escaping all input first
-  # and passing the result through Rails' strict allowlist sanitizer.
+  # multi-line fenced ```code``` blocks, and bullet lists) by HTML-escaping all
+  # input first and passing the result through Rails' strict allowlist sanitizer.
   def render_remediation_markdown(text)
     escaped = ERB::Util.html_escape(text.to_s).to_str
 
-    # Convert fenced code blocks first.
-    formatted = escaped.gsub(/```[a-zA-Z0-9_-]*\n(.*?)```/m) do
+    # Extract fenced code blocks into placeholders so line splitting does not
+    # wrap multi-line <pre> blocks in <p> tags.
+    code_blocks = []
+    with_placeholders = escaped.gsub(/```[a-zA-Z0-9_-]*\n(.*?)```/m) do
       code = Regexp.last_match(1).strip
-      "<pre class=\"gr-code-block\"><code>#{code}</code></pre>"
+      idx = code_blocks.length
+      code_blocks << "<pre class=\"gr-code-block\"><code>#{code}</code></pre>"
+      "\n__GR_CODE_BLOCK_#{idx}__\n"
     end
 
-    # Convert inline code and bold markers outside pre blocks.
-    formatted = formatted.gsub(/`([^`\n]+)`/, '<code class="gr-code">\1</code>')
-    formatted = formatted.gsub(/\*\*([^*\n]+)\*\*/, '<strong>\1</strong>')
-
-    # Convert simple bullet lines and paragraphs.
-    lines = formatted.split("\n")
+    lines = with_placeholders.split("\n")
     html_parts = []
     in_list = false
 
-    lines.each do |line|
+    lines.each do |raw_line|
+      if (m = raw_line.strip.match(/\A__GR_CODE_BLOCK_(\d+)__\z/))
+        if in_list
+          html_parts << "</ul>"
+          in_list = false
+        end
+        html_parts << code_blocks[m[1].to_i]
+        next
+      end
+
+      line = raw_line.gsub(/`([^`\n]+)`/, '<code class="gr-code">\1</code>')
+                     .gsub(/\*\*([^*\n]+)\*\*/, '<strong>\1</strong>')
+
       if line.match?(/\A\s*[-*]\s+/)
         unless in_list
           html_parts << '<ul class="gr-md-list">'

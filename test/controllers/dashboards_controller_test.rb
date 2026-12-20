@@ -62,13 +62,14 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     first = create_scan(filename: "old.lock", created_at: 2.hours.ago)
     scan  = create_scan(filename: "new.lock", created_at: 1.hour.ago)
     create_vulnerability(scan, remediation_status: "completed",
-      remediation: "**Risk** Critical <script>alert(1)</script>\n**Fix** `bundle update nokogiri`")
+      remediation: "**Risk** Critical <script>alert(1)</script>\n```bash\nbundle update nokogiri\nbundle exec rails test\n```\n**Fix** `bundle update nokogiri`")
 
     get root_path(scan_id: scan.id, tab: "remediation")
     assert_response :success
     assert_select "input#gr-tab-remediation[checked]"
     assert_select "details.gr-scan-history a[href*=?]", "scan_id=#{first.id}"
     assert_select ".gr-remediation-body strong", text: "Risk"
+    assert_select ".gr-remediation-body pre.gr-code-block code", text: /bundle update nokogiri/
     assert_select ".gr-remediation-body code", text: "bundle update nokogiri"
     refute_includes response.body, "<script>alert(1)</script>"
   end

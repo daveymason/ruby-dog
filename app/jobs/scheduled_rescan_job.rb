@@ -1,5 +1,7 @@
 require "net/http"
 require "json"
+require "ipaddr"
+require "resolv"
 
 # ScheduledRescanJob
 # ------------------
@@ -8,6 +10,18 @@ require "json"
 # notification to the project's configured webhook_url (if set).
 class ScheduledRescanJob < ApplicationJob
   queue_as :default
+
+  BLOCKED_RANGES = [
+    IPAddr.new("127.0.0.0/8"),
+    IPAddr.new("10.0.0.0/8"),
+    IPAddr.new("172.16.0.0/12"),
+    IPAddr.new("192.168.0.0/16"),
+    IPAddr.new("169.254.0.0/16"), # Cloud instance metadata (AWS/GCP/Azure)
+    IPAddr.new("0.0.0.0/8"),
+    IPAddr.new("::1/128"),
+    IPAddr.new("fc00::/7"),
+    IPAddr.new("fe80::/10")
+  ].freeze
 
   def perform(project_id = nil)
     scope = project_id ? Project.where(id: project_id) : Project.rescan_active
@@ -41,6 +55,7 @@ class ScheduledRescanJob < ApplicationJob
   def notify_webhook(project, scan, new_vulns)
     uri = URI.parse(project.webhook_url)
     return unless %w[http https].include?(uri.scheme) && uri.host.present?
+    return unless allowed_webhook_host?(uri.host)
 
     payload = {
       text: "🛡️ Guardrail detected #{new_vulns.size} new CVE(s) in #{project.name} (#{scan.filename})",
@@ -62,5 +77,21 @@ class ScheduledRescanJob < ApplicationJob
     http.request(request)
   rescue StandardError => e
     Rails.logger.warn("[ScheduledRescanJob] Webhook failed for project=#{project.id}: #{e.message}")
+  end
+
+  # SSRF defense: block loopback, RFC1918, and link-local/metadata IPs unless
+  # GUARDRAIL_ALLOW_PRIVATE_WEBHOOKS=true is explicitly set by the operator.
+  def allowed_webhook_host?(host)
+    return true if ENV["GUARDRAIL_ALLOW_PRIVATE_WEBHOOKS"] == "true"
+
+    addrs = Resolv.getaddresses(host)
+    return false if addrs.empty?
+
+    addrs.none? do |addr|
+      ip = IPAddr.new(addr)
+      BLOCKED_RANGES.any? { |range| range.include?(ip) }
+    end
+  rescue Resolv::ResolvError, IPAddr::InvalidAddressError
+    false
   end
 end

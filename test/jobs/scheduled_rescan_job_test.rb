@@ -38,4 +38,11 @@ class ScheduledRescanJobTest < ActiveSupport::TestCase
     assert_equal "Core App", notified.first[0]
     assert_equal [ "CVE-2022-23437" ], notified.first[2]
   end
+
+  test "blocks SSRF webhook targets pointing to loopback or cloud metadata IPs" do
+    job = ScheduledRescanJob.new
+    refute job.send(:allowed_webhook_host?, "127.0.0.1")
+    refute job.send(:allowed_webhook_host?, "169.254.169.254")
+    refute job.send(:allowed_webhook_host?, "10.0.0.5")
+  end
 end

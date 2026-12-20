@@ -170,8 +170,9 @@ class ManifestParser
   end
 
   # Supports pnpm-lock.yaml v6 (/pkg@1.2.3) and v9 (pkg@1.2.3) via safe YAML load.
+  # aliases: false prevents YAML anchor-expansion ("billion laughs") DoS attacks.
   def parse_pnpm_lock
-    data = YAML.safe_load(@raw_content, permitted_classes: [], permitted_symbols: [], aliases: true)
+    data = YAML.safe_load(@raw_content, permitted_classes: [], permitted_symbols: [], aliases: false)
     raise ArgumentError, "pnpm-lock.yaml root must be a YAML mapping" unless data.is_a?(Hash)
 
     packages = data["packages"]

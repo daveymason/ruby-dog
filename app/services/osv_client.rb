@@ -191,10 +191,10 @@ class OsvClient
     ac = { "L" => 0.77, "H" => 0.44 }[metrics["AC"]]
     scope_changed = metrics["S"] == "C"
     pr = if scope_changed
-           { "N" => 0.85, "L" => 0.68, "H" => 0.50 }[metrics["PR"]]
-         else
-           { "N" => 0.85, "L" => 0.62, "H" => 0.27 }[metrics["PR"]]
-         end
+      { "N" => 0.85, "L" => 0.68, "H" => 0.50 }[metrics["PR"]]
+    else
+      { "N" => 0.85, "L" => 0.62, "H" => 0.27 }[metrics["PR"]]
+    end
     ui = { "N" => 0.85, "R" => 0.62 }[metrics["UI"]]
     c  = { "H" => 0.56, "L" => 0.22, "N" => 0.0 }[metrics["C"]]
     i  = { "H" => 0.56, "L" => 0.22, "N" => 0.0 }[metrics["I"]]
@@ -203,10 +203,10 @@ class OsvClient
 
     iss = 1.0 - ((1.0 - c) * (1.0 - i) * (1.0 - a))
     impact = if scope_changed
-               7.52 * (iss - 0.029) - 3.25 * ((iss - 0.02)**15)
-             else
-               6.42 * iss
-             end
+      7.52 * (iss - 0.029) - 3.25 * ((iss - 0.02)**15)
+    else
+      6.42 * iss
+    end
     return 0.0 if impact <= 0.0
 
     exploitability = 8.22 * av * ac * pr * ui

@@ -43,10 +43,13 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Use the bundled SQLite-backed Solid Cache and Solid Queue adapters in production.
-  config.cache_store = :solid_cache_store
-  config.active_job.queue_adapter = :solid_queue
-  config.solid_queue.connects_to = { database: { writing: :queue } }
+  # Enable SQLite-backed Solid Cache and Solid Queue once their schema files
+  # (db/cache_schema.rb, db/queue_schema.rb) are installed and migrated.
+  if ENV["GUARDRAIL_SOLID_ADAPTERS"] == "true"
+    config.cache_store = :solid_cache_store
+    config.active_job.queue_adapter = :solid_queue
+    config.solid_queue.connects_to = { database: { writing: :queue } }
+  end
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
