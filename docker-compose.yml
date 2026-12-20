@@ -22,7 +22,7 @@ services:
     # Prepare the dev database (create + migrate) before booting the server.
     command: bash -c "bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
     ports:
-      - "3000:3000"
+      - "${PORT:-3000}:3000"
     environment:
       RAILS_ENV: development
       # Point the app at any OpenAI-compatible /v1/chat/completions server.
