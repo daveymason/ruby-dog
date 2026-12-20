@@ -3,7 +3,7 @@
   <div class="gr-empty">
     <span class="gr-emoji" aria-hidden="true">🛡️</span>
     <h2>No scans yet</h2>
-    <p>Upload a <strong>Gemfile.lock</strong> or <strong>package.json</strong> above and Guardrail will check for vulnerable dependencies for you.</p>
+    <p>Upload a lockfile or manifest above and Ruby Dog will check for vulnerable dependencies for you.</p>
   </div>
 
 <% elsif scan.in_progress? %>
@@ -27,15 +27,32 @@
   <%# Completed. %>
   <div class="gr-report-head">
     <div>
-      <h2>Report for <span class="gr-code"><%= scan.filename %></span></h2>
+      <h2>
+        Report for <span class="gr-code"><%= scan.filename %></span>
+        <% if scan.project %>
+          <span class="fh-ui-badge primary"><%= scan.project.name %></span>
+        <% end %>
+      </h2>
       <p class="gr-report-meta"><%= scan.human_file_type %> · scanned <%= scan.updated_at.strftime("%b %-d, %Y at %H:%M") %></p>
     </div>
     <div class="gr-report-head-actions">
+      <%= link_to "⬇️ Audit PDF", scan_report_path(scan), class: "fh-ui-button gr-btn-sm gr-btn-accent",
+            title: "Download Executive Compliance Audit PDF (NIS2 + EU CRA + VEX findings)" %>
       <%= link_to "⬇️ SBOM", scan_sbom_path(scan), class: "fh-ui-button gr-btn-sm",
-            title: "Download a CycloneDX SBOM of every third-party package (NIS2 supply-chain evidence)" %>
+            title: "Download a CycloneDX 1.5 SBOM + VEX of every third-party package" %>
       <span class="fh-ui-badge gr-sev-low">Completed</span>
     </div>
   </div>
+
+  <% if scan.offline_fallback? %>
+    <div class="fh-ui-alert fh-ui-alert-warning gr-block" role="status">
+      <span class="fh-ui-alert-icon" aria-hidden="true">⚠️</span>
+      <div class="fh-ui-alert-content">
+        <p class="fh-ui-alert-title">Limited offline advisory coverage (<%= scan.advisory_source.humanize %>)</p>
+        <p class="fh-ui-alert-text">OSV.dev was unreachable for part or all of this scan, so Ruby Dog fell back to its bundled offline advisory table. Re-scan when OSV.dev is reachable for full CVE coverage.</p>
+      </div>
+    </div>
+  <% end %>
 
   <%# Summary metrics: totals on top, severity breakdown in a row beneath. %>
   <div class="gr-metrics gr-metrics-top">
@@ -58,13 +75,24 @@
     <% end %>
   </div>
 
+  <% diff = ScanDiff.new(scan) %>
+  <% if diff.comparable? %>
+    <div class="gr-diff-bar">
+      <span><strong>Compared to scan #<%= diff.previous_scan.id %>:</strong></span>
+      <span class="fh-ui-badge <%= diff.new_vulnerabilities.any? ? 'gr-sev-critical' : 'gr-sev-low' %>">+<%= diff.new_vulnerabilities.size %> new CVEs</span>
+      <span class="fh-ui-badge gr-sev-low">−<%= diff.resolved_vulnerabilities.size %> resolved</span>
+      <span class="gr-muted">(+<%= diff.added_dependencies.size %> / −<%= diff.removed_dependencies.size %> deps)</span>
+    </div>
+  <% end %>
+
   <%# Tabs above the table. CSS-only: FatheadUI ships the look (.fh-ui-tabs etc.)
       but not the radio-driven show/hide wiring, so the three hidden radios below
       drive it via the :checked rules in application.css. Zero JavaScript. %>
+  <% active = local_assigns[:active_tab].presence || "vuln" %>
   <div class="fh-ui-tabs gr-tabs">
-    <input type="radio" name="gr-report-tab" id="gr-tab-vuln" class="fh-ui-css-tab-input" checked>
-    <input type="radio" name="gr-report-tab" id="gr-tab-remediation" class="fh-ui-css-tab-input">
-    <input type="radio" name="gr-report-tab" id="gr-tab-compliance" class="fh-ui-css-tab-input">
+    <input type="radio" name="gr-report-tab" id="gr-tab-vuln" class="fh-ui-css-tab-input"<%= " checked" if active == "vuln" %>>
+    <input type="radio" name="gr-report-tab" id="gr-tab-remediation" class="fh-ui-css-tab-input"<%= " checked" if active == "remediation" %>>
+    <input type="radio" name="gr-report-tab" id="gr-tab-compliance" class="fh-ui-css-tab-input"<%= " checked" if active == "compliance" %>>
 
     <div class="fh-ui-tabs-nav" role="tablist">
       <label class="fh-ui-tab-item" for="gr-tab-vuln">🛡️ Vulnerabilities <span class="gr-tab-count"><%= scan.total_vulnerabilities %></span></label>
@@ -87,7 +115,14 @@
           <%# Bulk action bar. The select checkboxes in the table associate with
               this form via form="gr-bulk-form", so no <form> nests in the table. %>
           <div class="gr-report-head">
-            <p class="gr-muted" style="margin:0;">🤖 AI remediation runs locally via Ollama — no data leaves your machine. Tick rows to bulk-generate, or act per row.</p>
+            <p class="gr-muted gr-no-margin">
+              <% if LlmClient.local? %>
+                🤖 AI remediation runs locally (<strong><%= LlmClient.default_model %></strong> via <code><%= LlmClient.provider_host %></code>) — no remediation prompts leave your network.
+              <% else %>
+                🤖 AI remediation uses external LLM <strong><%= LlmClient.default_model %></strong> via <code><%= LlmClient.provider_host %></code>.
+              <% end %>
+              Tick rows to bulk-generate, or act per row.
+            </p>
             <div class="gr-bulk-actions">
               <%= form_with url: remediate_selected_path(scan), method: :post, id: "gr-bulk-form" do %>
                 <%= submit_tag "🤖 Remediate selected", class: "fh-ui-button gr-btn-sm" %>
@@ -105,6 +140,7 @@
                   <th>Installed</th>
                   <th>Fixed in</th>
                   <th>Advisory</th>
+                  <th>VEX</th>
                   <th>Description</th>
                   <th class="gr-actions-col">Actions</th>
                 </tr>
@@ -112,11 +148,17 @@
               <tbody>
                 <% vulnerabilities.each do |vuln| %>
                   <tr>
-                    <td><%= severity_badge(vuln.severity) %></td>
+                    <td>
+                      <%= severity_badge(vuln.severity) %>
+                      <% if vuln.kev? %>
+                        <span class="fh-ui-badge gr-sev-critical" title="Listed in CISA Known Exploited Vulnerabilities (KEV) — active exploitation observed">🔥 KEV</span>
+                      <% end %>
+                    </td>
                     <td><strong><%= vuln.package_name %></strong></td>
                     <td><span class="gr-code"><%= vuln.current_version %></span></td>
                     <td><span class="gr-code"><%= vuln.fixed_version.presence || "—" %></span></td>
                     <td><span class="gr-code"><%= vuln.cve_id %></span></td>
+                    <td><span class="fh-ui-badge gr-vex-<%= vuln.vex_status %>"><%= vuln.vex_status.humanize %></span></td>
                     <td><%= vuln.description %></td>
                     <td class="gr-actions">
                       <div class="gr-actions-row">
@@ -153,18 +195,29 @@
         <% if vulnerabilities.empty? %>
           <p class="gr-muted">Nothing to remediate — no known vulnerabilities were found.</p>
         <% else %>
-          <p class="gr-muted gr-block">Recommended fix for each finding. AI guidance is generated on-device via Ollama; the plain upgrade step is always available.</p>
+          <p class="gr-muted gr-block">
+            Recommended fix for each finding.
+            <% if LlmClient.local? %>
+              AI guidance is generated locally via <code><%= LlmClient.provider_host %></code> (<strong><%= LlmClient.default_model %></strong>);
+            <% else %>
+              AI guidance is generated via external LLM <code><%= LlmClient.provider_host %></code> (<strong><%= LlmClient.default_model %></strong>);
+            <% end %>
+            the plain upgrade step is always available.
+          </p>
           <% vulnerabilities.each do |vuln| %>
             <div class="gr-rem-item">
               <div class="gr-rem-head">
                 <%= severity_badge(vuln.severity) %>
+                <% if vuln.kev? %>
+                  <span class="fh-ui-badge gr-sev-critical" title="Actively exploited (CISA KEV)">🔥 KEV</span>
+                <% end %>
                 <strong><%= vuln.package_name %></strong>
                 <span class="gr-code"><%= vuln.cve_id %></span>
                 <span class="gr-muted gr-rem-versions"><span class="gr-code"><%= vuln.current_version %></span> → <span class="gr-code"><%= vuln.fixed_version.presence || "latest" %></span></span>
               </div>
 
               <% if vuln.remediation_ready? %>
-                <div class="gr-remediation-body"><%= vuln.remediation %></div>
+                <div class="gr-remediation-body"><%= render_remediation_markdown(vuln.remediation) %></div>
               <% else %>
                 <p class="gr-rem-step">Upgrade <strong><%= vuln.package_name %></strong> to <strong><%= vuln.fixed_version.presence || "the latest patched release" %></strong> or later, then re-audit.</p>
               <% end %>
@@ -181,23 +234,53 @@
                 <% end %>
                 <%= link_to "⬇️ PDF", vulnerability_report_path(vuln), class: "fh-ui-button gr-btn-sm gr-btn-accent", title: "Download PDF report" %>
               </div>
+
+              <%= form_with model: vuln, url: vulnerability_path(vuln), method: :patch, class: "gr-vex-form" do |vf| %>
+                <span class="gr-muted gr-vex-label">VEX Triage:</span>
+                <%= vf.select :vex_status,
+                      Vulnerability::VEX_STATUSES.map { |s| [ s.humanize, s ] },
+                      {},
+                      class: "fh-ui-select gr-input-sm",
+                      aria: { label: "VEX status for #{vuln.package_name}" } %>
+                <%= vf.select :vex_justification,
+                      [ [ "Justification (optional)", "" ] ] + Vulnerability::VEX_JUSTIFICATIONS.map { |j| [ j.humanize, j ] },
+                      {},
+                      class: "fh-ui-select gr-input-sm",
+                      aria: { label: "VEX justification for #{vuln.package_name}" } %>
+                <%= vf.text_field :vex_notes,
+                      class: "fh-ui-input gr-input-sm gr-vex-notes",
+                      placeholder: "Reviewer notes (exported in CycloneDX VEX)",
+                      aria: { label: "VEX notes for #{vuln.package_name}" } %>
+                <%= vf.submit "Save VEX", class: "fh-ui-button gr-btn-sm" %>
+              <% end %>
             </div>
           <% end %>
         <% end %>
       </div>
 
-      <%# --- Tab 3: Compliance (the exact NIS2 clauses affected) -------- %>
+      <%# --- Tab 3: Compliance (NIS2 & EU CRA clauses affected) --------- %>
       <div class="fh-ui-tab-pane" id="gr-pane-compliance" role="tabpanel">
         <p class="gr-muted gr-block">
-          Mapped to <strong><%= Nis2Mapping::DIRECTIVE %></strong>. These are the obligations this dependency
-          audit produces evidence for — download the <%= link_to "SBOM", scan_sbom_path(scan) %> to attach the
-          supply-chain inventory.
+          Mapped to <strong><%= Nis2Mapping::DIRECTIVE %></strong> and <strong><%= CraMapping::REGULATION %></strong>.
+          Download the <%= link_to "CycloneDX SBOM + VEX", scan_sbom_path(scan) %> or
+          <%= link_to "Executive Audit PDF", scan_report_path(scan) %> as compliance evidence.
         </p>
+
+        <h3 class="gr-compliance-heading">🇪🇺 <%= Nis2Mapping::DIRECTIVE %></h3>
         <% Nis2Mapping.for_scan(scan).each do |article| %>
           <div class="gr-nis2">
             <h4 class="gr-nis2-title"><%= article.id %> — <%= article.title %></h4>
             <blockquote class="gr-nis2-clause">“<%= article.clause %>”</blockquote>
             <p class="gr-nis2-rel"><%= article.relevance %></p>
+          </div>
+        <% end %>
+
+        <h3 class="gr-compliance-heading">🛡️ <%= CraMapping::REGULATION %></h3>
+        <% CraMapping.for_scan(scan).each do |item| %>
+          <div class="gr-nis2 gr-cra">
+            <h4 class="gr-nis2-title"><%= item.id %> — <%= item.title %></h4>
+            <blockquote class="gr-nis2-clause">“<%= item.clause %>”</blockquote>
+            <p class="gr-nis2-rel"><%= item.relevance %></p>
           </div>
         <% end %>
       </div>
@@ -212,7 +295,7 @@
       <label for="rem-<%= vuln.id %>" class="fh-ui-close-overlay" aria-label="Close"></label>
       <div class="fh-ui-dialog-content gr-fix-dialog">
         <h3>🤖 <%= vuln.package_name %> · <%= vuln.cve_id %></h3>
-        <div class="gr-remediation-body"><%= vuln.remediation %></div>
+        <div class="gr-remediation-body"><%= render_remediation_markdown(vuln.remediation) %></div>
         <div class="popup-button-container">
           <%= link_to "⬇️ Download PDF", vulnerability_report_path(vuln), class: "fh-ui-button gr-btn-sm" %>
           <%= label_tag "rem-#{vuln.id}", "Close", class: "fh-ui-button gr-btn-sm" %>

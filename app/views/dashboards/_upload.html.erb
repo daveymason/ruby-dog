@@ -1,8 +1,8 @@
 <%# Upload form, reused for the first-run hero and the "Scan Again" panel. %>
 <div class="gr-upload<%= " gr-upload--compact" if local_assigns[:compact] %>">
   <div class="gr-upload-intro">
-    <h2>Scan a manifest</h2>
-    <p class="gr-muted">Upload a <strong>Gemfile.lock</strong> or <strong>package.json</strong> to audit its dependencies against live OSV.dev advisories.</p>
+    <h2>Scan a manifest or lockfile</h2>
+    <p class="gr-muted">Upload a <strong>Gemfile.lock</strong>, <strong>package-lock.json</strong>, <strong>yarn.lock</strong>, <strong>pnpm-lock.yaml</strong>, <strong>package.json</strong>, <strong>requirements.txt</strong>, <strong>go.mod</strong>, or <strong>Cargo.lock</strong> to audit dependencies against live OSV.dev advisories.</p>
   </div>
 
   <%= form_with url: scans_path, method: :post, multipart: true, class: "gr-upload-form", id: "gr-scan-form" do |f| %>
@@ -10,8 +10,8 @@
         vanilla script below assigns dropped files to the input. %>
     <label class="gr-dropzone" id="gr-dropzone" for="manifest">
       <span class="gr-dropzone-icon" aria-hidden="true">📥</span>
-      <span class="gr-dropzone-text"><strong>Drag &amp; drop</strong> a Gemfile.lock or package.json</span>
-      <span class="gr-dropzone-sub">or click to browse</span>
+      <span class="gr-dropzone-text"><strong>Drag &amp; drop</strong> a lockfile or manifest</span>
+      <span class="gr-dropzone-sub">Gemfile.lock · package-lock.json · yarn.lock · pnpm-lock.yaml · requirements.txt · go.mod · Cargo.lock</span>
       <span class="gr-dropzone-file" id="gr-filename" hidden></span>
     </label>
 
@@ -20,41 +20,17 @@
         the filename, so no `required` (avoids the hidden-field focus bug). %>
     <%= f.file_field :manifest,
           id: "manifest",
-          accept: ".lock,.json,application/json,text/plain",
+          accept: ".lock,.json,.yaml,.yml,.txt,.mod,application/json,text/plain",
           class: "gr-visually-hidden" %>
+
+    <div class="gr-project-field">
+      <%= f.text_field :project_name,
+            class: "fh-ui-input gr-input-sm",
+            placeholder: "Project name (optional — groups scans for diffing & re-scans)",
+            maxlength: 120,
+            aria: { label: "Project name (optional)" } %>
+    </div>
 
     <%= f.submit "Run audit 🔎", class: "fh-ui-button gr-upload-submit" %>
   <% end %>
 </div>
-
-<%# Minimal vanilla JS: the only script in the app. Drag-and-drop + filename. %>
-<script>
-  (function () {
-    var dz    = document.getElementById("gr-dropzone");
-    var input = document.getElementById("manifest");
-    var name  = document.getElementById("gr-filename");
-    if (!dz || !input) return;
-
-    function showName() {
-      if (input.files && input.files.length) {
-        name.textContent = "📄 " + input.files[0].name;
-        name.hidden = false;
-        dz.classList.add("has-file");
-      }
-    }
-    input.addEventListener("change", showName);
-
-    ["dragenter", "dragover"].forEach(function (ev) {
-      dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add("is-dragover"); });
-    });
-    ["dragleave", "drop"].forEach(function (ev) {
-      dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove("is-dragover"); });
-    });
-    dz.addEventListener("drop", function (e) {
-      if (e.dataTransfer && e.dataTransfer.files.length) {
-        input.files = e.dataTransfer.files;
-        showName();
-      }
-    });
-  })();
-</script>

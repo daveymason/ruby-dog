@@ -14,9 +14,14 @@ class AuditManifestJob < ApplicationJob
     scan.update!(status: "processing")
 
     dependencies = ManifestParser.new(scan.file_type, scan.raw_content).dependencies
-    record_vulnerabilities(scan, dependencies)
+    persist_dependencies(scan, dependencies)
+    advisory_source = record_vulnerabilities(scan, dependencies)
 
-    scan.update!(status: "completed", total_dependencies: dependencies.size)
+    scan.update!(
+      status: "completed",
+      total_dependencies: dependencies.size,
+      advisory_source: advisory_source
+    )
   rescue => e
     Rails.logger.error("[AuditManifestJob] scan=#{scan_id} failed: #{e.class}: #{e.message}")
     scan&.update(status: "failed", error_message: "#{e.class}: #{e.message}")
@@ -24,35 +29,98 @@ class AuditManifestJob < ApplicationJob
 
   private
 
-  # Match each dependency against the advisory feed and store any hits.
-  # A scan is single-ecosystem, so one OSV client serves every dependency.
-  # If OSV is unreachable we fall back to the bundled offline advisory table.
-  def record_vulnerabilities(scan, dependencies)
+  # Persist parsed dependencies as the single source of truth for SBOMs & diffs.
+  def persist_dependencies(scan, dependencies)
+    scan.dependencies.delete_all
     return if dependencies.empty?
 
+    now = Time.current
+    dep_rows = dependencies.map do |dep|
+      {
+        scan_id:    scan.id,
+        name:       dep[:name],
+        version:    dep[:version],
+        ecosystem:  dep[:ecosystem],
+        created_at: now,
+        updated_at: now
+      }
+    end
+    Dependency.insert_all(dep_rows)
+  end
+
+  # Match dependencies against OSV.dev via batched queries (/v1/querybatch),
+  # respecting GUARDRAIL_OFFLINE_ONLY and GUARDRAIL_PRIVATE_SCOPES. Enriches
+  # hits with CISA KEV status and records honest advisory provenance on the scan.
+  def record_vulnerabilities(scan, dependencies)
+    return "osv" if dependencies.empty?
+
     ecosystem = dependencies.first[:ecosystem]
-    live      = OsvClient.new(ecosystem)
     offline   = AdvisoryClient.new(ecosystem)
-    use_live  = true
+
+    if offline_only?
+      rows = dependencies.flat_map { |dep| offline.advisories_for(dep[:name], dep[:version]).map { |adv| advisory_row(scan, dep, adv) } }
+      Vulnerability.insert_all(rows) if rows.any?
+      return "offline_fallback"
+    end
+
+    private_deps, public_deps = dependencies.partition { |dep| private_package?(dep[:name]) }
+    live = OsvClient.new(ecosystem)
+
+    advisories_by_dep = {}
+    used_offline = false
+    used_live = false
+
+    if public_deps.any?
+      begin
+        advisories_by_dep =
+          if live.respond_to?(:advisories_for_batch)
+            live.advisories_for_batch(public_deps)
+          else
+            public_deps.to_h { |dep| [ [ dep[:name], dep[:version] ], live.advisories_for(dep[:name], dep[:version]) ] }
+          end
+        used_live = true
+      rescue OsvClient::Error => e
+        Rails.logger.warn("[AuditManifestJob] OSV unavailable (#{e.message}); using offline advisory table")
+        used_offline = true
+        public_deps.each do |dep|
+          advisories_by_dep[[ dep[:name], dep[:version] ]] = offline.advisories_for(dep[:name], dep[:version])
+        end
+      end
+    end
+
+    private_deps.each do |dep|
+      used_offline = true
+      advisories_by_dep[[ dep[:name], dep[:version] ]] = offline.advisories_for(dep[:name], dep[:version])
+    end
 
     rows = dependencies.flat_map do |dep|
-      advisories =
-        if use_live
-          begin
-            live.advisories_for(dep[:name], dep[:version])
-          rescue OsvClient::Error => e
-            Rails.logger.warn("[AuditManifestJob] OSV unavailable (#{e.message}); using offline advisory table")
-            use_live = false
-            offline.advisories_for(dep[:name], dep[:version])
-          end
-        else
-          offline.advisories_for(dep[:name], dep[:version])
-        end
-
-      advisories.map { |adv| advisory_row(scan, dep, adv) }
+      Array(advisories_by_dep[[ dep[:name], dep[:version] ]]).map { |adv| advisory_row(scan, dep, adv) }
     end
 
     Vulnerability.insert_all(rows) if rows.any?
+
+    if !used_offline
+      "osv"
+    elsif !used_live
+      "offline_fallback"
+    else
+      "partial_fallback"
+    end
+  ensure
+    live&.close if live.respond_to?(:close)
+  end
+
+  def offline_only?
+    val = ENV["RUBY_DOG_OFFLINE_ONLY"].presence || ENV["GUARDRAIL_OFFLINE_ONLY"].presence
+    ActiveModel::Type::Boolean.new.cast(val) == true
+  end
+
+  def private_package?(name)
+    raw = ENV["RUBY_DOG_PRIVATE_SCOPES"].presence || ENV["GUARDRAIL_PRIVATE_SCOPES"].presence
+    scopes = raw.to_s.split(",").map(&:strip).reject(&:empty?)
+    return false if scopes.empty?
+
+    scopes.any? { |prefix| name.to_s.start_with?(prefix) }
   end
 
   def advisory_row(scan, dep, adv)
@@ -64,6 +132,7 @@ class AuditManifestJob < ApplicationJob
       cve_id:          adv[:cve_id],
       description:     adv[:description],
       fixed_version:   adv[:patched_version],
+      kev:             KevClient.known_exploited?(adv[:cve_id]),
       created_at:      Time.current,
       updated_at:      Time.current
     }

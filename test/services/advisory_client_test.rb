@@ -36,6 +36,11 @@ class AdvisoryClientTest < ActiveSupport::TestCase
     assert_equal 1, AdvisoryClient.new("npm").advisories_for("minimist", "not-a-version").size
   end
 
+  test "preserves 4-part Ruby patch versions so patched Rails releases are not false positives" do
+    assert_empty AdvisoryClient.new("rubygems").advisories_for("actionpack", "7.0.4.3")
+    assert_equal 1, AdvisoryClient.new("rubygems").advisories_for("actionpack", "7.0.4.2").size
+  end
+
   test "an unknown package returns no advisories" do
     assert_empty AdvisoryClient.new("rubygems").advisories_for("totally-made-up-gem", "1.0.0")
   end

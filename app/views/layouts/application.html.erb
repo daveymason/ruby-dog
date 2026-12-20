@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title><%= content_for(:title) || "Guardrail — Dependency Vulnerability Auditor" %></title>
+    <title><%= content_for(:title) || "Ruby Dog — Dependency Vulnerability & Compliance Auditor" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Guardrail">
+    <meta name="application-name" content="Ruby Dog">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -15,23 +16,31 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# FatheadUI design framework (CSS-first, glassmorphism + microfeedbacks). %>
-    <link rel="stylesheet" href="https://daveymason.github.io/fathead-ui/fathead-ui.css">
+    <%# Vendored FatheadUI design framework (self-hosted, zero CDN egress). %>
+    <%= stylesheet_link_tag "fathead_ui" %>
 
-    <%# Guardrail supplemental styles (column ratio, severity colours). %>
-    <%= stylesheet_link_tag :app %>
+    <%# Ruby Dog supplemental styles (loaded after FatheadUI). %>
+    <%= stylesheet_link_tag "application" %>
+
+    <%# Minimal vanilla JS for drag-and-drop uploads & smart polling (CSP-strict). %>
+    <%= javascript_include_tag "ruby_dog", defer: true %>
   </head>
 
   <%# `fh-ui` activates the whole design kit; data-theme="light" = corporate light mode. %>
   <body class="fh-ui" data-theme="light">
     <main class="gr-shell">
       <header class="gr-masthead">
-        <span class="gr-logo" aria-hidden="true">🛡️</span>
+        <span class="gr-logo" aria-hidden="true">🐶</span>
         <div>
-          <h1 class="fh-ui-main-title">Guardrail</h1>
-          <p class="fh-ui-subtitle">Automated Dependency Vulnerability Auditor</p>
+          <h1 class="fh-ui-main-title">Ruby Dog</h1>
+          <p class="fh-ui-subtitle">Automated Dependency Vulnerability &amp; Compliance Auditor</p>
         </div>
-        <div class="gr-masthead-action"><%= yield :masthead_action %></div>
+        <div class="gr-masthead-action">
+          <%= yield :masthead_action %>
+          <% if authentication_enabled? && authenticated? %>
+            <%= button_to "Sign out", session_path, method: :delete, class: "fh-ui-button gr-btn-sm gr-btn-muted" %>
+          <% end %>
+        </div>
       </header>
 
       <% if flash[:notice] %>

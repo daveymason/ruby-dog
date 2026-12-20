@@ -51,9 +51,27 @@ class DashboardsControllerTest < ActionDispatch::IntegrationTest
     # Compliance pane cites the exact NIS2 clause.
     assert_select "#gr-pane-compliance", text: /Article 21\(2\)\(e\)/
     assert_select "#gr-pane-compliance", text: /Directive \(EU\) 2022\/2555/
+    assert_select "#gr-pane-compliance", text: /Regulation \(EU\) 2024\/2847/
 
-    # SBOM download link.
+    # SBOM and Executive Audit PDF download links.
     assert_select "a[href=?]", scan_sbom_path(scan)
+    assert_select "a[href=?]", scan_report_path(scan)
+  end
+
+  test "respects ?tab=remediation, renders markdown safely, and shows history when multiple scans exist" do
+    first = create_scan(filename: "old.lock", created_at: 2.hours.ago)
+    scan  = create_scan(filename: "new.lock", created_at: 1.hour.ago)
+    create_vulnerability(scan, remediation_status: "completed",
+      remediation: "**Risk** Critical <script>alert(1)</script>\n```bash\nbundle update nokogiri\nbundle exec rails test\n```\n**Fix** `bundle update nokogiri`")
+
+    get root_path(scan_id: scan.id, tab: "remediation")
+    assert_response :success
+    assert_select "input#gr-tab-remediation[checked]"
+    assert_select "details.gr-scan-history a[href*=?]", "scan_id=#{first.id}"
+    assert_select ".gr-remediation-body strong", text: "Risk"
+    assert_select ".gr-remediation-body pre.gr-code-block code", text: /bundle update nokogiri/
+    assert_select ".gr-remediation-body code", text: "bundle update nokogiri"
+    refute_includes response.body, "<script>alert(1)</script>"
   end
 
   test "the compliance tab adds Article 23 only for high/critical findings" do

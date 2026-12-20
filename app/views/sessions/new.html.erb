@@ -1,0 +1,13 @@
+<section class="fh-ui-card gr-auth-card" aria-label="Sign in">
+  <h2>Sign in to Ruby Dog</h2>
+  <p class="gr-muted gr-block">Enter the access token configured via <code>RUBY_DOG_AUTH_TOKEN</code>.</p>
+
+  <%= form_with url: session_path, method: :post, class: "gr-block" do |f| %>
+    <div class="fh-ui-form-group">
+      <%= f.label :token, "Access token", class: "fh-ui-form-label" %>
+      <%= f.password_field :token, required: true, autofocus: true, autocomplete: "current-password", class: "fh-ui-input", placeholder: "Enter access token" %>
+    </div>
+
+    <%= f.submit "Sign in", class: "fh-ui-button" %>
+  <% end %>
+</section>

@@ -28,7 +28,7 @@ class SbomGeneratorTest < ActiveSupport::TestCase
     assert_equal "CycloneDX", @sbom[:bomFormat]
     assert_equal "1.5", @sbom[:specVersion]
     assert_match(/\Aurn:uuid:/, @sbom[:serialNumber])
-    assert_equal "Guardrail", @sbom.dig(:metadata, :tools, 0, :name)
+    assert_equal "Ruby Dog", @sbom.dig(:metadata, :tools, 0, :name)
   end
 
   test "lists every third-party package as a component with a purl" do
@@ -58,6 +58,6 @@ class SbomGeneratorTest < ActiveSupport::TestCase
   test "to_json emits parseable JSON and a sensible filename" do
     parsed = JSON.parse(SbomGenerator.new(@scan).to_json)
     assert_equal "CycloneDX", parsed["bomFormat"]
-    assert_equal "guardrail-sbom-gemfile-lock.cdx.json", SbomGenerator.new(@scan).filename
+    assert_equal "ruby-dog-sbom-gemfile-lock.cdx.json", SbomGenerator.new(@scan).filename
   end
 end

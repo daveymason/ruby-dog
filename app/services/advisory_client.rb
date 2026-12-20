@@ -123,13 +123,13 @@ class AdvisoryClient
     true
   end
 
-  # Strip npm range operators (^, ~, >=, *, v, etc.) down to a bare semver that
-  # Gem::Version can compare. Returns nil when nothing usable remains.
+  # Strip npm range operators (^, ~, >=, *, v, etc.) down to a bare version
+  # (preserving 4+ segment Ruby/Rails patch releases like 7.0.4.3).
   def normalize_version(raw)
     return nil if raw.nil?
 
     cleaned = raw.to_s.strip.sub(/\Av/i, "").gsub(/[\^~>=<\s]/, "")
-    match   = cleaned.match(/\d+(\.\d+){0,2}/)
+    match   = cleaned.match(/\d+(?:\.\d+)*/)
     match && match[0]
   end
 end

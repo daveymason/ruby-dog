@@ -1,5 +1,6 @@
 require "json"
 require "securerandom"
+require "uri"
 
 # SbomGenerator
 # -------------
@@ -15,10 +16,15 @@ require "securerandom"
 #   SbomGenerator.new(scan).to_json   # => String
 class SbomGenerator
   SPEC_VERSION = "1.5".freeze
-  TOOL_VERSION = "0.1".freeze
+  TOOL_VERSION = "0.3".freeze
 
-  # OSV/CycloneDX qualitative severities line up with ours one-to-one.
-  PURL_TYPE = { "rubygems" => "gem", "npm" => "npm" }.freeze
+  PURL_TYPE = {
+    "rubygems" => "gem",
+    "npm"      => "npm",
+    "pypi"     => "pypi",
+    "go"       => "golang",
+    "crates"   => "cargo"
+  }.freeze
 
   def initialize(scan)
     @scan = scan
@@ -31,7 +37,7 @@ class SbomGenerator
   # A filesystem-friendly name for the download.
   def filename
     base = @scan.filename.to_s.parameterize.presence || "scan-#{@scan.id}"
-    "guardrail-sbom-#{base}.cdx.json"
+    "ruby-dog-sbom-#{base}.cdx.json"
   end
 
   def as_json
@@ -49,16 +55,21 @@ class SbomGenerator
   private
 
   def dependencies
-    @dependencies ||= ManifestParser.new(@scan.file_type, @scan.raw_content).dependencies
+    @dependencies ||=
+      if @scan.dependencies.any?
+        @scan.dependencies.map { |d| { name: d.name, version: d.version, ecosystem: d.ecosystem } }
+      else
+        ManifestParser.new(@scan.file_type, @scan.raw_content).dependencies
+      end
   end
 
   def metadata
     {
       timestamp: Time.current.utc.iso8601,
-      tools: [ { vendor: "Guardrail", name: "Guardrail", version: TOOL_VERSION } ],
+      tools: [ { vendor: "Ruby Dog", name: "Ruby Dog", version: TOOL_VERSION } ],
       component: {
         type: "application",
-        "bom-ref": "guardrail:scan:#{@scan.id}",
+        "bom-ref": "ruby-dog:scan:#{@scan.id}",
         name: @scan.filename.presence || "uploaded-manifest"
       }
     }
@@ -74,7 +85,7 @@ class SbomGenerator
         version: dep[:version].presence || "unknown",
         purl: ref
       }
-    end
+    end.uniq { |c| c[:"bom-ref"] }
   end
 
   # CycloneDX vulnerabilities, each pointing back at the affected component by
@@ -89,15 +100,36 @@ class SbomGenerator
     @scan.vulnerabilities.map do |vuln|
       ref = ref_by_name[vuln.package_name] ||
             purl(ecosystem, vuln.package_name, vuln.current_version)
-      {
+      entry = {
         "bom-ref": "vuln-#{vuln.id}",
         id: vuln.cve_id.to_s,
-        source: { name: "OSV", url: "https://osv.dev" },
+        source: advisory_source_metadata,
         ratings: [ { severity: cyclonedx_severity(vuln.severity) } ],
         description: vuln.description.to_s,
         recommendation: recommendation(vuln),
+        analysis: vex_analysis(vuln),
         affects: [ { ref: ref } ]
-      }.compact
+      }
+      entry[:properties] = [ { name: "cisa:kev", value: "true" } ] if vuln.kev?
+      entry.compact
+    end
+  end
+
+  def vex_analysis(vuln)
+    analysis = { state: vuln.vex_status }
+    analysis[:justification] = vuln.vex_justification if vuln.vex_justification.present?
+    analysis[:detail]        = vuln.vex_notes if vuln.vex_notes.present?
+    analysis
+  end
+
+  def advisory_source_metadata
+    case @scan.advisory_source
+    when "offline_fallback"
+      { name: "Ruby Dog Offline Advisory Table" }
+    when "partial_fallback"
+      { name: "OSV (with Ruby Dog Offline Fallback)", url: "https://osv.dev" }
+    else
+      { name: "OSV", url: "https://osv.dev" }
     end
   end
 
@@ -113,10 +145,12 @@ class SbomGenerator
   end
 
   # Build a Package URL (purl). Scoped npm names (@scope/name) need the leading
-  # "@" percent-encoded per the purl spec; everything else is already safe.
+  # "@" percent-encoded per the purl spec, and version strings with semver range
+  # operators (^, ~, >=, spaces) must be percent-encoded to stay spec-valid.
   def purl(ecosystem, name, version)
     type = PURL_TYPE[ecosystem.to_s] || "generic"
     encoded_name = name.to_s.sub(/\A@/, "%40")
-    "pkg:#{type}/#{encoded_name}@#{version}"
+    encoded_version = URI.encode_uri_component(version.to_s)
+    "pkg:#{type}/#{encoded_name}@#{encoded_version}"
   end
 end
