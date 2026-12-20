@@ -1,6 +1,8 @@
 class ScansController < ApplicationController
   MAX_UPLOAD_BYTES = (ENV["RUBY_DOG_MAX_UPLOAD_BYTES"] || ENV["GUARDRAIL_MAX_UPLOAD_BYTES"] || (5 * 1024 * 1024)).to_i
 
+  before_action :require_write_access!, only: :create
+
   rate_limit to: 30, within: 1.minute, only: :create,
              with: -> { redirect_to root_path, alert: "Too many scans requested. Please wait a minute." }
 
@@ -44,6 +46,14 @@ class ScansController < ApplicationController
       file_type:   file_type,
       filename:    File.basename(upload.original_filename.to_s),
       raw_content: raw.force_encoding("UTF-8").scrub
+    )
+
+    AuditEvent.record!(
+      action:     "scan.created",
+      actor:      current_actor,
+      actor_role: current_role,
+      target:     scan,
+      summary:    "Uploaded #{scan.filename} (#{scan.file_type})#{project ? " for #{project.name}" : ""}"
     )
 
     AuditManifestJob.perform_later(scan.id)

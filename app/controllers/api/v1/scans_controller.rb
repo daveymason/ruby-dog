@@ -9,6 +9,8 @@ module Api
     class ScansController < BaseController
       MAX_UPLOAD_BYTES = ::ScansController::MAX_UPLOAD_BYTES
 
+      before_action :require_write_access!, only: :create
+
       rate_limit to: 60, within: 1.minute, only: :create,
                  with: -> { render json: { error: "Rate limit exceeded" }, status: :too_many_requests }
 

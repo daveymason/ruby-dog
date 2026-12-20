@@ -1,13 +1,32 @@
 <section class="fh-ui-card gr-auth-card" aria-label="Sign in">
   <h2>Sign in to Ruby Dog</h2>
-  <p class="gr-muted gr-block">Enter the access token configured via <code>RUBY_DOG_AUTH_TOKEN</code>.</p>
 
-  <%= form_with url: session_path, method: :post, class: "gr-block" do |f| %>
-    <div class="fh-ui-form-group">
-      <%= f.label :token, "Access token", class: "fh-ui-form-label" %>
-      <%= f.password_field :token, required: true, autofocus: true, autocomplete: "current-password", class: "fh-ui-input", placeholder: "Enter access token" %>
-    </div>
+  <% if User.exists? %>
+    <p class="gr-muted gr-block">Sign in with your team account (RBAC: Admin, Engineer, or Auditor).</p>
+    <%= form_with url: session_path, method: :post, class: "gr-block" do |f| %>
+      <div class="fh-ui-form-group">
+        <%= f.label :email, "Email", class: "fh-ui-form-label" %>
+        <%= f.email_field :email, required: true, autofocus: true, autocomplete: "email", class: "fh-ui-input", placeholder: "you@company.eu" %>
+      </div>
+      <div class="fh-ui-form-group">
+        <%= f.label :password, "Password", class: "fh-ui-form-label" %>
+        <%= f.password_field :password, required: true, autocomplete: "current-password", class: "fh-ui-input" %>
+      </div>
+      <%= f.submit "Sign in with Account", class: "fh-ui-button" %>
+    <% end %>
+    <% if configured_auth_token.present? %>
+      <div class="fh-ui-divider-text">or use shared token</div>
+    <% end %>
+  <% end %>
 
-    <%= f.submit "Sign in", class: "fh-ui-button" %>
+  <% if configured_auth_token.present? || !User.exists? %>
+    <p class="gr-muted gr-block">Enter the access token configured via <code>RUBY_DOG_AUTH_TOKEN</code>.</p>
+    <%= form_with url: session_path, method: :post, class: "gr-block" do |f| %>
+      <div class="fh-ui-form-group">
+        <%= f.label :token, "Access token", class: "fh-ui-form-label" %>
+        <%= f.password_field :token, required: true, autocomplete: "current-password", class: "fh-ui-input", placeholder: "Enter access token" %>
+      </div>
+      <%= f.submit "Sign in", class: "fh-ui-button" %>
+    <% end %>
   <% end %>
 </section>

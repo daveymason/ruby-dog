@@ -1,0 +1,49 @@
+<% content_for :title, "#{@trust_report.title} — Ruby Dog" %>
+
+<section class="fh-ui-card">
+  <div class="gr-report-head">
+    <div>
+      <span class="fh-ui-badge success">Verified Supply-Chain Trust Summary</span>
+      <h2>🛡️ <%= @trust_report.title %></h2>
+      <p class="gr-report-meta">
+        Evaluated <%= @summary.evaluated_at.strftime("%b %-d, %Y at %H:%M UTC") %>
+        · Sanitized external attestation (no internal package inventory exposed)
+      </p>
+    </div>
+  </div>
+
+  <div class="fh-ui-stat-grid gr-block">
+    <div class="fh-ui-stat">
+      <div class="fh-ui-stat-value fh-ui-text-primary"><%= @summary.readiness_score %>%</div>
+      <div class="fh-ui-stat-label">NIS2 / CRA Readiness</div>
+      <meter class="fh-ui-meter fh-ui-meter-lg gr-meter-block" min="0" max="100" low="50" high="80" optimum="95" value="<%= @summary.readiness_score %>"><%= @summary.readiness_score %>%</meter>
+    </div>
+    <div class="fh-ui-stat">
+      <div class="fh-ui-stat-value fh-ui-text-success"><%= @summary.passed_count %> / <%= @summary.total_count %></div>
+      <div class="fh-ui-stat-label">Controls Passing</div>
+    </div>
+    <div class="fh-ui-stat">
+      <div class="fh-ui-stat-value"><%= @summary.latest_scan ? @summary.latest_scan.updated_at.strftime("%b %-d, %Y") : "Pending" %></div>
+      <div class="fh-ui-stat-label">Last SBOM Audit</div>
+    </div>
+  </div>
+
+  <div class="fh-ui-list-group">
+    <% @summary.controls.each do |ctrl| %>
+      <div class="fh-ui-list-item fh-ui-flex-wrap">
+        <div>
+          <span class="fh-ui-code"><%= ctrl.id %></span>
+          <strong><%= ctrl.title %></strong>
+          <span class="fh-ui-text-muted gr-small">· <%= ctrl.framework %></span>
+        </div>
+        <% if ctrl.status == "pass" %>
+          <span class="fh-ui-badge success">✅ Passing</span>
+        <% elsif ctrl.status == "fail" %>
+          <span class="fh-ui-badge error">⚠️ Action In Progress</span>
+        <% else %>
+          <span class="fh-ui-badge secondary">⚪ Optional</span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>

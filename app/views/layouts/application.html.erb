@@ -38,6 +38,7 @@
         <div class="gr-masthead-action">
           <%= link_to "🛡️ Dashboard", root_path, class: "fh-ui-button gr-btn-sm ghost" %>
           <%= link_to "📁 Projects", projects_path, class: "fh-ui-button gr-btn-sm ghost" %>
+          <%= link_to "📋 Compliance", compliance_path, class: "fh-ui-button gr-btn-sm ghost" %>
           <%= yield :masthead_action %>
           <% if authentication_enabled? && authenticated? %>
             <%= button_to "Sign out", session_path, method: :delete, class: "fh-ui-button gr-btn-sm gr-btn-muted" %>

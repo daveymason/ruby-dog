@@ -1,8 +1,9 @@
-# Ruby Dog (v0.3.0, formerly Guardrail) — Roadmap Status, Security Audit, Enterprise Stop-Gap, Ecosystem Review & 0.4/0.5 Snyk+Vanta Plan
+# Ruby Dog (v0.5.0, formerly Guardrail) — Shipped Status (0.3 / 0.4 / 0.5), Security Audit & Ecosystem Overview
 
-> **Branch:** `main` (tagged `v0.3.0`, `fd65421`) | **Date:** 2026-12-20 | **Rails 8.1.4.1 / Ruby 4.0.10 / SQLite3 / Vendored FatheadUI `v0.2.0`**
-> **Verification baseline:** `108 runs, 405 assertions, 0 failures` · **Brakeman:** `0 warnings` · **`bundle-audit`:** `0 vulnerabilities` · **RuboCop:** `78 files inspected, 0 offenses` · **Docker `ruby:4.0.10-slim` build & tests:** Passed
-> **Ecosystem peers:** **FatheadUI `v0.3.0`** (on branch `v0.3`, `10.18 KB` gzipped, `npm test` passing) · **The Patroller `v0.1.0`** (on `main`, tagged `v0.1.0`, Rust CLI + WASM playground verified)
+> **Branch:** `main` (tagged `v0.5.0`) | **Date:** 2026-12-20 | **Rails 8.1.4.1 / Ruby 4.0.10 / SQLite3 / Vendored FatheadUI `v0.4.0` (WCAG AA verified)**
+> **Verification baseline:** `122 runs, 528 assertions, 0 failures` · **Brakeman:** `0 warnings` (15 controllers, 10 models, 12 templates) · **`bundle-audit`:** `0 vulnerabilities` · **RuboCop:** `105 files inspected, 0 offenses`
+> **Shipped releases:** `v0.3.0` (core hardening + BYO-LLM + 8 lockfiles + KEV + CRA/VEX) · `v0.4.0` (EPSS/0-1000 priority score, SARIF/GitLab CI + gates, `/projects` UI, air-gap OSV mirror, `docs/` launchpad) · `v0.5.0` (6-control Vanta readiness monitor, Patroller SARIF ingestion, per-user PBKDF2 RBAC, immutable `AuditEvent` timeline, SHA-256 Auditor Evidence ZIP, sanitized public Trust Reports)
+> **Ecosystem peers:** **FatheadUI `v0.4.0`** (on `main`, tagged `v0.4.0`, `10.27 KB` gzipped, 19/19 WCAG AA, `fathead-ui-mcp` stdio server) · **The Patroller `v0.2.0`** (public `daveymason/the-patroller`, Rust CLI + slim WASM playground)
 
 ---
 

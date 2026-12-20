@@ -11,6 +11,16 @@ Rails.application.routes.draw do
   # Project management UI (tracked repos, webhooks, rescan policy).
   resources :projects, only: [ :index, :show, :edit, :update ]
 
+  # Vanta-style Compliance Control Monitor, Patroller SARIF ingestion & Evidence Pack.
+  get   "compliance"                 => "compliance#show",            as: :compliance
+  patch "compliance/policy"          => "compliance#update_policy",   as: :compliance_policy
+  post  "compliance/patroller_sarif" => "compliance#patroller_sarif", as: :compliance_patroller_sarif
+  get   "scans/:id/evidence"         => "compliance#evidence",        as: :scan_evidence
+
+  # Shareable, revocable Supply-Chain Trust Reports (public sanitized view via /trust/:token).
+  resources :trust_reports, only: [ :create, :destroy ]
+  get "trust/:token" => "trust_reports#show", as: :public_trust_report
+
   # File uploads kick off an audit; #show lets the report poll for completion.
   resources :scans, only: [ :create, :show ]
 
@@ -31,7 +41,7 @@ Rails.application.routes.draw do
   get "scans/:id/sarif"  => "exports#sarif",  as: :scan_sarif
   get "scans/:id/gitlab" => "exports#gitlab", as: :scan_gitlab
 
-  # CI/CD JSON API for automated pipeline scanning, gating, SARIF & GitLab reports.
+  # CI/CD JSON API for automated pipeline scanning, gating, SARIF, GitLab & Patroller ingestion.
   namespace :api do
     namespace :v1 do
       resources :scans, only: [ :create, :show ] do
@@ -40,6 +50,7 @@ Rails.application.routes.draw do
           get :gitlab
         end
       end
+      resources :patroller_reports, only: [ :index, :create ]
     end
   end
 

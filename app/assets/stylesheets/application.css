@@ -310,3 +310,6 @@
 .gr-upgrades-card { margin-bottom: var(--fh-md); }
 .gr-upgrades-title { font-weight: 700; margin: 0 0 var(--fh-xs); font-size: 0.92rem; }
 .gr-upgrade-cmd { font-size: 0.8rem; word-break: break-all; }
+
+/* --- v0.5 Compliance readiness meters --- */
+.gr-meter-block { display: block; margin-top: 6px; }

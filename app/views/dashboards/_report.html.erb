@@ -38,6 +38,8 @@
     <div class="gr-report-head-actions">
       <%= link_to "⬇️ Audit PDF", scan_report_path(scan), class: "fh-ui-button gr-btn-sm gr-btn-accent",
             title: "Download Executive Compliance Audit PDF (NIS2 + EU CRA + VEX findings)" %>
+      <%= link_to "📦 Evidence ZIP", scan_evidence_path(scan), class: "fh-ui-button gr-btn-sm",
+            title: "Download SHA-256 checksummed Auditor Evidence Bundle (PDF + SBOM + Controls CSV + Audit Log)" %>
       <%= link_to "⬇️ SBOM", scan_sbom_path(scan), class: "fh-ui-button gr-btn-sm",
             title: "Download a CycloneDX 1.5 SBOM + VEX of every third-party package" %>
       <%= link_to "⬇️ SARIF", scan_sarif_path(scan), class: "fh-ui-button gr-btn-sm ghost",

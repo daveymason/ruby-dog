@@ -5,6 +5,7 @@
 # scheduled rescanning without touching rails console.
 class ProjectsController < ApplicationController
   before_action :set_project, only: [ :show, :edit, :update ]
+  before_action :require_write_access!, only: [ :edit, :update ]
 
   def index
     @projects = Project.includes(:scans).order(:name)
