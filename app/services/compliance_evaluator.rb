@@ -54,6 +54,7 @@ class ComplianceEvaluator
 
   def csv_escape(value)
     str = value.to_s
+    str = "'#{str}" if str.match?(/\A[=+\-@\t\r]/)
     str.match?(/[",\r\n]/) ? %("#{str.gsub('"', '""')}") : str
   end
 

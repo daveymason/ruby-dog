@@ -87,5 +87,9 @@ class V05ComplianceControllersTest < ActionDispatch::IntegrationTest
     patch vulnerability_path(@vuln), params: { vulnerability: { vex_status: "not_affected" } }
     assert_redirected_to root_path
     assert_equal "in_triage", @vuln.reload.vex_status
+
+    post remediate_vulnerability_path(@vuln)
+    assert_redirected_to root_path
+    assert_equal "idle", @vuln.reload.remediation_status
   end
 end

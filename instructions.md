@@ -215,3 +215,49 @@ To let other developers try Ruby Dog in **under 30 seconds** (instead of cloning
 - **How they combine into a unified "Secure AI-Native Repo" stack:**
   1. **PR / CI Gate (Fast, Dual Check):** Run `patroller check . --format sarif` (milliseconds, catches unsafe `AGENTS.md` / `mcp.json` changes) alongside `POST /api/v1/scans` to Ruby Dog (catches vulnerable lockfiles + CISA KEV).
   2. **Continuous Posture & Compliance Hub (Future Integration):** Ruby Dog can ingest The Patroller's SARIF output (or run the `patroller` binary as an optional scanner plugin) so an organization's **Executive Audit PDF** and **Vanta-style Compliance Controls (v0.5)** cover *both* traditional software supply-chain security (NIS2/CRA) **and** AI agent / MCP governance in one dashboard.
+
+
+---
+
+## 7. Post-v0.5 Extensive Code & Security Review (2026-12-20)
+
+### A. Automated Verification Baseline
+- **`bin/rails test`**: 122+ runs, 530+ assertions, 0 failures, 0 errors (verified locally in `ruby:4.0.10-slim` and on GitHub Actions CI).
+- **`bundle exec brakeman`**: 0 warnings across 15 controllers, 10 models, 12 templates.
+- **`bundle exec bundler-audit check`**: 0 known vulnerabilities in `Gemfile.lock`.
+- **`bundle exec rubocop`**: 105 files inspected, 0 offenses.
+- **CSP (`config/initializers/content_security_policy.rb`)**: Strict `default_src :self`, `script_src :self`, `style_src :self`, `object_src :none`, `frame_ancestors :none` (zero inline scripts/styles, FatheadUI `v0.4.1` self-hosted).
+
+### B. Security & Code Findings Caught & Fixed Today
+1. **RBAC Bypass on Remediation Endpoints (`app/controllers/remediations_controller.rb`) — Medium [FIXED]:** Read-only `auditor` accounts could previously POST to `/vulnerabilities/:id/remediate`, `/scans/:id/remediate_all`, or `/scans/:id/remediate_selected`, triggering outbound LLM calls and mutating vulnerability state. Added `before_action :require_write_access!` + integration test coverage.
+2. **CSV Formula Injection (`app/services/compliance_evaluator.rb`) — Low [FIXED]:** `csv_escape` now neutralizes leading spreadsheet formula prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`) with a leading `'` so `compliance-controls.csv` inside the Auditor Evidence ZIP is safe to open in Excel/LibreOffice.
+3. **CI Least-Privilege (`permissions: contents: read`) — Low [FIXED]:** Scoped `.github/workflows/ci.yml` explicitly to `contents: read`.
+4. **FatheadUI `v0.4.1` Container-Width Fix Synced [FIXED]:** Synced `dist/fathead-ui.min.css` (`width: 100%` on `.fh-ui-container` / `.fh-ui-card` + 19/19 WCAG AA contrast).
+
+### C. Remaining Residual Risks to Track
+| ID | Severity | Finding | Where | Mitigation / Next Step |
+| :---: | :---: | :--- | :--- | :--- |
+| **RD-SEC-1** | **Medium** | **No Built-In OIDC/SAML Flow Yet (Local PBKDF2 Only):** `users.oidc_sub` column exists and local email/password + RBAC works, but enterprises require live OIDC/SAML SSO (Okta / Entra ID / Google Workspace) + admin user-management UI (currently users are seeded via console/rake). | `app/models/user.rb`, `app/controllers/sessions_controller.rb` | Ship stdlib OIDC authorization-code + PKCE flow & `/admin/users` management UI in `v0.6`. |
+| **RD-SEC-2** | **Medium** | **No In-App Encryption at Rest for Stored `raw_content` / `webhook_url`:** Lockfiles and Slack/Teams webhook URLs are stored in plaintext SQLite columns. | `app/models/scan.rb`, `app/models/project.rb` | Enable Rails 8 Active Record Encryption (`encrypts :webhook_url`) with `ACTIVE_RECORD_ENCRYPTION_*` keys in `v0.6`. |
+| **RD-SEC-3** | **Low** | **`osv_sync.rake` Uses External `unzip` Without Entry Size/Path Cap:** Downloads from trusted official Google OSV GCS bucket, but validating zip entry paths / uncompressed size defends against malformed upstream archives. | `lib/tasks/osv_sync.rake` | Validate entries with `unzip -Z1` (reject `..` / absolute paths) and size cap before extraction. |
+| **RD-SEC-4** | **Low** | **Per-Worker Rate Limits & In-Process Queue Without Solid Adapters:** Production defaults to `:memory_store` / `:async` unless `RUBY_DOG_SOLID_ADAPTERS=true` and Solid schemas are installed. | `config/environments/production.rb` | Install `db/queue_schema.rb` & `db/cache_schema.rb` and ship production `docker-compose.prod.yml` with PostgreSQL option. |
+| **RD-SEC-5** | **Low** | **CVSS v4.0 Vector Scoring Not Yet Implemented:** Falls back to `"medium"` when OSV omits `database_specific.severity`. | `app/services/osv_client.rb` | Add CVSS v4.0 base-score support or upstream severity fallback. |
+
+---
+
+## 8. Ruby Dog Stop-Gap Analysis (What Blocks Larger Enterprise POs Today?)
+
+`v0.4.0` and `v0.5.0` closed 4 of the original 7 enterprise blockers (RBAC + per-user auth, immutable `AuditEvent` trail, GitHub/GitLab CI integrations + SARIF/GitLab reports, and air-gapped OSV mirror). The **remaining 4 stop-gaps** before a 200+ person enterprise signs a PO:
+
+1. **SSO (OIDC/SAML) + Admin User Provisioning UI:** Security teams won't create users via `rails console`; need one-click OIDC login + `/admin/users` invite/role screen.
+2. **Embedded Patroller Binary (`Dockerfile`) + Direct `AGENTS.md` / `mcp.json` Scanning:** Today users run `patroller` separately and upload SARIF; bundling `COPY --from=ghcr.io/daveymason/the-patroller:0.2.1 /patroller /usr/local/bin/patroller` turns Ruby Dog into an all-in-one SCA + AI Agent Security appliance.
+3. **HA Deployment Packaging (PostgreSQL + Solid Queue + Helm/Compose + `SECURITY.md`):** Kubernetes/HA ops teams expect Postgres, durable background jobs, `/metrics`, Cosign-signed GHCR images, and a formal `SECURITY.md` + release SBOM.
+4. **Transitive Dependency Graph & Full Ecosystem License Extraction:** SPDX licenses are extracted for `package-lock.json` today; extend to `Gemfile.lock`, `Cargo.lock`, `go.mod`, and `yarn.lock`/`pnpm-lock.yaml` with copyleft policy alerts (GPL/AGPL).
+
+---
+
+## 9. Updated Next Steps — Ruby Dog `v0.6.0`
+- [ ] **Embed The Patroller (`v0.2.1`) inside Ruby Dog:** `COPY --from=ghcr.io/daveymason/the-patroller:0.2.1 /patroller /usr/local/bin/patroller` in `Dockerfile`, add `PatrollerScanner` service, and let users drop `AGENTS.md` / `CLAUDE.md` / `.cursorrules` / `mcp.json` directly into Ruby Dog's upload form (auto-populating `CTL-06`, Evidence ZIP, and Trust Reports).
+- [ ] **Stdlib OIDC SSO + `/admin/users` RBAC UI + `encrypts :webhook_url`:** Close `RD-SEC-1` and `RD-SEC-2`.
+- [ ] **Solid Queue / Solid Cache Schemas + PostgreSQL / Docker Compose Production Stack + `SECURITY.md`:** Close `RD-SEC-4` and ops stop-gaps.
+- [ ] **Dogfood `the-patroller@v0.2.1` in `.github/workflows/ci.yml`** and publish `docs/` via GitHub Pages.
