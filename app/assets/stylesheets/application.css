@@ -290,3 +290,12 @@
 .gr-upload--compact { flex-direction: column; align-items: stretch; gap: var(--fh-sm); }
 .gr-upload--compact .gr-upload-submit { align-self: stretch; }
 
+/* Auth & CSP-clean utilities -------------------------------------------- */
+.gr-auth-card { max-width: 460px; margin: var(--fh-xl) auto; }
+.gr-no-margin { margin: 0; }
+.gr-roadmap-summary { cursor: pointer; font-weight: 600; }
+.gr-roadmap-list { line-height: 1.6; margin-top: var(--fh-sm); padding-left: 1.25rem; }
+.gr-masthead-action { display: flex; align-items: center; gap: var(--fh-xs); }
+.gr-masthead-action form { margin: 0; display: inline-flex; }
+.gr-btn-muted { background: var(--fh-text-tertiary); box-shadow: none; }
+

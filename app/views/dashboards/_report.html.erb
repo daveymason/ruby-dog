@@ -97,7 +97,7 @@
           <%# Bulk action bar. The select checkboxes in the table associate with
               this form via form="gr-bulk-form", so no <form> nests in the table. %>
           <div class="gr-report-head">
-            <p class="gr-muted" style="margin:0;">
+            <p class="gr-muted gr-no-margin">
               <% if LlmClient.local? %>
                 🤖 AI remediation runs locally (<strong><%= LlmClient.default_model %></strong> via <code><%= LlmClient.provider_host %></code>) — no remediation prompts leave your network.
               <% else %>

@@ -33,7 +33,23 @@ class ScansControllerTest < ActionDispatch::IntegrationTest
       post scans_path, params: {}
     end
     assert_redirected_to root_path
-    assert_equal "Please choose a Gemfile.lock or package.json to scan.", flash[:alert]
+    assert_match(/Please choose a supported manifest/, flash[:alert])
+  end
+
+  test "a non-file manifest param is rejected gracefully without raising" do
+    assert_no_difference -> { Scan.count } do
+      post scans_path, params: { manifest: "not-a-file-object" }
+    end
+    assert_redirected_to root_path
+    assert_match(/Please choose a supported manifest/, flash[:alert])
+  end
+
+  test "binary files containing null bytes are rejected" do
+    assert_no_difference -> { Scan.count } do
+      post scans_path, params: { manifest: upload("Gemfile.lock", "ELF\x00\x01\x02binary") }
+    end
+    assert_redirected_to root_path
+    assert_match(/Binary files are not supported/, flash[:alert])
   end
 
   test "an unsupported file is rejected without creating a scan" do

@@ -2,6 +2,9 @@ Rails.application.routes.draw do
   # Reveal health status on /up that returns 200 if the app boots with no exceptions.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Token-based session auth (active when GUARDRAIL_AUTH_TOKEN is set).
+  resource :session, only: [ :new, :create, :destroy ]
+
   # The single-page audit dashboard (left: upload, right: live report).
   resources :dashboards, only: [ :index ]
 

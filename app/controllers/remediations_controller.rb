@@ -2,6 +2,11 @@
 # enqueues background work and redirects back to the dashboard, which polls for
 # results via its auto-refresh.
 class RemediationsController < ApplicationController
+  MAX_BULK_REMEDIATIONS = ENV.fetch("GUARDRAIL_MAX_BULK_REMEDIATIONS", 25).to_i
+
+  rate_limit to: 20, within: 1.minute,
+             with: -> { redirect_to root_path, alert: "Remediation rate limit reached. Please wait a minute." }
+
   # POST /vulnerabilities/:id/remediate
   def vulnerability
     vuln = Vulnerability.find(params[:id])
@@ -17,9 +22,12 @@ class RemediationsController < ApplicationController
   # POST /scans/:id/remediate_all
   def scan
     scan = Scan.find(params[:id])
-    pending = scan.vulnerabilities.where.not(remediation_status: %w[pending processing])
+    pending = scan.vulnerabilities
+                  .where.not(remediation_status: %w[pending processing])
+                  .by_severity
+                  .limit(MAX_BULK_REMEDIATIONS)
     count = 0
-    pending.find_each do |vuln|
+    pending.each do |vuln|
       enqueue(vuln)
       count += 1
     end
@@ -29,11 +37,13 @@ class RemediationsController < ApplicationController
   # POST /scans/:id/remediate_selected  (checkbox bulk action)
   def selected
     scan = Scan.find(params[:id])
-    ids  = Array(params[:vulnerability_ids]).reject(&:blank?)
-    chosen = scan.vulnerabilities.where(id: ids).where.not(remediation_status: %w[pending processing])
+    ids  = Array(params[:vulnerability_ids]).reject(&:blank?).first(MAX_BULK_REMEDIATIONS)
+    chosen = scan.vulnerabilities
+                 .where(id: ids)
+                 .where.not(remediation_status: %w[pending processing])
 
     count = 0
-    chosen.find_each do |vuln|
+    chosen.each do |vuln|
       enqueue(vuln)
       count += 1
     end
