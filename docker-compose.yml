@@ -12,7 +12,7 @@
 # Start it with the `ai` profile:
 #
 #   docker compose --profile ai up --build
-#   docker compose exec ollama ollama pull "$OLLAMA_MODEL"   # first run only
+#   docker compose exec ollama ollama pull "$LLM_MODEL"   # first run only
 
 services:
   web:

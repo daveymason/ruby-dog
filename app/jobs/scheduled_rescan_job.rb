@@ -55,7 +55,9 @@ class ScheduledRescanJob < ApplicationJob
   def notify_webhook(project, scan, new_vulns)
     uri = URI.parse(project.webhook_url)
     return unless %w[http https].include?(uri.scheme) && uri.host.present?
-    return unless allowed_webhook_host?(uri.host)
+
+    resolved_ip = resolve_allowed_ip(uri.host)
+    return unless resolved_ip
 
     payload = {
       text: "🐶 Ruby Dog detected #{new_vulns.size} new CVE(s) in #{project.name} (#{scan.filename})",
@@ -67,6 +69,7 @@ class ScheduledRescanJob < ApplicationJob
     }
 
     http = Net::HTTP.new(uri.host, uri.port)
+    http.ipaddr = resolved_ip
     http.use_ssl = uri.scheme == "https"
     http.open_timeout = 5
     http.read_timeout = 10
@@ -79,19 +82,26 @@ class ScheduledRescanJob < ApplicationJob
     Rails.logger.warn("[ScheduledRescanJob] Webhook failed for project=#{project.id}: #{e.message}")
   end
 
-  # SSRF defense: block loopback, RFC1918, and link-local/metadata IPs unless
-  # RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS=true is explicitly set by the operator.
-  def allowed_webhook_host?(host)
-    return true if (ENV["RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS"] || ENV["GUARDRAIL_ALLOW_PRIVATE_WEBHOOKS"]) == "true"
-
+  # SSRF + DNS-rebinding defense: resolve the host once, reject any loopback,
+  # RFC1918, or link-local/metadata IP (unless RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS=true),
+  # and return the validated IP to pin directly on Net::HTTP#ipaddr.
+  def resolve_allowed_ip(host)
     addrs = Resolv.getaddresses(host)
-    return false if addrs.empty?
+    return nil if addrs.empty?
 
-    addrs.none? do |addr|
+    allow_private = (ENV["RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS"] || ENV["GUARDRAIL_ALLOW_PRIVATE_WEBHOOKS"]) == "true"
+    return addrs.first if allow_private
+
+    safe = addrs.all? do |addr|
       ip = IPAddr.new(addr)
-      BLOCKED_RANGES.any? { |range| range.include?(ip) }
+      BLOCKED_RANGES.none? { |range| range.include?(ip) }
     end
+    safe ? addrs.first : nil
   rescue Resolv::ResolvError, IPAddr::InvalidAddressError
-    false
+    nil
+  end
+
+  def allowed_webhook_host?(host)
+    resolve_allowed_ip(host).present?
   end
 end

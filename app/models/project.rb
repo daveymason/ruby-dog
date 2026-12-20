@@ -11,13 +11,13 @@ class Project < ApplicationRecord
   scope :rescan_active, -> { where(rescan_enabled: true) }
 
   def self.find_or_create_by_name(raw_name)
-    cleaned = raw_name.to_s.strip
+    cleaned = raw_name.to_s.strip.truncate(120, omission: "")
     return nil if cleaned.blank?
 
     slug = cleaned.parameterize.presence || "project"
     find_by(slug: slug) || create!(name: cleaned, slug: slug)
-  rescue ActiveRecord::RecordNotUnique
-    find_by!(slug: slug)
+  rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
+    find_by(slug: slug) || find_by(name: cleaned)
   end
 
   def latest_completed_scan

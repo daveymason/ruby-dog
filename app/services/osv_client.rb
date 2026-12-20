@@ -234,7 +234,7 @@ class OsvClient
 
       Array(affected["ranges"]).each do |range|
         Array(range["events"]).each do |event|
-          fixes << event["fixed"] if event["fixed"]
+          fixes << event["fixed"] if event["fixed"].present?
         end
       end
     end
