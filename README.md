@@ -1,6 +1,6 @@
 ![Ruby Dog — Dependency & Compliance Gate by cyberdog.ie](assets/banner.jpg)
 
-# 🐶 Ruby Dog (v0.5.1) — Dependency Vulnerability, CI Gate & EU Compliance Platform
+# 🐶 Ruby Dog (v0.6.0) — Dependency Vulnerability, CI Gate & EU Compliance Platform
 
 > Built by **[cyberdog.ie](https://cyberdog.ie)** — part of the Cyberdog DevSecOps suite alongside **[The Patroller](https://github.com/daveymason/the-patroller)**. *(Formerly Guardrail.)*
 
@@ -40,17 +40,18 @@ heavy SDK dependencies).
 
 ---
 
-## GitHub Action Usage
+## GitHub Action Usage (Zero Server Required!)
+
+Leave `url` omitted to run Ruby Dog standalone directly inside GitHub Actions using `ghcr.io/daveymason/ruby-dog:0.6.0` (or pass `url` + `token` to post to a hosted Ruby Dog server):
 
 ```yaml
-- uses: daveymason/ruby-dog@v0.5.1
+- uses: daveymason/ruby-dog@v0.6.0
   with:
-    url: ${{ secrets.RUBY_DOG_URL }}
-    token: ${{ secrets.RUBY_DOG_AUTH_TOKEN }}
-    manifest: Gemfile.lock
+    manifest: Gemfile.lock # or Cargo.lock, package-lock.json, yarn.lock, pnpm-lock.yaml, requirements.txt, go.mod
     fail-on-kev: "true"
     fail-on-severity: "high"
     sarif-output: ruby-dog.sarif
+    sbom-output: ruby-dog-sbom.cdx.json
 - uses: github/codeql-action/upload-sarif@v3
   if: always()
   with:
