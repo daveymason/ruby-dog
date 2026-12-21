@@ -1,4 +1,4 @@
-![The Guardian: Dependency & Compliance Gate by cyberdog.ie](docs/banner.png)
+![The Guardian: Dependency & Compliance Gate by cyberdog.ie](docs/banner.jpg)
 
 # The Guardian (`v0.7.0`)
 
