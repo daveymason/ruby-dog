@@ -1,0 +1,34 @@
+spec:
+  inputs:
+    manifest:
+      default: "Gemfile.lock"
+      description: "Path to lockfile (Gemfile.lock, Cargo.lock, package-lock.json, yarn.lock, pnpm-lock.yaml, requirements.txt, go.mod)"
+    fail_on_kev:
+      default: "true"
+      description: "Fail pipeline on any CISA KEV actively exploited vulnerability"
+    fail_on_severity:
+      default: "high"
+      options: ["none", "low", "medium", "high", "critical"]
+      description: "Minimum severity threshold to fail the pipeline"
+    version:
+      default: "0.6.0"
+      description: "Ruby Dog container image tag"
+    stage:
+      default: "test"
+      description: "GitLab CI pipeline stage"
+---
+ruby_dog_dependency_audit:
+  stage: $[[ inputs.stage ]]
+  image:
+    name: ghcr.io/daveymason/ruby-dog:$[[ inputs.version ]]
+    entrypoint: [""]
+  script:
+    - /rails/bin/ruby-dog-scan --manifest "$CI_PROJECT_DIR/$[[ inputs.manifest ]]" --project "$CI_PROJECT_PATH" --fail-on-kev "$[[ inputs.fail_on_kev ]]" --fail-on-severity "$[[ inputs.fail_on_severity ]]" --sarif "$CI_PROJECT_DIR/ruby-dog.sarif" --sbom "$CI_PROJECT_DIR/ruby-dog-sbom.cdx.json" --gitlab "$CI_PROJECT_DIR/gl-dependency-scanning-report.json"
+  artifacts:
+    when: always
+    paths:
+      - ruby-dog.sarif
+      - ruby-dog-sbom.cdx.json
+      - gl-dependency-scanning-report.json
+    reports:
+      dependency_scanning: gl-dependency-scanning-report.json
