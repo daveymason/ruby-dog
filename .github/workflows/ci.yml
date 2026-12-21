@@ -51,3 +51,28 @@ jobs:
         continue-on-error: true
         with:
           sarif_file: patroller.sarif
+
+  ruby-dog:
+    name: Ruby Dog (Gemfile.lock Self-Audit)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan Gemfile.lock with Ruby Dog
+        uses: daveymason/ruby-dog@v0.6.0
+        with:
+          manifest: Gemfile.lock
+          fail-on-kev: "true"
+          fail-on-severity: "high"
+          sarif-output: ruby-dog.sarif
+          sbom-output: ruby-dog-sbom.cdx.json
+
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        continue-on-error: true
+        with:
+          sarif_file: ruby-dog.sarif
