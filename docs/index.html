@@ -375,15 +375,27 @@ jobs:
     reports:
       dependency_scanning: gl-dependency-scanning-report.json`;
           }
-          return `include:
-  - remote: "https://raw.githubusercontent.com/daveymason/ruby-dog/main/ci/gitlab/ruby-dog.yml"
-
-ruby_dog_dependency_scan:
-  extends: .ruby_dog_scan
-  variables:
-    RUBY_DOG_MANIFEST: "${m}"
-    RUBY_DOG_FAIL_ON_KEV: "true"
-    RUBY_DOG_FAIL_ON_SEVERITY: "${sev}"`;
+          return `ruby_dog_dependency_scan:
+  image: curlimages/curl:8.11.1
+  script:
+    - |
+      RESP=$(curl -fsS -X POST "\${RUBY_DOG_URL%/}/api/v1/scans" \
+        -H "Authorization: Bearer \${RUBY_DOG_AUTH_TOKEN}" \
+        -F "manifest=@${m}" \
+        -F "project=\${CI_PROJECT_PATH}" \
+        -F "sync=true" \
+        -F "fail_on_kev=true" \
+        -F "fail_on_severity=${sev}")
+      echo "$RESP" > ruby-dog-scan.json
+      SCAN_ID=$(printf '%s' "$RESP" | sed -n 's/.*"id":\\([0-9][0-9]*\\).*/\\1/p' | head -n1)
+      curl -fsS -H "Authorization: Bearer \${RUBY_DOG_AUTH_TOKEN}" \
+        "\${RUBY_DOG_URL%/}/api/v1/scans/\${SCAN_ID}/gitlab" \
+        -o gl-dependency-scanning-report.json
+      ! printf '%s' "$RESP" | grep -q '"gate_passed":false'
+  artifacts:
+    when: always
+    reports:
+      dependency_scanning: gl-dependency-scanning-report.json`;
         }
 
         if (activeCi === "bitbucket") {

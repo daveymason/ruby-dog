@@ -1,48 +1,35 @@
-![Ruby Dog — Dependency & Compliance Gate by cyberdog.ie](assets/banner.jpg)
+![Ruby Dog: Dependency & Compliance Gate by cyberdog.ie](docs/banner.jpg)
 
-# 🐶 Ruby Dog (v0.6.0) — Dependency Vulnerability, CI Gate & EU Compliance Platform
+# Ruby Dog (`v0.6.0`)
 
-> Built by **[cyberdog.ie](https://cyberdog.ie)** — part of the Cyberdog DevSecOps suite alongside **[The Patroller](https://github.com/daveymason/the-patroller)**. *(Formerly Guardrail.)*
+> Built by **[cyberdog.ie](https://cyberdog.ie)**, paired with **[The Patroller](https://github.com/daveymason/the-patroller)** for AI agent and MCP config auditing. *(Formerly Guardrail.)*
 
-Ruby Dog audits third-party dependencies across polyglot lockfiles and produces
-developer-ready remediation alongside **CycloneDX 1.5 SBOM + VEX** exports,
-**CISA KEV** active-exploitation flags, and **EU NIS2 + Cyber Resilience Act (CRA)**
-compliance evidence.
+Ruby Dog checks your project's third-party packages for known vulnerabilities, tells you which ones are actively exploited, blocks risky builds in CI, and generates the audit files needed for security reviews and EU compliance.
 
-Built with **Rails 8.1**, **SQLite3**, server-rendered HTML, **vendored FatheadUI**
-(zero external CDN requests, strict CSP), and **Ruby stdlib HTTP clients** (no
-heavy SDK dependencies).
+**Standards & stack:** OSV.dev, CISA KEV, FIRST EPSS, CycloneDX 1.5 SBOM + VEX, OASIS SARIF v2.1.0, GitLab Dependency Scanning JSON, EU NIS2 & CRA evidence packs. Built with Rails 8.1, SQLite3, vendored Fathead UI CSS, and Ruby stdlib HTTP clients.
+
+**Live integrations hub:** https://daveymason.github.io/ruby-dog/
 
 ---
 
-## Supported Manifests & Lockfiles
+## Supported Lockfiles & Manifests
 
 | File | Ecosystem | Includes Transitives |
-|------|-----------|----------------------|
-| `Gemfile.lock` | RubyGems | ✅ (deduplicated across platforms) |
-| `package-lock.json` (v1/v2/v3) | npm | ✅ |
-| `yarn.lock` (Classic v1 & Berry v2+) | npm | ✅ |
-| `pnpm-lock.yaml` (v6 & v9) | npm | ✅ |
+| --- | --- | --- |
+| `Gemfile.lock` | RubyGems | Yes (deduplicated across platforms) |
+| `package-lock.json` (v1/v2/v3) | npm | Yes |
+| `yarn.lock` (Classic v1 & Berry v2+) | npm | Yes |
+| `pnpm-lock.yaml` (v6 & v9) | npm | Yes |
 | `package.json` | npm | Direct only |
 | `requirements.txt` | PyPI | Pinned entries |
-| `go.mod` | Go | ✅ |
-| `Cargo.lock` | crates.io | ✅ |
+| `go.mod` | Go | Yes |
+| `Cargo.lock` | crates.io | Yes |
 
 ---
 
-## Key Features (v0.5)
+## Quickstart: GitHub Actions (No Server Required)
 
-- **Exploitability Prioritization & CI Gates:** OSV.dev batch auditing + **CISA KEV** active-exploitation flags + **FIRST.org EPSS** exploit-probability enrichment + deterministic `0-1000` Priority Score, upgrade planner, OASIS **SARIF v2.1.0** (`GET /scans/:id/sarif`), GitLab Dependency Scanning JSON (`GET /scans/:id/gitlab`), and CI gates (`fail_on_kev`, `fail_on_severity`).
-- **Continuous Compliance & Evidence Packs:** 6-control NIS2 + EU CRA readiness dashboard (`/compliance`) with **The Patroller** AI Agent & MCP SARIF ingestion (`POST /api/v1/patroller_reports`), per-user PBKDF2 RBAC (`admin` / `reviewer` / `viewer`), immutable `AuditEvent` timeline, SHA-256 checksummed **Auditor Evidence ZIP** (`GET /scans/:id/evidence`), and sanitized public **Trust Reports** (`/trust/:token`).
-- **BYO-LLM Remediation (OpenAI-Compatible `/v1/chat/completions`):** Standard stdlib [`LlmClient`](app/services/llm_client.rb) works out of the box with **Ollama** (local), **vLLM / LiteLLM** (enterprise on-prem), and **Gemini / OpenRouter / OpenAI** (cloud).
-- **CycloneDX 1.5 SBOM + VEX Triage & Executive Audit PDF:** Persistent `Dependency` records back audits, VEX triage (`in_triage`, `exploitable`, `resolved`, `not_affected`, `false_positive`), and Executive Compliance Audit PDFs (`GET /scans/:id/report`).
-- **Air-Gap & Security Hardening:** Offline OSV mirror (`bin/rails ruby_dog:mirror_osv`), `RUBY_DOG_OFFLINE_ONLY` / `RUBY_DOG_PRIVATE_SCOPES`, upload size & binary guards, Rails 8 `rate_limit`, strict CSP, and vendored **FatheadUI `v0.5.1`** CSS (zero external CDN egress).
-
----
-
-## GitHub Action Usage (Zero Server Required!)
-
-Leave `url` omitted to run Ruby Dog standalone directly inside GitHub Actions using `ghcr.io/daveymason/ruby-dog:0.6.0` (or pass `url` + `token` to post to a hosted Ruby Dog server):
+Run Ruby Dog standalone directly inside CI using the published container image `ghcr.io/daveymason/ruby-dog:0.6.0`. Omit `url` for zero-server mode, or supply `url` and `token` to post scans to a hosted Ruby Dog instance.
 
 ```yaml
 - uses: daveymason/ruby-dog@v0.6.0
@@ -52,47 +39,62 @@ Leave `url` omitted to run Ruby Dog standalone directly inside GitHub Actions us
     fail-on-severity: "high"
     sarif-output: ruby-dog.sarif
     sbom-output: ruby-dog-sbom.cdx.json
+
 - uses: github/codeql-action/upload-sarif@v3
   if: always()
   with:
     sarif_file: ruby-dog.sarif
 ```
 
+## Quickstart: GitLab CI/CD Component
+
+Include the single canonical component at [`templates/ruby-dog.yml`](templates/ruby-dog.yml) (or use the standalone Docker image directly):
+
+```yaml
+ruby_dog_dependency_audit:
+  image:
+    name: ghcr.io/daveymason/ruby-dog:0.6.0
+    entrypoint: [""]
+  script:
+    - /rails/bin/ruby-dog-scan --manifest "$CI_PROJECT_DIR/Gemfile.lock" --project "$CI_PROJECT_PATH" --fail-on-kev true --fail-on-severity high --sarif "$CI_PROJECT_DIR/ruby-dog.sarif" --sbom "$CI_PROJECT_DIR/ruby-dog-sbom.cdx.json" --gitlab "$CI_PROJECT_DIR/gl-dependency-scanning-report.json"
+  artifacts:
+    when: always
+    paths: [ruby-dog.sarif, ruby-dog-sbom.cdx.json]
+    reports:
+      dependency_scanning: gl-dependency-scanning-report.json
+```
+
+Copy-paste configs for GitHub, GitLab, Bitbucket, TeamCity, Jenkins, Azure DevOps, CircleCI, and Docker live on the [Integrations Hub](https://daveymason.github.io/ruby-dog/).
+
 ---
 
-## Configuration
+## Key Capabilities
+
+- **Exploitability prioritization & CI gates:** Combines OSV.dev advisories, CISA KEV active-exploitation flags, and FIRST EPSS scores into a deterministic `0-1000` Priority Score, deduplicated upgrade commands, SARIF v2.1.0, GitLab Dependency Scanning JSON, and configurable pass/fail gates.
+- **Compliance dashboard & evidence packs:** Tracks 6 automated EU NIS2 and Cyber Resilience Act readiness controls (`/compliance`), ingests The Patroller SARIF reports (`POST /api/v1/patroller_reports`), enforces per-user PBKDF2 RBAC (`admin` / `reviewer` / `viewer`), records an immutable `AuditEvent` log, exports SHA-256 checksummed Evidence Pack ZIPs (`GET /scans/:id/evidence`), and publishes sanitized Trust Reports (`/trust/:token`).
+- **SBOM, VEX triage & PDF audit reports:** Exports CycloneDX 1.5 SBOMs with VEX triage states (`in_triage`, `exploitable`, `resolved`, `not_affected`, `false_positive`) and executive compliance PDFs (`GET /scans/:id/report`).
+- **Provider-agnostic AI remediation:** Optional stdlib OpenAI-compatible [`LlmClient`](app/services/llm_client.rb) works with local Ollama, on-prem vLLM/LiteLLM, or cloud endpoints via `/v1/chat/completions`.
+- **Air-gap & strict-CSP hardening:** Supports offline OSV mirrors (`bin/rails ruby_dog:mirror_osv`), `RUBY_DOG_OFFLINE_ONLY`, private package scope filtering (`RUBY_DOG_PRIVATE_SCOPES`), upload size/binary guards, Rails 8 rate limiting, and vendored Fathead UI CSS with zero external CDN requests.
+
+---
+
+## Self-Hosting & Local Development
 
 Copy `.env.example` to `.env`:
 
 ```bash
-# BYO-LLM (defaults to local Ollama)
+# Optional BYO-LLM (defaults to local Ollama)
 LLM_BASE_URL=http://localhost:11434/v1
 LLM_API_KEY=ollama
 LLM_MODEL=k9/Doggo:3b
 
-# Privacy / Air-Gap
+# Privacy & Air-Gap
 RUBY_DOG_OFFLINE_ONLY=false
 RUBY_DOG_PRIVATE_SCOPES=@myorg/,internal-
 
-# Authentication (enforced automatically in production unless explicitly disabled)
+# Authentication (enforced in production unless explicitly disabled)
 RUBY_DOG_AUTH_TOKEN=change-me
 ```
-
----
-
-## CI/CD API Usage
-
-```bash
-curl -X POST http://localhost:3000/api/v1/scans \
-  -H "Authorization: Bearer $RUBY_DOG_AUTH_TOKEN" \
-  -F "manifest=@Gemfile.lock" \
-  -F "project=my-service" \
-  -F "sync=true"
-```
-
----
-
-## Getting Started & Testing
 
 ```bash
 # Docker Compose
@@ -105,8 +107,21 @@ bundle install
 bin/rails db:prepare
 bin/rails server
 
-# Test suite & security checks
+# Hosted REST API scan
+curl -X POST http://localhost:3000/api/v1/scans \
+  -H "Authorization: Bearer $RUBY_DOG_AUTH_TOKEN" \
+  -F "manifest=@Gemfile.lock" \
+  -F "project=my-service" \
+  -F "sync=true"
+```
+
+## Testing & Verification
+
+```bash
 bin/rails test
-bundle exec brakeman --no-pager
+bundle exec rubocop
+bundle exec brakeman --no-pager --exit-on-warn
 bundle exec bundle-audit check
 ```
+
+See [CHANGELOG.md](CHANGELOG.md), [ROADMAP.md](ROADMAP.md), and [SECURITY.md](SECURITY.md) for release history, planned work, and vulnerability reporting.

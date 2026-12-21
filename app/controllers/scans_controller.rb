@@ -1,12 +1,12 @@
 class ScansController < ApplicationController
-  MAX_UPLOAD_BYTES = (ENV["RUBY_DOG_MAX_UPLOAD_BYTES"] || ENV["GUARDRAIL_MAX_UPLOAD_BYTES"] || (5 * 1024 * 1024)).to_i
+  MAX_UPLOAD_BYTES = ScanRunner::MAX_UPLOAD_BYTES
 
   before_action :require_write_access!, only: :create
 
   rate_limit to: 30, within: 1.minute, only: :create,
              with: -> { redirect_to root_path, alert: "Too many scans requested. Please wait a minute." }
 
-  # Accept an uploaded manifest or lockfile, validate type/size/encoding, persist
+  # Accept an uploaded manifest or lockfile, validate via ScanRunner, persist
   # its text, and kick off the async audit.
   def create
     upload = params[:manifest]
@@ -16,36 +16,16 @@ class ScansController < ApplicationController
       return
     end
 
-    file_type = ManifestParser.detect_file_type(upload.original_filename)
-
-    unless file_type
-      redirect_to root_path, alert: "Unsupported file. Upload Gemfile.lock, package-lock.json, package.json, yarn.lock, pnpm-lock.yaml, requirements.txt, go.mod, or Cargo.lock."
-      return
-    end
-
     if upload.respond_to?(:size) && upload.size.to_i > MAX_UPLOAD_BYTES
       redirect_to root_path, alert: "File is too large (max #{MAX_UPLOAD_BYTES / 1024 / 1024} MB)."
       return
     end
 
     raw = upload.read(MAX_UPLOAD_BYTES + 1).to_s
-    if raw.bytesize > MAX_UPLOAD_BYTES
-      redirect_to root_path, alert: "File is too large (max #{MAX_UPLOAD_BYTES / 1024 / 1024} MB)."
-      return
-    end
-
-    if raw.include?("\x00")
-      redirect_to root_path, alert: "Binary files are not supported. Upload a plain-text manifest or lockfile."
-      return
-    end
-
-    project = Project.find_or_create_by_name(params[:project_name])
-    scan = Scan.create!(
-      project:     project,
-      status:      "pending",
-      file_type:   file_type,
-      filename:    File.basename(upload.original_filename.to_s),
-      raw_content: raw.force_encoding("UTF-8").scrub
+    scan = ScanRunner.create_scan!(
+      filename: upload.original_filename,
+      raw: raw,
+      project_name: params[:project_name]
     )
 
     AuditEvent.record!(
@@ -53,12 +33,14 @@ class ScansController < ApplicationController
       actor:      current_actor,
       actor_role: current_role,
       target:     scan,
-      summary:    "Uploaded #{scan.filename} (#{scan.file_type})#{project ? " for #{project.name}" : ""}"
+      summary:    "Uploaded #{scan.filename} (#{scan.file_type})#{scan.project ? " for #{scan.project.name}" : ""}"
     )
 
     AuditManifestJob.perform_later(scan.id)
 
     redirect_to root_path(scan_id: scan.id), notice: "Scan started for #{scan.filename}."
+  rescue ScanRunner::ValidationError => e
+    redirect_to root_path, alert: e.message
   end
 
   # Lightweight status endpoint (JSON for smart polling; HTML redirects to dashboard).

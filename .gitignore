@@ -38,5 +38,7 @@
 # Ignore node_modules
 /node_modules
 
-# Ignore instructions.md
-/instructions.md
+# Ignore local standalone scan outputs
+/ruby-dog.sarif
+/ruby-dog-sbom.cdx.json
+/ruby-dog-scan.json

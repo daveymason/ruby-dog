@@ -3,8 +3,8 @@
 
 # Standalone ephemeral CLI scanner for Ruby Dog (zero hosted server required).
 # Runs inside the Ruby Dog container image against a mounted lockfile, prepares
-# an ephemeral SQLite DB in /tmp, runs the full AuditManifestJob + CiGateEvaluator
-# pipeline, and exports OASIS SARIF v2.1.0 + CycloneDX 1.5 SBOM + summary JSON.
+# an ephemeral SQLite DB in /tmp, runs ScanRunner, and exports OASIS SARIF
+# v2.1.0, CycloneDX 1.5 SBOM, optional GitLab report, and summary JSON.
 
 require "optparse"
 require "json"
@@ -38,6 +38,7 @@ unless File.file?(options[:manifest])
   exit 2
 end
 
+ENV["RAILS_ENV"] = "production"
 ENV["SECRET_KEY_BASE"] ||= "ephemeral-ci-scan-#{Process.pid}-#{Time.now.to_i}"
 ENV["RUBY_DOG_DATABASE_PATH"] ||= "/tmp/ruby-dog-ci-#{Process.pid}.sqlite3"
 ENV["RUBY_DOG_ALLOW_UNAUTHENTICATED"] ||= "true"
@@ -49,51 +50,30 @@ require_relative "../config/environment"
 # Ensure ephemeral SQLite schema is migrated before scanning.
 ActiveRecord::Tasks::DatabaseTasks.migrate
 
-raw = File.binread(options[:manifest])
-filename = File.basename(options[:manifest])
-file_type = ManifestParser.detect_file_type(filename)
-
-unless file_type
-  warn "Ruby Dog error: unsupported manifest type '#{filename}'"
+begin
+  scan = ScanRunner.run!(
+    filename: File.basename(options[:manifest]),
+    raw: File.binread(options[:manifest]),
+    project_name: options[:project],
+    sync: true
+  )
+rescue ScanRunner::ValidationError => e
+  warn "Ruby Dog error: #{e.message}"
   exit 2
 end
-
-if raw.bytesize > ScansController::MAX_UPLOAD_BYTES
-  warn "Ruby Dog error: manifest exceeds #{ScansController::MAX_UPLOAD_BYTES} bytes"
-  exit 2
-end
-
-if raw.include?("\x00")
-  warn "Ruby Dog error: binary files are not supported"
-  exit 2
-end
-
-project = Project.find_or_create_by_name(options[:project])
-scan = Scan.create!(
-  project: project,
-  status: "pending",
-  file_type: file_type,
-  filename: filename,
-  raw_content: raw.force_encoding("UTF-8").scrub
-)
-
-AuditManifestJob.perform_now(scan.id)
-scan.reload
 
 unless scan.completed?
   warn "Ruby Dog error: scan failed (#{scan.error_message || scan.status})"
   exit 2
 end
 
-gate = CiGateEvaluator.new(
+summary = ScanRunner.summary(
   scan,
   fail_on_kev: options[:fail_on_kev],
   fail_on_severity: options[:fail_on_severity],
-  ignore_vex_not_affected: true
-).evaluate
-
-vulns = scan.vulnerabilities.by_priority.to_a
-kev_count = vulns.count(&:kev?)
+  ignore_vex_not_affected: true,
+  include_details: false
+)
 
 write_out = lambda do |path, content|
   next if path.nil? || path.empty?
@@ -104,26 +84,12 @@ end
 write_out.call(options[:sarif], SarifExporter.new(scan).to_json)
 write_out.call(options[:sbom], SbomGenerator.new(scan).to_json)
 write_out.call(options[:gitlab], GitlabExporter.new(scan).to_json) if options[:gitlab].present?
-
-summary = {
-  project: project&.name,
-  filename: scan.filename,
-  file_type: scan.file_type,
-  advisory_source: scan.advisory_source,
-  total_dependencies: scan.total_dependencies,
-  total_vulnerabilities: scan.total_vulnerabilities,
-  severity_counts: scan.severity_counts,
-  kev_count: kev_count,
-  gate_passed: gate.passed,
-  gate_reasons: gate.reasons,
-  gate_policy: gate.policy
-}
 write_out.call(options[:summary], JSON.pretty_generate(summary))
 
 puts "Ruby Dog scanned #{scan.filename} (#{scan.total_dependencies} dependencies, source: #{scan.advisory_source}): " \
-     "#{scan.total_vulnerabilities} vulnerabilities (#{kev_count} CISA KEV) - gate #{gate.passed ? 'PASSED' : 'FAILED'}."
+     "#{scan.total_vulnerabilities} vulnerabilities (#{summary[:kev_count]} CISA KEV) - gate #{summary[:gate_passed] ? 'PASSED' : 'FAILED'}."
 
-unless gate.passed
-  gate.reasons.each { |r| warn "  - #{r}" }
+unless summary[:gate_passed]
+  summary[:gate_reasons].each { |r| warn "  - #{r}" }
   exit 1
 end
