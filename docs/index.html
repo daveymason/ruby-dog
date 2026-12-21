@@ -4,163 +4,550 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <title>Ruby Dog — Self-Hosted Dependency Security &amp; EU NIS2/CRA Compliance</title>
+  <title>Ruby Dog - Dependency Security, CI Gate &amp; EU Compliance</title>
+  <meta name="description" content="Self-hosted or zero-server CI dependency scanner, CISA KEV/EPSS gate, CycloneDX 1.5 SBOM+VEX, and EU NIS2/CRA compliance evidence." />
+  <meta property="og:title" content="Ruby Dog - Dependency &amp; Compliance Gate" />
+  <meta property="og:description" content="Polyglot lockfile auditing, CISA KEV/EPSS gates, CycloneDX SBOM+VEX, and EU NIS2/CRA evidence packs across GitHub, GitLab, Bitbucket, TeamCity, Jenkins, Azure DevOps, and CircleCI." />
+  <meta property="og:image" content="./banner.jpg" />
   <link rel="stylesheet" href="./fathead-ui.min.css" />
   <link rel="stylesheet" href="./marketing.min.css" />
+  <style>
+    html { font-size: clamp(16px, 12px + 0.35vw, 24px); }
+    :root {
+      --rd-navy: #141B26;
+      --rd-slab: #1C2636;
+      --rd-ruby: #E11D48;
+      --rd-cyan: #2DC0FF;
+      --rd-gold: #FBC305;
+    }
+    .rd-nav { max-width: min(92vw, 84rem); width: 100%; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .rd-brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 800; font-size: 1rem; color: var(--fh-text); text-decoration: none; }
+    .rd-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--rd-ruby), var(--rd-gold)); flex-shrink: 0; }
+    .rd-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+    .rd-link { padding: 0.36rem 0.8rem; border-radius: 999px; font-size: 0.88rem; font-weight: 500; color: var(--fh-text-secondary); text-decoration: none; }
+    .rd-link:hover { background: var(--fh-glass-hover); color: var(--fh-text); }
+
+    .rd-band { width: 100%; padding: clamp(2.8rem, 6vh, 5rem) clamp(1.25rem, 4vw, 3.5rem); }
+    .rd-inner { max-width: min(92vw, 76rem); margin: 0 auto; }
+    .rd-midnight {
+      background:
+        radial-gradient(55% 65% at 86% 20%, rgba(225, 29, 72, 0.28), transparent 64%),
+        radial-gradient(48% 55% at 12% 82%, rgba(45, 192, 255, 0.2), transparent 66%),
+        linear-gradient(135deg, #0E141D 0%, var(--rd-navy) 55%, #1D1524 100%);
+      color: #F8FAFC;
+    }
+    .rd-midnight p { color: #CBD5E1; }
+    .rd-gallery { background: #FFFFFF; color: #0F172A; }
+    .fh-ui[data-theme="dark"] .rd-gallery { background: #141B26; color: #F8FAFC; }
+    .rd-gallery .rd-muted { color: #475569; }
+    .fh-ui[data-theme="dark"] .rd-gallery .rd-muted { color: #CBD5E1; }
+
+    .rd-hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+    .rd-hero-grid > * { min-width: 0; }
+    .rd-accent-bar { width: 2.4rem; height: 4px; border-radius: 999px; background: linear-gradient(90deg, var(--rd-ruby), var(--rd-gold)); margin-bottom: 1rem; }
+    .rd-hero-title { font-size: clamp(2.4rem, 1.8rem + 2.4vw, 4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.07; margin: 0 0 0.8rem; color: #FFFFFF; }
+    .rd-hero-sub { font-size: 1.02rem; line-height: 1.65; max-width: 54ch; margin: 0 0 1.4rem; }
+    .rd-banner-img { width: 100%; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45); display: block; }
+
+    .hw-pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.62rem 1.3rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; font-family: inherit; transition: transform 150ms ease, filter 150ms ease; }
+    .hw-pill:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .hw-pill.ruby { background: var(--rd-ruby); color: #FFFFFF; box-shadow: 0 6px 20px rgba(225, 29, 72, 0.36); }
+    .hw-pill.gold { background: var(--rd-gold); color: #1F1602; box-shadow: 0 6px 20px rgba(251, 195, 5, 0.3); }
+    .hw-pill.cyan { background: var(--rd-cyan); color: #062133; box-shadow: 0 6px 20px rgba(45, 192, 255, 0.32); }
+    .hw-pill.light { background: #FFFFFF; color: #0F172A; }
+
+    .gallery-head { text-align: center; margin-bottom: clamp(1.8rem, 4vh, 2.8rem); }
+    .gallery-title { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.8rem, 1.35rem + 1.4vw, 2.6rem); font-weight: 500; margin: 0 0 1rem; }
+    .gallery-quote { max-width: 56ch; margin: 0 auto; padding: 0.3rem 0 0.3rem 1.3rem; border-inline-start: 3px solid color-mix(in oklab, var(--rd-ruby) 40%, #CBD5E1); font-style: italic; font-size: 1rem; line-height: 1.65; text-align: start; }
+
+    .medallion-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3.5vw, 3rem); text-align: center; }
+    .medallion-col { display: flex; flex-direction: column; align-items: center; gap: 0.85rem; }
+    .medallion { width: 88px; height: 88px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; }
+    .medallion.cyan { background: var(--rd-cyan); box-shadow: 0 12px 26px rgba(45, 192, 255, 0.32); }
+    .medallion.gold { background: var(--rd-gold); color: #1F1602; box-shadow: 0 12px 26px rgba(251, 195, 5, 0.3); }
+    .medallion.ruby { background: var(--rd-ruby); box-shadow: 0 12px 26px rgba(225, 29, 72, 0.32); }
+    .medallion-col h3 { font-family: Georgia, "Times New Roman", serif; font-size: 1.15rem; margin: 0.2rem 0 0; }
+    .medallion-col p { font-size: 0.9rem; line-height: 1.6; max-width: 34ch; margin: 0; }
+
+    /* Integrations Grid */
+    .ci-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.4rem; }
+    .ci-tile {
+      display: flex; align-items: center; gap: 0.65rem; padding: 0.72rem 0.95rem;
+      border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--rd-slab); color: #E2E8F0; font-size: 0.88rem; font-weight: 600;
+      font-family: inherit; cursor: pointer; text-align: start;
+      transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+    }
+    .ci-tile:hover { border-color: var(--rd-cyan); transform: translateY(-2px); }
+    .ci-tile.active { border-color: var(--rd-gold); background: rgba(251, 195, 5, 0.14); color: #FFFFFF; }
+    .ci-badge { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 800; background: rgba(255, 255, 255, 0.1); color: #FFFFFF; flex-shrink: 0; }
+    .ci-tile.active .ci-badge { background: var(--rd-gold); color: #1F1602; }
+
+    .ctrl-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-bottom: 1.25rem; }
+    .ctrl-group label.ctrl-label { display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #94A3B8; margin-bottom: 0.35rem; }
+    .ctrl-select { padding: 0.48rem 0.85rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: var(--rd-slab); color: #FFFFFF; font-size: 0.86rem; font-family: inherit; }
+
+    .rd-code-panel { background: #0B1018; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; overflow: hidden; }
+    .rd-code-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.8rem; color: #94A3B8; }
+    .rd-code-panel pre { margin: 0; padding: 1rem; overflow-x: auto; font-family: var(--fh-font-mono); font-size: 0.8rem; line-height: 1.55; color: #E2E8F0; }
+    .rd-copy-btn { padding: 0.28rem 0.8rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08); color: #FFFFFF; font-size: 0.76rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .rd-copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .eco-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+    .eco-card { padding: 1.6rem; border-radius: 14px; border: 1px solid var(--fh-glass-border); background: var(--fh-surface); box-shadow: var(--fh-shadow-card); }
+    .rd-footer { border-top: 1px solid rgba(255, 255, 255, 0.12); padding: 1.8rem clamp(1.25rem, 4vw, 3.5rem); background: #0E141D; color: #94A3B8; font-size: 0.85rem; }
+    .rd-footer-inner { max-width: min(92vw, 76rem); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+
+    @media (max-width: 960px) {
+      .rd-hero-grid, .medallion-grid, .eco-grid { grid-template-columns: 1fr; }
+      .ci-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .ci-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body class="fh-ui" data-theme="light">
+
   <header class="fh-ui-navbar">
-    <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm">
-      <strong>🐶 Ruby Dog</strong>
-      <span class="fh-ui-code">v0.5</span>
-      <span class="fh-ui-badge success">MIT · Self-Hosted</span>
-    </div>
-    <div class="fh-ui-flex fh-ui-items-center fh-ui-gap-sm">
-      <a href="#quickstart" class="fh-ui-button fh-ui-button-sm ghost">Quickstart</a>
-      <a href="#config-gen" class="fh-ui-button fh-ui-button-sm ghost">Config Generator</a>
-      <a href="https://github.com/daveymason/ruby-dog" class="fh-ui-button fh-ui-button-sm">GitHub</a>
+    <div class="rd-nav">
+      <a href="#top" class="rd-brand">
+        <span class="rd-dot" aria-hidden="true"></span>
+        <span>Ruby Dog</span>
+        <span class="fh-ui-code">v0.6.0</span>
+      </a>
+      <nav class="rd-links" aria-label="Primary navigation">
+        <a href="#capabilities" class="rd-link">Capabilities</a>
+        <a href="#integrations" class="rd-link">Integrations (8 CI)</a>
+        <a href="#ecosystem" class="rd-link">Ecosystem</a>
+        <a href="https://github.com/daveymason/ruby-dog" class="rd-link" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" id="theme-toggle" class="fh-ui-button fh-ui-button-sm ghost">Dark</button>
+      </nav>
     </div>
   </header>
 
-  <main class="fh-ui-container fh-ui-container-wide">
-    <section class="fh-ui-hero">
-      <span class="fh-ui-badge primary fh-ui-hero-eyebrow">Self-Hosted Dependency Gate &amp; Continuous Compliance for EU NIS2 &amp; CRA</span>
-      <h1 class="fh-ui-hero-title">Audit lockfiles, prioritize active exploits, and export compliance proof in one container.</h1>
-      <p class="fh-ui-hero-lead">Scan 8 lockfile formats with OSV.dev + CISA KEV + EPSS priority scoring, generate CycloneDX 1.5 SBOM+VEX &amp; Executive Audit PDFs, and run BYO-LLM remediations locally or in your cloud.</p>
-      <div class="fh-ui-hero-actions">
-        <a href="#quickstart" class="fh-ui-button">30-Second Docker Start</a>
-        <a href="#config-gen" class="fh-ui-button ghost">Generate .env &amp; CI YAML</a>
+  <!-- Band 1: Midnight Hero -->
+  <section id="top" class="rd-band rd-midnight">
+    <div class="rd-inner">
+      <div class="rd-hero-grid">
+        <div>
+          <div class="rd-accent-bar" aria-hidden="true"></div>
+          <h1 class="rd-hero-title">Polyglot lockfile auditing &amp; EU compliance in one container.</h1>
+          <p class="rd-hero-sub">Run zero-server CI gates across GitHub, GitLab, Bitbucket, TeamCity, Jenkins, Azure DevOps, and CircleCI, or self-host the continuous compliance hub with CycloneDX 1.5 SBOM+VEX, CISA KEV/EPSS scoring, and SHA-256 Auditor Evidence Packs.</p>
+          <div class="fh-ui-flex fh-ui-flex-wrap fh-ui-gap-xs">
+            <a href="#integrations" class="hw-pill ruby">CI/CD Integrations &rarr;</a>
+            <a href="#quickstart" class="hw-pill gold">30s Docker Start &rarr;</a>
+            <a href="https://github.com/daveymason/ruby-dog" class="hw-pill light" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div>
+          <img src="./banner.jpg" alt="Ruby Dog Dependency and Compliance Gate by cyberdog.ie" class="rd-banner-img" />
+        </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="fh-ui-feature-grid">
-      <article class="fh-ui-feature-card">
-        <div class="fh-ui-feature-icon">🔥</div>
-        <h3>KEV + EPSS Priority Score</h3>
-        <p class="fh-ui-text-muted">Rank CVEs 0–1000 by active exploitation, 30-day exploit probability, severity, and fix availability with deterministic copy-paste upgrade commands.</p>
-      </article>
-      <article class="fh-ui-feature-card">
-        <div class="fh-ui-feature-icon">🇪🇺</div>
-        <h3>EU NIS2 &amp; CRA Ready</h3>
-        <p class="fh-ui-text-muted">Automatic 24h CISA KEV escalation, CycloneDX 1.5 SBOM + VEX triage, and board-ready Executive Compliance Audit PDFs.</p>
-      </article>
-      <article class="fh-ui-feature-card">
-        <div class="fh-ui-feature-icon">🤖</div>
-        <h3>Bring Your Own LLM</h3>
-        <p class="fh-ui-text-muted">Standard OpenAI-compatible <code>/v1/chat/completions</code> — point at local Ollama, on-prem vLLM, Gemini, OpenRouter, or OpenAI.</p>
-      </article>
-      <article class="fh-ui-feature-card">
-        <div class="fh-ui-feature-icon">🔒</div>
-        <h3>Air-Gap &amp; CI Native</h3>
-        <p class="fh-ui-text-muted">Offline OSV mirror support, strict CSP, SARIF v2.1.0 for GitHub Code Scanning, and GitLab Dependency Scanning MR widgets.</p>
-      </article>
-    </section>
+  <!-- Band 2: Light Gallery Capabilities -->
+  <section id="capabilities" class="rd-band rd-gallery">
+    <div class="rd-inner">
+      <div class="gallery-head">
+        <h2 class="gallery-title">Built for Engineering Speed and Audit Proof</h2>
+        <p class="gallery-quote rd-muted">Audit 8 lockfile ecosystems, rank CVEs by active exploitation instead of noise, and hand auditors a signed evidence pack without sending proprietary code to third-party clouds.</p>
+      </div>
 
-    <section class="fh-ui-card" id="quickstart">
-      <h2>30-Second Quickstart</h2>
-      <div class="fh-ui-code-block">
-        <div class="fh-ui-code-block-header"><span>Run with Docker (GHCR multi-arch image)</span><kbd>bash</kbd></div>
-        <pre><code>docker run --rm -p 3000:3000 \
+      <div class="medallion-grid">
+        <div class="medallion-col">
+          <div class="medallion ruby" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+          </div>
+          <h3>KEV + EPSS Priority Gate</h3>
+          <p class="rd-muted">Scores every finding 0 to 1000 using CISA KEV active exploitation, FIRST.org EPSS probability, CVSS severity, and fix availability.</p>
+        </div>
+
+        <div class="medallion-col">
+          <div class="medallion gold" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg>
+          </div>
+          <h3>EU NIS2 &amp; CRA Evidence</h3>
+          <p class="rd-muted">6 continuous controls, CycloneDX 1.5 SBOM + VEX triage, immutable audit trail, SHA-256 Auditor Evidence ZIP, and sanitized Trust Reports.</p>
+        </div>
+
+        <div class="medallion-col">
+          <div class="medallion cyan" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3" /><line x1="8" y1="20" x2="16" y2="20" /><path d="M7 10l3 2-3 2" /><line x1="13" y1="14" x2="17" y2="14" /></svg>
+          </div>
+          <h3>Zero-Server or Self-Hosted</h3>
+          <p class="rd-muted">Run standalone inside any CI pipeline via <code>ghcr.io/daveymason/ruby-dog:0.6.0</code>, or self-host with BYO-LLM (Ollama, vLLM, Gemini, OpenAI) and air-gapped OSV mirrors.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 3: Midnight Interactive Multi-CI Integrations Hub -->
+  <section id="integrations" class="rd-band rd-midnight">
+    <div class="rd-inner">
+      <div style="margin-bottom: 1.6rem;">
+        <span style="display:block;font-size:0.78rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--rd-gold);margin-bottom:0.35rem;">Drop-In Integrations</span>
+        <h2 style="font-size:clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem);color:#FFFFFF;margin:0 0 0.4rem;">Works across every major CI/CD platform</h2>
+        <p style="max-width:62ch;margin:0;">Pick your CI provider, lockfile, and deployment mode to generate a ready-to-paste pipeline configuration. Standalone mode requires zero hosted infrastructure.</p>
+      </div>
+
+      <div class="ci-grid" role="tablist" aria-label="CI platforms">
+        <button type="button" class="ci-tile active" data-ci="github"><span class="ci-badge">GH</span><span>GitHub Actions</span></button>
+        <button type="button" class="ci-tile" data-ci="gitlab"><span class="ci-badge">GL</span><span>GitLab CI</span></button>
+        <button type="button" class="ci-tile" data-ci="bitbucket"><span class="ci-badge">BB</span><span>Bitbucket Pipelines</span></button>
+        <button type="button" class="ci-tile" data-ci="teamcity"><span class="ci-badge">TC</span><span>TeamCity</span></button>
+        <button type="button" class="ci-tile" data-ci="jenkins"><span class="ci-badge">JK</span><span>Jenkins</span></button>
+        <button type="button" class="ci-tile" data-ci="azure"><span class="ci-badge">AZ</span><span>Azure DevOps</span></button>
+        <button type="button" class="ci-tile" data-ci="circleci"><span class="ci-badge">CC</span><span>CircleCI</span></button>
+        <button type="button" class="ci-tile" data-ci="docker"><span class="ci-badge">DK</span><span>Docker / Local CLI</span></button>
+      </div>
+
+      <div class="ctrl-bar">
+        <div class="ctrl-group">
+          <label class="ctrl-label" for="sel-manifest">Lockfile / Manifest</label>
+          <select id="sel-manifest" class="ctrl-select">
+            <option value="Gemfile.lock">Gemfile.lock (Ruby)</option>
+            <option value="package-lock.json">package-lock.json (npm)</option>
+            <option value="yarn.lock">yarn.lock (Yarn)</option>
+            <option value="pnpm-lock.yaml">pnpm-lock.yaml (pnpm)</option>
+            <option value="Cargo.lock">Cargo.lock (Rust)</option>
+            <option value="go.mod">go.mod (Go)</option>
+            <option value="requirements.txt">requirements.txt (Python)</option>
+            <option value="package.json">package.json (Node direct)</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <label class="ctrl-label" for="sel-mode">Execution Mode</label>
+          <select id="sel-mode" class="ctrl-select">
+            <option value="standalone">Standalone Container (Zero Server)</option>
+            <option value="hosted">Hosted Ruby Dog Compliance Hub</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <label class="ctrl-label" for="sel-sev">Fail Severity Gate</label>
+          <select id="sel-sev" class="ctrl-select">
+            <option value="high">High &amp; Critical (+ CISA KEV)</option>
+            <option value="critical">Critical Only (+ CISA KEV)</option>
+            <option value="medium">Medium &amp; Above (+ CISA KEV)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rd-code-panel">
+        <div class="rd-code-head">
+          <span id="ci-filename">.github/workflows/ruby-dog.yml</span>
+          <button type="button" id="copy-ci" class="rd-copy-btn">Copy</button>
+        </div>
+        <pre><code id="ci-snippet"></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Band 4: Light Gallery Self-Hosted Quickstart & Ecosystem -->
+  <section id="quickstart" class="rd-band rd-gallery">
+    <div class="rd-inner">
+      <div class="gallery-head" id="ecosystem">
+        <h2 class="gallery-title">Self-Host the Hub &amp; Pair With The Patroller</h2>
+        <p class="gallery-quote rd-muted">Start the full Ruby Dog dashboard with one container, and pair it with The Patroller for complete supply-chain plus AI agent/MCP coverage.</p>
+      </div>
+
+      <div class="eco-grid">
+        <div class="eco-card">
+          <span class="fh-ui-badge primary" style="margin-bottom:0.6rem;">Self-Hosted Compliance Hub</span>
+          <h3 style="margin:0 0 0.5rem;">30-Second Docker Start</h3>
+          <p class="rd-muted" style="font-size:0.9rem;margin:0 0 1rem;">Includes dashboard, project scan history, VEX triage, 6-control NIS2/CRA monitor, Auditor Evidence ZIP, and BYO-LLM remediation.</p>
+          <div class="rd-code-panel">
+            <div class="rd-code-head">
+              <span>Run locally or on any Linux server</span>
+              <button type="button" id="copy-docker" class="rd-copy-btn">Copy</button>
+            </div>
+            <pre><code id="docker-snippet">docker run --rm -p 3000:80 \
+  -e SECRET_KEY_BASE=$(openssl rand -hex 32) \
+  -e RUBY_DOG_FORCE_SSL=false \
   -e RUBY_DOG_ALLOW_UNAUTHENTICATED=true \
-  ghcr.io/daveymason/ruby-dog:latest</code></pre>
-      </div>
-      <p class="fh-ui-text-muted">Supports <span class="fh-ui-code">Gemfile.lock</span>, <span class="fh-ui-code">package-lock.json</span>, <span class="fh-ui-code">yarn.lock</span>, <span class="fh-ui-code">pnpm-lock.yaml</span>, <span class="fh-ui-code">package.json</span>, <span class="fh-ui-code">requirements.txt</span>, <span class="fh-ui-code">go.mod</span>, and <span class="fh-ui-code">Cargo.lock</span>.</p>
-    </section>
+  ghcr.io/daveymason/ruby-dog:0.6.0</code></pre>
+          </div>
+        </div>
 
-    <section class="fh-ui-card" id="config-gen">
-      <h2>Interactive Config &amp; CI Generator</h2>
-      <div class="fh-ui-flex fh-ui-flex-wrap fh-ui-gap-md fh-ui-m-2">
-        <div>
-          <p class="fh-ui-form-label">LLM Provider</p>
-          <div class="fh-ui-segmented" role="radiogroup" aria-label="LLM provider">
-            <label><input type="radio" name="llm" value="ollama" checked /> Ollama (Local)</label>
-            <label><input type="radio" name="llm" value="vllm" /> vLLM (On-Prem)</label>
-            <label><input type="radio" name="llm" value="gemini" /> Gemini</label>
-            <label><input type="radio" name="llm" value="openai" /> OpenAI</label>
-          </div>
-        </div>
-        <div>
-          <p class="fh-ui-form-label">CI Platform</p>
-          <div class="fh-ui-segmented" role="radiogroup" aria-label="CI platform">
-            <label><input type="radio" name="ci" value="github" checked /> GitHub Actions</label>
-            <label><input type="radio" name="ci" value="gitlab" /> GitLab CI</label>
-          </div>
-        </div>
-        <div>
-          <p class="fh-ui-form-label">Privacy Mode</p>
-          <div class="fh-ui-segmented" role="radiogroup" aria-label="Privacy mode">
-            <label><input type="radio" name="privacy" value="live" checked /> Live OSV</label>
-            <label><input type="radio" name="privacy" value="airgap" /> Air-Gapped Mirror</label>
+        <div class="eco-card">
+          <span class="fh-ui-badge accent" style="margin-bottom:0.6rem;">AI Agent &amp; MCP Companion</span>
+          <h3 style="margin:0 0 0.5rem;">Pair With The Patroller</h3>
+          <p class="rd-muted" style="font-size:0.9rem;margin:0 0 1rem;">While Ruby Dog secures your third-party dependencies, The Patroller deterministically lints <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>SKILL.md</code>, and <code>mcp.json</code> in sub-millisecond Rust/WASM and feeds SARIF straight into Ruby Dog Control #6.</p>
+          <div class="fh-ui-flex fh-ui-flex-wrap fh-ui-gap-xs">
+            <a href="https://daveymason.github.io/the-patroller/" class="hw-pill cyan" target="_blank" rel="noopener">Try WASM Playground &rarr;</a>
+            <a href="https://github.com/daveymason/the-patroller" class="fh-ui-button fh-ui-button-sm ghost" target="_blank" rel="noopener">The Patroller on GitHub</a>
           </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="fh-ui-split">
-        <div class="fh-ui-code-block">
-          <div class="fh-ui-code-block-header"><span>.env Configuration</span></div>
-          <pre><code id="env-out"></code></pre>
-        </div>
-        <div class="fh-ui-code-block">
-          <div class="fh-ui-code-block-header"><span id="ci-title">GitHub Actions (.github/workflows/ruby-dog.yml)</span></div>
-          <pre><code id="ci-out"></code></pre>
-        </div>
+  <footer class="rd-footer">
+    <div class="rd-footer-inner">
+      <span>Ruby Dog v0.6.0 · MIT License · Part of the <a href="https://cyberdog.ie" style="color:#E2E8F0;" target="_blank" rel="noopener">cyberdog.ie</a> DevSecOps suite</span>
+      <div class="fh-ui-flex fh-ui-gap-md">
+        <a href="https://github.com/daveymason/ruby-dog" style="color:#CBD5E1;" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/daveymason/the-patroller" style="color:#CBD5E1;" target="_blank" rel="noopener">The Patroller</a>
+        <a href="https://daveymason.github.io/fathead-ui/" style="color:#CBD5E1;" target="_blank" rel="noopener">Built with Fathead UI</a>
       </div>
-    </section>
-  </main>
+    </div>
+  </footer>
 
   <script>
-    const LLM_PRESETS = {
-      ollama: "LLM_BASE_URL=http://host.docker.internal:11434/v1\nLLM_API_KEY=ollama\nLLM_MODEL=qwen2.5-coder:7b",
-      vllm:   "LLM_BASE_URL=https://vllm.internal/v1\nLLM_API_KEY=${VLLM_API_KEY}\nLLM_MODEL=meta-llama/Llama-3.1-8B-Instruct",
-      gemini: "LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai\nLLM_API_KEY=${GEMINI_API_KEY}\nLLM_MODEL=gemini-2.5-flash",
-      openai: "LLM_BASE_URL=https://api.openai.com/v1\nLLM_API_KEY=${OPENAI_API_KEY}\nLLM_MODEL=gpt-4o-mini"
-    };
+    (function () {
+      const body = document.body;
+      const themeBtn = document.getElementById("theme-toggle");
+      themeBtn.addEventListener("click", () => {
+        const next = body.dataset.theme === "dark" ? "light" : "dark";
+        body.dataset.theme = next;
+        themeBtn.textContent = next === "dark" ? "Light" : "Dark";
+      });
 
-    function render() {
-      const llm = document.querySelector('input[name="llm"]:checked').value;
-      const ci = document.querySelector('input[name="ci"]:checked').value;
-      const privacy = document.querySelector('input[name="privacy"]:checked').value;
+      let activeCi = "github";
+      const tiles = document.querySelectorAll(".ci-tile");
+      const selManifest = document.getElementById("sel-manifest");
+      const selMode = document.getElementById("sel-mode");
+      const selSev = document.getElementById("sel-sev");
+      const ciFilename = document.getElementById("ci-filename");
+      const ciSnippet = document.getElementById("ci-snippet");
 
-      const envLines = [
-        "RUBY_DOG_AUTH_TOKEN=change-me-strong-random-token",
-        LLM_PRESETS[llm],
-        privacy === "airgap" ? "RUBY_DOG_OFFLINE_ONLY=true\n# Populate via: bin/rails ruby_dog:sync_osv" : "RUBY_DOG_OFFLINE_ONLY=false"
-      ];
-      document.getElementById("env-out").textContent = envLines.join("\n");
+      function buildSnippet() {
+        const m = selManifest.value;
+        const mode = selMode.value;
+        const sev = selSev.value;
+        const img = "ghcr.io/daveymason/ruby-dog:0.6.0";
 
-      if (ci === "github") {
-        document.getElementById("ci-title").textContent = "GitHub Actions (.github/workflows/ruby-dog.yml)";
-        document.getElementById("ci-out").textContent =
-`- uses: daveymason/ruby-dog@v0.4.0
+        if (activeCi === "github") {
+          ciFilename.textContent = ".github/workflows/ruby-dog.yml";
+          if (mode === "standalone") {
+            return `name: Ruby Dog Security Gate
+on: [push, pull_request]
+
+jobs:
+  ruby-dog:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: daveymason/ruby-dog@v0.6.0
+        with:
+          manifest: ${m}
+          fail-on-kev: "true"
+          fail-on-severity: "${sev}"
+          sarif-output: ruby-dog.sarif
+          sbom-output: ruby-dog-sbom.cdx.json
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: ruby-dog.sarif`;
+          }
+          return `- uses: daveymason/ruby-dog@v0.6.0
   with:
     url: \${{ secrets.RUBY_DOG_URL }}
     token: \${{ secrets.RUBY_DOG_AUTH_TOKEN }}
-    manifest: Gemfile.lock
+    manifest: ${m}
     fail-on-kev: "true"
-    fail-on-severity: "high"
+    fail-on-severity: "${sev}"
 - uses: github/codeql-action/upload-sarif@v3
   if: always()
   with:
     sarif_file: ruby-dog.sarif`;
-      } else {
-        document.getElementById("ci-title").textContent = "GitLab CI (.gitlab-ci.yml)";
-        document.getElementById("ci-out").textContent =
-`include:
+        }
+
+        if (activeCi === "gitlab") {
+          ciFilename.textContent = ".gitlab-ci.yml";
+          if (mode === "standalone") {
+            return `ruby_dog_audit:
+  image:
+    name: ${img}
+    entrypoint: [""]
+  script:
+    - /rails/bin/ruby-dog-scan --manifest "$CI_PROJECT_DIR/${m}" --project "$CI_PROJECT_PATH" --fail-on-kev true --fail-on-severity "${sev}" --sarif "$CI_PROJECT_DIR/ruby-dog.sarif" --sbom "$CI_PROJECT_DIR/sbom.cdx.json" --gitlab "$CI_PROJECT_DIR/gl-dependency-scanning-report.json"
+  artifacts:
+    when: always
+    paths: [ruby-dog.sarif, sbom.cdx.json]
+    reports:
+      dependency_scanning: gl-dependency-scanning-report.json`;
+          }
+          return `include:
   - remote: "https://raw.githubusercontent.com/daveymason/ruby-dog/main/ci/gitlab/ruby-dog.yml"
 
 ruby_dog_dependency_scan:
   extends: .ruby_dog_scan
   variables:
-    RUBY_DOG_MANIFEST: "Gemfile.lock"
+    RUBY_DOG_MANIFEST: "${m}"
     RUBY_DOG_FAIL_ON_KEV: "true"
-    RUBY_DOG_FAIL_ON_SEVERITY: "high"`;
+    RUBY_DOG_FAIL_ON_SEVERITY: "${sev}"`;
+        }
+
+        if (activeCi === "bitbucket") {
+          ciFilename.textContent = "bitbucket-pipelines.yml";
+          if (mode === "standalone") {
+            return `pipelines:
+  default:
+    - step:
+        name: Ruby Dog Dependency & Compliance Gate
+        image: ${img}
+        script:
+          - /rails/bin/ruby-dog-scan --manifest "$BITBUCKET_CLONE_DIR/${m}" --project "$BITBUCKET_REPO_FULL_NAME" --fail-on-kev true --fail-on-severity "${sev}" --sarif ruby-dog.sarif --sbom sbom.cdx.json
+        artifacts:
+          - ruby-dog.sarif
+          - sbom.cdx.json`;
+          }
+          return `pipelines:
+  default:
+    - step:
+        name: Ruby Dog Hosted Gate
+        image: curlimages/curl:8.11.1
+        script:
+          - curl -fsS -X POST "$RUBY_DOG_URL/api/v1/scans" -H "Authorization: Bearer $RUBY_DOG_AUTH_TOKEN" -F "manifest=@${m}" -F "project=$BITBUCKET_REPO_FULL_NAME" -F "sync=true" -F "fail_on_kev=true" -F "fail_on_severity=${sev}"`;
+        }
+
+        if (activeCi === "teamcity") {
+          ciFilename.textContent = ".teamcity/settings.kts (TeamCity Kotlin DSL)";
+          return `script {
+    name = "Ruby Dog Dependency Gate"
+    dockerImage = "${img}"
+    scriptContent = """
+        /rails/bin/ruby-dog-scan \\
+          --manifest "%teamcity.build.checkoutDir%/${m}" \\
+          --project "%system.teamcity.projectName%" \\
+          --fail-on-kev true \\
+          --fail-on-severity "${sev}" \\
+          --sarif ruby-dog.sarif \\
+          --sbom ruby-dog-sbom.cdx.json
+    """.trimIndent()
+}`;
+        }
+
+        if (activeCi === "jenkins") {
+          ciFilename.textContent = "Jenkinsfile";
+          return `pipeline {
+  agent none
+  stages {
+    stage('Ruby Dog Gate') {
+      agent {
+        docker {
+          image '${img}'
+          args '--entrypoint=""'
+        }
+      }
+      steps {
+        sh """
+          /rails/bin/ruby-dog-scan \\
+            --manifest "\$WORKSPACE/${m}" \\
+            --project "\$JOB_NAME" \\
+            --fail-on-kev true \\
+            --fail-on-severity "${sev}" \\
+            --sarif ruby-dog.sarif \\
+            --sbom ruby-dog-sbom.cdx.json
+        """
+      }
+      post {
+        always {
+          archiveArtifacts artifacts: 'ruby-dog.sarif,ruby-dog-sbom.cdx.json', allowEmptyArchive: true
+        }
       }
     }
+  }
+}`;
+        }
 
-    document.querySelectorAll('input[name="llm"], input[name="ci"], input[name="privacy"]').forEach((el) => {
-      el.addEventListener("change", render);
-    });
-    render();
+        if (activeCi === "azure") {
+          ciFilename.textContent = "azure-pipelines.yml";
+          return `trigger: [main]
+
+jobs:
+- job: RubyDogGate
+  pool:
+    vmImage: ubuntu-latest
+  steps:
+  - script: |
+      docker run --rm -v "$(Build.SourcesDirectory):/work" \\
+        -e RD_MANIFEST="/work/${m}" \\
+        -e RD_PROJECT="$(Build.Repository.Name)" \\
+        -e RD_FAIL_KEV="true" \\
+        -e RD_FAIL_SEV="${sev}" \\
+        -e RD_SARIF="/work/ruby-dog.sarif" \\
+        -e RD_SBOM="/work/ruby-dog-sbom.cdx.json" \\
+        ${img} bin/ruby-dog-scan
+    displayName: Run Ruby Dog Security Gate
+  - task: PublishBuildArtifacts@1
+    condition: always()
+    inputs:
+      pathToPublish: ruby-dog.sarif
+      artifactName: CodeAnalysisLogs`;
+        }
+
+        if (activeCi === "circleci") {
+          ciFilename.textContent = ".circleci/config.yml";
+          return `version: 2.1
+jobs:
+  ruby-dog:
+    docker:
+      - image: ${img}
+        entrypoint: [""]
+    steps:
+      - checkout
+      - run:
+          name: Ruby Dog Dependency & Compliance Gate
+          command: |
+            /rails/bin/ruby-dog-scan \\
+              --manifest "${m}" \\
+              --project "$CIRCLE_PROJECT_REPONAME" \\
+              --fail-on-kev true \\
+              --fail-on-severity "${sev}" \\
+              --sarif ruby-dog.sarif \\
+              --sbom ruby-dog-sbom.cdx.json
+      - store_artifacts:
+          path: ruby-dog.sarif
+      - store_artifacts:
+          path: ruby-dog-sbom.cdx.json`;
+        }
+
+        ciFilename.textContent = "Local terminal (zero install via Docker)";
+        return `docker run --rm -v "$PWD:/work" \\
+  -e RD_MANIFEST="/work/${m}" \\
+  -e RD_PROJECT="$(basename "$PWD")" \\
+  -e RD_FAIL_KEV="true" \\
+  -e RD_FAIL_SEV="${sev}" \\
+  -e RD_SARIF="/work/ruby-dog.sarif" \\
+  -e RD_SBOM="/work/ruby-dog-sbom.cdx.json" \\
+  ${img} bin/ruby-dog-scan`;
+      }
+
+      function render() {
+        ciSnippet.textContent = buildSnippet();
+      }
+
+      tiles.forEach((t) => {
+        t.addEventListener("click", () => {
+          activeCi = t.dataset.ci;
+          tiles.forEach((x) => x.classList.toggle("active", x === t));
+          render();
+        });
+      });
+
+      [selManifest, selMode, selSev].forEach((el) => el.addEventListener("change", render));
+      render();
+
+      function wireCopy(btnId, srcId) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener("click", () => {
+          const text = document.getElementById(srcId).textContent;
+          if (navigator.clipboard) navigator.clipboard.writeText(text);
+          btn.textContent = "Copied";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+        });
+      }
+      wireCopy("copy-ci", "ci-snippet");
+      wireCopy("copy-docker", "docker-snippet");
+    })();
   </script>
 </body>
 </html>
