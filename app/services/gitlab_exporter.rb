@@ -3,11 +3,11 @@ require "digest"
 
 # GitlabExporter
 # --------------
-# Serializes a Ruby Dog scan into GitLab Dependency Scanning JSON (schema 15.0.7)
+# Serializes a Guardian scan into GitLab Dependency Scanning JSON (schema 15.0.7)
 # so vulnerabilities render natively inside GitLab Merge Request security widgets.
 class GitlabExporter
   SCHEMA_VERSION = "15.0.7".freeze
-  TOOL_VERSION   = "0.4.0".freeze
+  TOOL_VERSION   = "0.7.0".freeze
 
   SEVERITY_MAP = {
     "critical" => "Critical",
@@ -37,17 +37,17 @@ class GitlabExporter
       "vulnerabilities" => @scan.vulnerabilities.by_priority.map { |v| vulnerability_entry(v) },
       "scan" => {
         "analyzer" => {
-          "id" => "ruby-dog",
-          "name" => "Ruby Dog",
-          "url" => "https://github.com/daveymason/ruby-dog",
-          "vendor" => { "name" => "Ruby Dog" },
+          "id" => "the-guardian",
+          "name" => "The Guardian",
+          "url" => "https://github.com/daveymason/the-guardian",
+          "vendor" => { "name" => "cyberdog.ie" },
           "version" => TOOL_VERSION
         },
         "scanner" => {
-          "id" => "ruby-dog-osv",
-          "name" => "Ruby Dog OSV + KEV + EPSS",
-          "url" => "https://github.com/daveymason/ruby-dog",
-          "vendor" => { "name" => "Ruby Dog" },
+          "id" => "the-guardian-osv",
+          "name" => "The Guardian OSV + KEV + EPSS",
+          "url" => "https://github.com/daveymason/the-guardian",
+          "vendor" => { "name" => "cyberdog.ie" },
           "version" => TOOL_VERSION
         },
         "type" => "dependency_scanning",
@@ -61,7 +61,7 @@ class GitlabExporter
   private
 
   def vulnerability_entry(vuln)
-    cve = vuln.cve_id.presence || "RD-#{vuln.id}"
+    cve = vuln.cve_id.presence || "TG-#{vuln.id}"
     fingerprint = Digest::SHA256.hexdigest("#{@scan.filename}:#{vuln.package_name}:#{vuln.current_version}:#{cve}")
     solution = UpgradeCommandBuilder.for(
       file_type: @scan.file_type,

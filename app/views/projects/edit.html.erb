@@ -1,4 +1,4 @@
-<% content_for :title, "Edit #{@project.name} — Ruby Dog" %>
+<% content_for :title, "Edit #{@project.name} — The Guardian" %>
 
 <section class="fh-ui-card">
   <div class="gr-report-head">
@@ -32,7 +32,7 @@
     <div class="fh-ui-form-group">
       <%= f.label :webhook_url, "Alert Webhook URL (optional — notified on newly disclosed CVEs)", class: "fh-ui-form-label" %>
       <%= f.url_field :webhook_url, class: "fh-ui-input", placeholder: "https://hooks.slack.com/services/..." %>
-      <span class="fh-ui-form-help">Private/loopback IPs are blocked by default unless <code>RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS=true</code>.</span>
+      <span class="fh-ui-form-help">Private/loopback IPs are blocked by default unless <code>GUARDIAN_ALLOW_PRIVATE_WEBHOOKS=true</code>.</span>
     </div>
 
     <div class="fh-ui-form-group">

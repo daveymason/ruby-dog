@@ -12,19 +12,19 @@ class ApplicationController < ActionController::Base
   end
 
   def production_auth_required?
-    Rails.env.production? && (ENV["RUBY_DOG_ALLOW_UNAUTHENTICATED"] || ENV["GUARDRAIL_ALLOW_UNAUTHENTICATED"]) != "true"
+    Rails.env.production? && (ENV["GUARDIAN_ALLOW_UNAUTHENTICATED"] || ENV["RUBY_DOG_ALLOW_UNAUTHENTICATED"] || ENV["GUARDRAIL_ALLOW_UNAUTHENTICATED"]) != "true"
   end
 
   def configured_auth_token
-    ENV["RUBY_DOG_AUTH_TOKEN"].to_s.presence || ENV["GUARDRAIL_AUTH_TOKEN"].to_s.presence
+    ENV["GUARDIAN_AUTH_TOKEN"].to_s.presence || ENV["RUBY_DOG_AUTH_TOKEN"].to_s.presence || ENV["GUARDRAIL_AUTH_TOKEN"].to_s.presence
   end
 
   def current_user
     return @current_user if defined?(@current_user)
 
     @current_user =
-      if session[:ruby_dog_user_id].present?
-        User.find_by(id: session[:ruby_dog_user_id])
+      if session[:guardian_user_id].present?
+        User.find_by(id: session[:guardian_user_id])
       elsif bearer_token.present?
         User.authenticate_by_api_token(bearer_token)
       end
@@ -50,14 +50,14 @@ class ApplicationController < ActionController::Base
     return true if current_user.present?
     return false if configured_auth_token.blank?
 
-    valid_token?(bearer_token) || valid_token?(session[:ruby_dog_auth_digest], prehashed: true)
+    valid_token?(bearer_token) || valid_token?(session[:guardian_auth_digest], prehashed: true)
   end
 
   def require_authentication!
     return unless authentication_enabled?
 
     if configured_auth_token.blank? && !User.exists?
-      render plain: "RUBY_DOG_AUTH_TOKEN or a User account must be configured in production (or set RUBY_DOG_ALLOW_UNAUTHENTICATED=true).",
+      render plain: "GUARDIAN_AUTH_TOKEN or a User account must be configured in production (or set GUARDIAN_ALLOW_UNAUTHENTICATED=true).",
              status: :service_unavailable
       return
     end
@@ -65,7 +65,7 @@ class ApplicationController < ActionController::Base
     return if authenticated?
 
     respond_to do |format|
-      format.html { redirect_to new_session_path, alert: "Please sign in to access Ruby Dog." }
+      format.html { redirect_to new_session_path, alert: "Please sign in to access The Guardian." }
       format.any  { render json: { error: "Unauthorized" }, status: :unauthorized }
     end
   end

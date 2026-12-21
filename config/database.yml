@@ -25,7 +25,7 @@ test:
 production:
   primary:
     <<: *default
-    database: <%= ENV.fetch("RUBY_DOG_DATABASE_PATH", "storage/production.sqlite3") %>
+    database: <%= ENV["GUARDIAN_DATABASE_PATH"].presence || ENV["RUBY_DOG_DATABASE_PATH"].presence || "storage/production.sqlite3" %>
   cache:
     <<: *default
     database: storage/production_cache.sqlite3

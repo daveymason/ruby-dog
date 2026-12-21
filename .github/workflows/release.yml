@@ -32,10 +32,10 @@ jobs:
         run: |
           if [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then
             echo "dockerhub=true" >> "$GITHUB_OUTPUT"
-            printf "images<<EOF\nghcr.io/daveymason/ruby-dog\n%s/ruby-dog\nEOF\n" "$DH_USER" >> "$GITHUB_OUTPUT"
+            printf "images<<EOF\nghcr.io/daveymason/the-guardian\n%s/the-guardian\nEOF\n" "$DH_USER" >> "$GITHUB_OUTPUT"
           else
             echo "dockerhub=false" >> "$GITHUB_OUTPUT"
-            echo "images=ghcr.io/daveymason/ruby-dog" >> "$GITHUB_OUTPUT"
+            echo "images=ghcr.io/daveymason/the-guardian" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Log in to Docker Hub (optional mirror)

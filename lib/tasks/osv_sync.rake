@@ -4,7 +4,7 @@ require "fileutils"
 require "tempfile"
 require "open3"
 
-namespace :ruby_dog do
+namespace :guardian do
   desc "Download and index official OSV GCS ecosystem bundles into storage/osv_mirror for air-gapped scanning"
   task :sync_osv, [ :ecosystems ] => :environment do |_t, args|
     ecosystem_map = {
@@ -24,12 +24,12 @@ namespace :ruby_dog do
     targets.each do |eco|
       osv_name = ecosystem_map[eco.downcase]
       unless osv_name
-        puts "[ruby_dog:sync_osv] Unknown ecosystem '#{eco}', skipping."
+        puts "[guardian:sync_osv] Unknown ecosystem '#{eco}', skipping."
         next
       end
 
       uri = URI("https://osv-vulnerabilities.storage.googleapis.com/#{URI.encode_uri_component(osv_name)}/all.zip")
-      puts "[ruby_dog:sync_osv] Downloading #{uri}..."
+      puts "[guardian:sync_osv] Downloading #{uri}..."
 
       Tempfile.create([ "osv-#{eco}", ".zip" ]) do |zip_file|
         zip_file.binmode
@@ -78,7 +78,7 @@ namespace :ruby_dog do
             "synced_at" => Time.current.utc.iso8601,
             "packages"  => packages
           }))
-          puts "[ruby_dog:sync_osv] Indexed #{packages.size} #{osv_name} packages -> #{out_path}"
+          puts "[guardian:sync_osv] Indexed #{packages.size} #{osv_name} packages -> #{out_path}"
         end
       end
     end

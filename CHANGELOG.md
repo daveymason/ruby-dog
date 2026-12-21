@@ -1,6 +1,13 @@
 # Changelog
 
-All notable changes to Ruby Dog are documented in this file.
+All notable changes to The Guardian *(formerly Ruby Dog)* are documented in this file.
+
+## [0.7.0] - 2026-12-21
+
+### Changed
+- **Full rebrand to The Guardian (`the-guardian`)** — Dependency & Compliance Gate in the [cyberdog.ie](https://cyberdog.ie) security suite.
+- Renamed Rails module (`TheGuardian`), CLI scanner (`bin/guardian-scan`), GitLab CI component (`templates/the-guardian.yml`), container image (`ghcr.io/daveymason/the-guardian`), SARIF/SBOM/PDF/Evidence Pack filenames (`the-guardian-*`), and primary environment variables (`GUARDIAN_*`, retaining `RUBY_DOG_*` and `GUARDRAIL_*` fallbacks for zero-downtime upgrades).
+- Updated UI, PDF reports, and Integrations Hub (`docs/index.html`) to the cyberdog.ie Obsidian & Gold brand identity with official Guardian icons.
 
 ## [0.6.0] - 2026-12-21
 

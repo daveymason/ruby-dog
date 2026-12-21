@@ -22,8 +22,8 @@ class ScanReportPdf
     counts = @scan.severity_counts
     kev_count = vulns.count(&:kev?)
 
-    pdf.fill_color "219EFF"
-    pdf.text "Ruby Dog — Executive Compliance Audit Report", size: 18, style: :bold
+    pdf.fill_color "9A6A0F"
+    pdf.text "The Guardian — Executive Compliance Audit Report", size: 18, style: :bold
     pdf.fill_color "666666"
     pdf.text clean("#{@scan.project ? "#{@scan.project.name} · " : ""}#{@scan.filename} (#{@scan.human_file_type})"), size: 10
     pdf.text "Generated #{Time.current.utc.strftime('%Y-%m-%d %H:%M UTC')} · Advisory source: #{@scan.advisory_source}", size: 9
@@ -96,13 +96,13 @@ class ScanReportPdf
       end
     end
 
-    pdf.number_pages "Ruby Dog Compliance Audit · Page <page> of <total> — Engineering evidence, not legal advice",
+    pdf.number_pages "The Guardian Compliance Audit · cyberdog.ie · Page <page> of <total> — Engineering evidence, not legal advice",
                      at: [ 0, 0 ], size: 8, color: "888888", align: :center
     pdf
   end
 
   def section(pdf, title)
-    pdf.fill_color "219EFF"
+    pdf.fill_color "9A6A0F"
     pdf.text title, size: 12, style: :bold
     pdf.fill_color "000000"
     pdf.move_down 4

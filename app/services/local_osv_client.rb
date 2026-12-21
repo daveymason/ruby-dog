@@ -4,7 +4,7 @@ require "pathname"
 # LocalOsvClient
 # --------------
 # Air-gapped advisory lookup backed by locally mirrored OSV index files under
-# `storage/osv_mirror/<ecosystem>.json` (populated via `bin/rails ruby_dog:sync_osv`).
+# `storage/osv_mirror/<ecosystem>.json` (populated via `bin/rails guardian:sync_osv`).
 #
 # Index file format (JSON):
 #   {
@@ -20,7 +20,7 @@ class LocalOsvClient
   DEFAULT_DIR = Rails.root.join("storage", "osv_mirror").freeze
 
   def self.mirror_dir
-    custom = ENV["RUBY_DOG_OSV_MIRROR_DIR"].presence
+    custom = ENV["GUARDIAN_OSV_MIRROR_DIR"].presence || ENV["RUBY_DOG_OSV_MIRROR_DIR"].presence
     custom ? Pathname.new(custom) : DEFAULT_DIR
   end
 

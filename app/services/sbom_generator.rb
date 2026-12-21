@@ -16,7 +16,7 @@ require "uri"
 #   SbomGenerator.new(scan).to_json   # => String
 class SbomGenerator
   SPEC_VERSION = "1.5".freeze
-  TOOL_VERSION = "0.4".freeze
+  TOOL_VERSION = "0.7.0".freeze
 
   PURL_TYPE = {
     "rubygems" => "gem",
@@ -37,7 +37,7 @@ class SbomGenerator
   # A filesystem-friendly name for the download.
   def filename
     base = @scan.filename.to_s.parameterize.presence || "scan-#{@scan.id}"
-    "ruby-dog-sbom-#{base}.cdx.json"
+    "the-guardian-sbom-#{base}.cdx.json"
   end
 
   def as_json
@@ -66,10 +66,10 @@ class SbomGenerator
   def metadata
     {
       timestamp: Time.current.utc.iso8601,
-      tools: [ { vendor: "Ruby Dog", name: "Ruby Dog", version: TOOL_VERSION } ],
+      tools: [ { vendor: "cyberdog.ie", name: "The Guardian", version: TOOL_VERSION } ],
       component: {
         type: "application",
-        "bom-ref": "ruby-dog:scan:#{@scan.id}",
+        "bom-ref": "the-guardian:scan:#{@scan.id}",
         name: @scan.filename.presence || "uploaded-manifest"
       }
     }
@@ -114,7 +114,7 @@ class SbomGenerator
       }
       props = []
       props << { name: "cisa:kev", value: "true" } if vuln.kev?
-      props << { name: "ruby_dog:priority_score", value: vuln.priority_score.to_s } if vuln.priority_score.to_i.positive?
+      props << { name: "the_guardian:priority_score", value: vuln.priority_score.to_s } if vuln.priority_score.to_i.positive?
       props << { name: "epss:score", value: vuln.epss_score.round(4).to_s } if vuln.epss_score.present?
       entry[:properties] = props if props.any?
       entry.compact
@@ -131,11 +131,11 @@ class SbomGenerator
   def advisory_source_metadata
     case @scan.advisory_source
     when "local_osv_mirror"
-      { name: "Ruby Dog Air-Gapped Local OSV Mirror", url: "https://osv.dev" }
+      { name: "The Guardian Air-Gapped Local OSV Mirror", url: "https://osv.dev" }
     when "offline_fallback"
-      { name: "Ruby Dog Offline Advisory Table" }
+      { name: "The Guardian Offline Advisory Table" }
     when "partial_fallback"
-      { name: "OSV (with Ruby Dog Offline Fallback)", url: "https://osv.dev" }
+      { name: "OSV (with The Guardian Offline Fallback)", url: "https://osv.dev" }
     else
       { name: "OSV", url: "https://osv.dev" }
     end

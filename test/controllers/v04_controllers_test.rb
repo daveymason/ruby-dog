@@ -62,13 +62,13 @@ class V04ControllersTest < ActionDispatch::IntegrationTest
 
     patch project_path(@project), params: {
       project: {
-        webhook_url: "https://hooks.example.com/ruby-dog",
+        webhook_url: "https://hooks.example.com/the-guardian",
         rescan_enabled: false
       }
     }
     assert_redirected_to project_path(@project)
     @project.reload
-    assert_equal "https://hooks.example.com/ruby-dog", @project.webhook_url
+    assert_equal "https://hooks.example.com/the-guardian", @project.webhook_url
     assert_not @project.rescan_enabled?
   end
 end

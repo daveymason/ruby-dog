@@ -120,7 +120,7 @@ class OsvClient
   private
 
   def fetch_vuln_detail(vuln_id)
-    cache_key = "ruby_dog:osv:vuln:#{vuln_id}"
+    cache_key = "guardian:osv:vuln:#{vuln_id}"
     cached = @cache&.read(cache_key)
     return cached if cached
 
@@ -131,7 +131,7 @@ class OsvClient
   end
 
   def package_cache_key(name, version)
-    "ruby_dog:osv:pkg:#{@osv_ecosystem}:#{name}:#{version}"
+    "guardian:osv:pkg:#{@osv_ecosystem}:#{name}:#{version}"
   end
 
   def read_package_cache(name, version)

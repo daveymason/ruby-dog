@@ -14,7 +14,7 @@ Prawn::Fonts::AFM.hide_m17n_warning = true
 # block and always restores the original afterwards.
 class Object
   def stub(name, val_or_callable, *block_args, **block_kwargs)
-    new_name  = "__guardrail_stub__#{name}"
+    new_name  = "__guardian_stub__#{name}"
     metaclass = singleton_class
 
     if respond_to?(name) && !methods.map(&:to_s).include?(name.to_s)

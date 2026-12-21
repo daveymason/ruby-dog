@@ -48,14 +48,14 @@ class EpssClient
     end
 
     def offline_only?
-      val = ENV["RUBY_DOG_OFFLINE_ONLY"].presence || ENV["GUARDRAIL_OFFLINE_ONLY"].presence
+      val = ENV["GUARDIAN_OFFLINE_ONLY"].presence || ENV["RUBY_DOG_OFFLINE_ONLY"].presence || ENV["GUARDRAIL_OFFLINE_ONLY"].presence
       ActiveModel::Type::Boolean.new.cast(val) == true
     end
 
     private
 
     def cache_key(cve)
-      "ruby_dog:epss:v1:#{cve}"
+      "guardian:epss:v1:#{cve}"
     end
 
     def fetch_batch(cves)

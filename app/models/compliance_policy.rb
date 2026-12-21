@@ -1,6 +1,6 @@
 # CompliancePolicy
 # ----------------
-# Configurable SLA thresholds governing Ruby Dog's automated compliance
+# Configurable SLA thresholds governing The Guardian's automated compliance
 # compliance controls (EU NIS2 & EU Cyber Resilience Act).
 class CompliancePolicy < ApplicationRecord
   validates :name, presence: true

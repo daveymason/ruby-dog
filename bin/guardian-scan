@@ -1,8 +1,8 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Standalone ephemeral CLI scanner for Ruby Dog (zero hosted server required).
-# Runs inside the Ruby Dog container image against a mounted lockfile, prepares
+# Standalone ephemeral CLI scanner for The Guardian (zero hosted server required).
+# Runs inside The Guardian container image against a mounted lockfile, prepares
 # an ephemeral SQLite DB in /tmp, runs ScanRunner, and exports OASIS SARIF
 # v2.1.0, CycloneDX 1.5 SBOM, optional GitLab report, and summary JSON.
 
@@ -11,18 +11,18 @@ require "json"
 require "fileutils"
 
 options = {
-  manifest: ENV["RD_MANIFEST"] || "Gemfile.lock",
-  project: ENV["RD_PROJECT"] || "standalone",
-  fail_on_kev: (ENV["RD_FAIL_KEV"] || "true") != "false",
-  fail_on_severity: ENV["RD_FAIL_SEV"] || "high",
-  sarif: ENV["RD_SARIF"] || "ruby-dog.sarif",
-  sbom: ENV["RD_SBOM"] || "ruby-dog-sbom.cdx.json",
-  gitlab: ENV["RD_GITLAB"],
-  summary: ENV["RD_SUMMARY"] || "ruby-dog-scan.json"
+  manifest: ENV["GUARDIAN_MANIFEST"] || ENV["RD_MANIFEST"] || "Gemfile.lock",
+  project: ENV["GUARDIAN_PROJECT"] || ENV["RD_PROJECT"] || "standalone",
+  fail_on_kev: (ENV["GUARDIAN_FAIL_KEV"] || ENV["RD_FAIL_KEV"] || "true") != "false",
+  fail_on_severity: ENV["GUARDIAN_FAIL_SEV"] || ENV["RD_FAIL_SEV"] || "high",
+  sarif: ENV["GUARDIAN_SARIF"] || ENV["RD_SARIF"] || "the-guardian.sarif",
+  sbom: ENV["GUARDIAN_SBOM"] || ENV["RD_SBOM"] || "the-guardian-sbom.cdx.json",
+  gitlab: ENV["GUARDIAN_GITLAB"] || ENV["RD_GITLAB"],
+  summary: ENV["GUARDIAN_SUMMARY"] || ENV["RD_SUMMARY"] || "the-guardian-scan.json"
 }
 
 OptionParser.new do |opts|
-  opts.banner = "Usage: bin/ruby-dog-scan [options]"
+  opts.banner = "Usage: bin/guardian-scan [options]"
   opts.on("--manifest PATH", "Path to lockfile or manifest") { |v| options[:manifest] = v }
   opts.on("--project NAME", "Project label") { |v| options[:project] = v }
   opts.on("--fail-on-kev BOOL", "Fail on CISA KEV findings (true/false)") { |v| options[:fail_on_kev] = v.downcase != "false" }
@@ -34,16 +34,16 @@ OptionParser.new do |opts|
 end.parse!
 
 unless File.file?(options[:manifest])
-  warn "Ruby Dog error: manifest not found at #{options[:manifest]}"
+  warn "The Guardian error: manifest not found at #{options[:manifest]}"
   exit 2
 end
 
 ENV["RAILS_ENV"] = "production"
 ENV["SECRET_KEY_BASE"] ||= "ephemeral-ci-scan-#{Process.pid}-#{Time.now.to_i}"
-ENV["RUBY_DOG_DATABASE_PATH"] ||= "/tmp/ruby-dog-ci-#{Process.pid}.sqlite3"
-ENV["RUBY_DOG_ALLOW_UNAUTHENTICATED"] ||= "true"
-ENV["RUBY_DOG_FORCE_SSL"] ||= "false"
-ENV["RUBY_DOG_ASSUME_SSL"] ||= "false"
+ENV["GUARDIAN_DATABASE_PATH"] ||= "/tmp/the-guardian-ci-#{Process.pid}.sqlite3"
+ENV["GUARDIAN_ALLOW_UNAUTHENTICATED"] ||= "true"
+ENV["GUARDIAN_FORCE_SSL"] ||= "false"
+ENV["GUARDIAN_ASSUME_SSL"] ||= "false"
 
 require_relative "../config/environment"
 
@@ -58,12 +58,12 @@ begin
     sync: true
   )
 rescue ScanRunner::ValidationError => e
-  warn "Ruby Dog error: #{e.message}"
+  warn "The Guardian error: #{e.message}"
   exit 2
 end
 
 unless scan.completed?
-  warn "Ruby Dog error: scan failed (#{scan.error_message || scan.status})"
+  warn "The Guardian error: scan failed (#{scan.error_message || scan.status})"
   exit 2
 end
 
@@ -86,7 +86,7 @@ write_out.call(options[:sbom], SbomGenerator.new(scan).to_json)
 write_out.call(options[:gitlab], GitlabExporter.new(scan).to_json) if options[:gitlab].present?
 write_out.call(options[:summary], JSON.pretty_generate(summary))
 
-puts "Ruby Dog scanned #{scan.filename} (#{scan.total_dependencies} dependencies, source: #{scan.advisory_source}): " \
+puts "The Guardian scanned #{scan.filename} (#{scan.total_dependencies} dependencies, source: #{scan.advisory_source}): " \
      "#{scan.total_vulnerabilities} vulnerabilities (#{summary[:kev_count]} CISA KEV) - gate #{summary[:gate_passed] ? 'PASSED' : 'FAILED'}."
 
 unless summary[:gate_passed]

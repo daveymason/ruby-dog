@@ -11,24 +11,24 @@ spec:
       options: ["none", "low", "medium", "high", "critical"]
       description: "Minimum severity threshold to fail the pipeline"
     version:
-      default: "0.6.0"
-      description: "Ruby Dog container image tag"
+      default: "0.7.0"
+      description: "The Guardian container image tag"
     stage:
       default: "test"
       description: "GitLab CI pipeline stage"
 ---
-ruby_dog_dependency_audit:
+the_guardian_dependency_audit:
   stage: $[[ inputs.stage ]]
   image:
-    name: ghcr.io/daveymason/ruby-dog:$[[ inputs.version ]]
+    name: ghcr.io/daveymason/the-guardian:$[[ inputs.version ]]
     entrypoint: [""]
   script:
-    - /rails/bin/ruby-dog-scan --manifest "$CI_PROJECT_DIR/$[[ inputs.manifest ]]" --project "$CI_PROJECT_PATH" --fail-on-kev "$[[ inputs.fail_on_kev ]]" --fail-on-severity "$[[ inputs.fail_on_severity ]]" --sarif "$CI_PROJECT_DIR/ruby-dog.sarif" --sbom "$CI_PROJECT_DIR/ruby-dog-sbom.cdx.json" --gitlab "$CI_PROJECT_DIR/gl-dependency-scanning-report.json"
+    - /rails/bin/guardian-scan --manifest "$CI_PROJECT_DIR/$[[ inputs.manifest ]]" --project "$CI_PROJECT_PATH" --fail-on-kev "$[[ inputs.fail_on_kev ]]" --fail-on-severity "$[[ inputs.fail_on_severity ]]" --sarif "$CI_PROJECT_DIR/the-guardian.sarif" --sbom "$CI_PROJECT_DIR/the-guardian-sbom.cdx.json" --gitlab "$CI_PROJECT_DIR/gl-dependency-scanning-report.json"
   artifacts:
     when: always
     paths:
-      - ruby-dog.sarif
-      - ruby-dog-sbom.cdx.json
+      - the-guardian.sarif
+      - the-guardian-sbom.cdx.json
       - gl-dependency-scanning-report.json
     reports:
       dependency_scanning: gl-dependency-scanning-report.json

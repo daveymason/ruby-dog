@@ -39,6 +39,9 @@
 /node_modules
 
 # Ignore local standalone scan outputs
+/the-guardian.sarif
+/the-guardian-sbom.cdx.json
+/the-guardian-scan.json
 /ruby-dog.sarif
 /ruby-dog-sbom.cdx.json
 /ruby-dog-scan.json

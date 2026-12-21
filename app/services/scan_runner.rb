@@ -1,7 +1,7 @@
 # Shared manifest validation, Scan creation, audit execution, and summary
 # serialization used by the web UI, REST API, and standalone CLI scanner.
 class ScanRunner
-  MAX_UPLOAD_BYTES = (ENV["RUBY_DOG_MAX_UPLOAD_BYTES"] || ENV["GUARDRAIL_MAX_UPLOAD_BYTES"] || (5 * 1024 * 1024)).to_i
+  MAX_UPLOAD_BYTES = (ENV["GUARDIAN_MAX_UPLOAD_BYTES"] || ENV["RUBY_DOG_MAX_UPLOAD_BYTES"] || ENV["GUARDRAIL_MAX_UPLOAD_BYTES"] || (5 * 1024 * 1024)).to_i
 
   class ValidationError < StandardError
     attr_reader :status

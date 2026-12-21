@@ -19,7 +19,7 @@ class EvidencePackBuilder
 
   def filename
     base = @scan.filename.to_s.parameterize.presence || "scan-#{@scan.id}"
-    "ruby-dog-evidence-#{base}.zip"
+    "the-guardian-evidence-#{base}.zip"
   end
 
   def render

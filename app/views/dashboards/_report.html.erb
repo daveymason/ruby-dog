@@ -3,7 +3,7 @@
   <div class="gr-empty">
     <span class="gr-emoji" aria-hidden="true">🛡️</span>
     <h2>No scans yet</h2>
-    <p>Upload a lockfile or manifest above and Ruby Dog will check for vulnerable dependencies for you.</p>
+    <p>Upload a lockfile or manifest above and The Guardian will check for vulnerable dependencies for you.</p>
   </div>
 
 <% elsif scan.in_progress? %>
@@ -58,7 +58,7 @@
       <span class="fh-ui-alert-icon" aria-hidden="true">⚠️</span>
       <div class="fh-ui-alert-content">
         <p class="fh-ui-alert-title">Limited offline advisory coverage (<%= scan.advisory_source.humanize %>)</p>
-        <p class="fh-ui-alert-text">OSV.dev was unreachable for part or all of this scan, so Ruby Dog fell back to its bundled offline advisory table. Re-scan when OSV.dev is reachable for full CVE coverage.</p>
+        <p class="fh-ui-alert-text">OSV.dev was unreachable for part or all of this scan, so The Guardian fell back to its bundled offline advisory table. Re-scan when OSV.dev is reachable for full CVE coverage.</p>
       </div>
     </div>
   <% end %>
@@ -166,7 +166,7 @@
             </div>
           <% end %>
 
-          <%# Interactive FatheadUI filter chips (CSP-strict, wired in ruby_dog.js). %>
+          <%# Interactive FatheadUI filter chips (CSP-strict, wired in the_guardian.js). %>
           <div class="fh-ui-flex fh-ui-flex-wrap fh-ui-items-center fh-ui-gap-xs gr-block" role="group" aria-label="Filter vulnerabilities">
             <label class="fh-ui-chip"><input type="checkbox" class="gr-filter-chip" data-filter="kev"> 🔥 KEV Only</label>
             <label class="fh-ui-chip"><input type="checkbox" class="gr-filter-chip" data-filter="fixable"> 🔧 Fix Available</label>

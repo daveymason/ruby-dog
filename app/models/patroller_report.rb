@@ -3,7 +3,7 @@ require "json"
 # PatrollerReport
 # ---------------
 # Ingests OASIS SARIF v2.1.0 output from The Patroller (AI agent harness & MCP
-# security linter) so Ruby Dog's compliance dashboard & Evidence Zip cover both
+# security linter) so The Guardian's compliance dashboard & Evidence Zip cover both
 # third-party dependency security and AI agent/MCP security in one place.
 class PatrollerReport < ApplicationRecord
   belongs_to :project, optional: true

@@ -21,7 +21,7 @@ class ScheduledRescanJobTest < ActiveSupport::TestCase
   end
 
   test "re-scans enabled project and invokes webhook when new CVEs are detected" do
-    project = Project.create!(name: "Core App", webhook_url: "https://hooks.example.test/ruby-dog")
+    project = Project.create!(name: "Core App", webhook_url: "https://hooks.example.test/the-guardian")
     # Prior completed scan had 0 vulnerabilities recorded.
     create_scan(project: project, filename: "Gemfile.lock", file_type: "gemfile", raw_content: GEMFILE_LOCK)
 

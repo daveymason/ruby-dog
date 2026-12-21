@@ -50,7 +50,7 @@ class AuditManifestJob < ApplicationJob
   end
 
   # Match dependencies against OSV.dev via batched queries (/v1/querybatch),
-  # respecting GUARDRAIL_OFFLINE_ONLY and GUARDRAIL_PRIVATE_SCOPES. Enriches
+  # respecting GUARDIAN_OFFLINE_ONLY and GUARDIAN_PRIVATE_SCOPES. Enriches
   # hits with CISA KEV status and records honest advisory provenance on the scan.
   def record_vulnerabilities(scan, dependencies)
     return "osv" if dependencies.empty?
@@ -119,12 +119,12 @@ class AuditManifestJob < ApplicationJob
   end
 
   def offline_only?
-    val = ENV["RUBY_DOG_OFFLINE_ONLY"].presence || ENV["GUARDRAIL_OFFLINE_ONLY"].presence
+    val = ENV["GUARDIAN_OFFLINE_ONLY"].presence || ENV["RUBY_DOG_OFFLINE_ONLY"].presence || ENV["GUARDRAIL_OFFLINE_ONLY"].presence
     ActiveModel::Type::Boolean.new.cast(val) == true
   end
 
   def private_package?(name)
-    raw = ENV["RUBY_DOG_PRIVATE_SCOPES"].presence || ENV["GUARDRAIL_PRIVATE_SCOPES"].presence
+    raw = ENV["GUARDIAN_PRIVATE_SCOPES"].presence || ENV["RUBY_DOG_PRIVATE_SCOPES"].presence || ENV["GUARDRAIL_PRIVATE_SCOPES"].presence
     scopes = raw.to_s.split(",").map(&:strip).reject(&:empty?)
     return false if scopes.empty?
 

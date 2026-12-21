@@ -1,6 +1,6 @@
 # Nis2Mapping
 # -----------
-# Maps the kind of evidence Ruby Dog produces — a dependency inventory plus the
+# Maps the kind of evidence The Guardian produces — a dependency inventory plus the
 # known vulnerabilities affecting it — onto the specific obligations of the NIS2
 # Directive (Directive (EU) 2022/2555).
 #

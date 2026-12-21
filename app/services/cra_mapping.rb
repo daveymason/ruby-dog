@@ -1,6 +1,6 @@
 # CraMapping
 # ----------
-# Maps Ruby Dog's SBOM, vulnerability scan, CISA KEV enrichment, and CycloneDX
+# Maps The Guardian's SBOM, vulnerability scan, CISA KEV enrichment, and CycloneDX
 # VEX triage workflow onto the operative clauses of the EU Cyber Resilience Act
 # — Regulation (EU) 2024/2847 (reporting obligations active Sept 11, 2026; full
 # SBOM & lifecycle enforcement Dec 11, 2027).
@@ -16,7 +16,7 @@ module CraMapping
       clause: "identify and document vulnerabilities and components contained in " \
               "products with digital elements, including by drawing up a software " \
               "bill of materials in a commonly used and machine-readable format",
-      relevance: "Ruby Dog's CycloneDX 1.5 SBOM export inventories every parsed " \
+      relevance: "The Guardian's CycloneDX 1.5 SBOM export inventories every parsed " \
                  "component (with purls) and links active vulnerabilities and VEX " \
                  "triage decisions in one machine-readable artifact."
     ),

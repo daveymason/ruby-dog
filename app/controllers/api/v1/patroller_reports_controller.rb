@@ -3,7 +3,7 @@ module Api
     # PatrollerReportsController
     # --------------------------
     # Ingests OASIS SARIF v2.1.0 output from The Patroller CLI in CI/CD so
-    # Ruby Dog tracks AI agent harness & MCP security alongside dependency CVEs.
+    # The Guardian tracks AI agent harness & MCP security alongside dependency CVEs.
     class PatrollerReportsController < BaseController
       before_action :require_write_access!, only: :create
 

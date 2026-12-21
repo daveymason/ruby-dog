@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Lint agent instructions & MCP configs
-        uses: daveymason/the-patroller@v0.2.2
+        uses: daveymason/the-patroller@v0.3.0
         with:
           path: "."
           format: "sarif"
@@ -52,8 +52,8 @@ jobs:
         with:
           sarif_file: patroller.sarif
 
-  ruby-dog:
-    name: Ruby Dog (Gemfile.lock Self-Audit)
+  the-guardian:
+    name: The Guardian (Gemfile.lock Self-Audit)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -61,18 +61,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Scan Gemfile.lock with Ruby Dog
-        uses: daveymason/ruby-dog@v0.6.0
+      - name: Scan Gemfile.lock with The Guardian
+        uses: ./
         with:
           manifest: Gemfile.lock
           fail-on-kev: "true"
           fail-on-severity: "high"
-          sarif-output: ruby-dog.sarif
-          sbom-output: ruby-dog-sbom.cdx.json
+          sarif-output: the-guardian.sarif
+          sbom-output: the-guardian-sbom.cdx.json
 
       - name: Upload SARIF to GitHub Code Scanning
         uses: github/codeql-action/upload-sarif@v3
         if: always()
         continue-on-error: true
         with:
-          sarif_file: ruby-dog.sarif
+          sarif_file: the-guardian.sarif

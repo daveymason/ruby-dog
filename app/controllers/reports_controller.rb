@@ -11,7 +11,7 @@ class ReportsController < ApplicationController
 
     pdf = build_pdf(vuln)
     send_data pdf.render,
-      filename: "#{"ruby-dog-#{vuln.package_name}-#{vuln.cve_id}".parameterize}.pdf",
+      filename: "#{"the-guardian-#{vuln.package_name}-#{vuln.cve_id}".parameterize}.pdf",
       type: "application/pdf",
       disposition: "attachment"
   end
@@ -24,7 +24,7 @@ class ReportsController < ApplicationController
       return
     end
 
-    base = [ "ruby-dog-audit", scan.project&.name, scan.filename ].compact.join("-").parameterize
+    base = [ "the-guardian-audit", scan.project&.name, scan.filename ].compact.join("-").parameterize
     send_data ScanReportPdf.new(scan).render,
       filename: "#{base}.pdf",
       type: "application/pdf",
@@ -36,8 +36,8 @@ class ReportsController < ApplicationController
   def build_pdf(vuln)
     pdf = Prawn::Document.new(page_size: "A4", margin: 48)
 
-    pdf.fill_color "219EFF"
-    pdf.text "Ruby Dog", size: 20, style: :bold
+    pdf.fill_color "9A6A0F"
+    pdf.text "The Guardian", size: 20, style: :bold
     pdf.fill_color "000000"
     pdf.text "Dependency Vulnerability Report", size: 11, color: "666666"
     pdf.move_down 16
@@ -72,10 +72,10 @@ class ReportsController < ApplicationController
       target = vuln.fixed_version.presence || "the latest patched release"
       pdf.text clean("Upgrade #{vuln.package_name} to #{target} or later, then re-audit."), size: 10, leading: 3
       pdf.move_down 6
-      pdf.text "Tip: generate AI remediation in Ruby Dog for step-by-step guidance.", size: 9, color: "888888", style: :italic
+      pdf.text "Tip: generate AI remediation in The Guardian for step-by-step guidance.", size: 9, color: "888888", style: :italic
     end
 
-    pdf.number_pages "Ruby Dog · generated <page> — not a substitute for vendor advisories",
+    pdf.number_pages "The Guardian · cyberdog.ie · generated <page> — not a substitute for vendor advisories",
       at: [ 0, 0 ], size: 8, color: "AAAAAA", align: :center
     pdf
   end
@@ -94,7 +94,7 @@ class ReportsController < ApplicationController
   end
 
   def section(pdf, title)
-    pdf.fill_color "219EFF"
+    pdf.fill_color "9A6A0F"
     pdf.text title, size: 12, style: :bold
     pdf.fill_color "000000"
     pdf.move_down 4

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title><%= content_for(:title) || "Ruby Dog — Dependency Vulnerability & Compliance Auditor" %></title>
+    <title><%= content_for(:title) || "The Guardian — Dependency & Compliance Gate" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Ruby Dog">
+    <meta name="application-name" content="The Guardian">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -16,24 +16,26 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Vendored FatheadUI design framework (self-hosted, zero CDN egress). %>
+    <%# Vendored FatheadUI v0.7.0 + official Cyberdog Obsidian & Gold theme (self-hosted, zero CDN egress). %>
     <%= stylesheet_link_tag "fathead_ui" %>
+    <%= stylesheet_link_tag "cyberdog_theme" %>
 
-    <%# Ruby Dog supplemental styles (loaded after FatheadUI). %>
+    <%# The Guardian supplemental styles (loaded after FatheadUI). %>
     <%= stylesheet_link_tag "application" %>
 
-    <%# Minimal vanilla JS for drag-and-drop uploads & smart polling (CSP-strict). %>
-    <%= javascript_include_tag "ruby_dog", defer: true %>
+    <%# Minimal vanilla JS for drag-and-drop uploads, theme toggle & smart polling (CSP-strict). %>
+    <%= javascript_include_tag "the_guardian", defer: true %>
   </head>
 
-  <%# `fh-ui` activates the whole design kit; data-theme="light" = corporate light mode. %>
+  <%# `fh-ui` activates the whole design kit; omit/override data-theme via masthead toggle. %>
   <body class="fh-ui" data-theme="light">
     <main class="gr-shell">
       <header class="gr-masthead">
-        <span class="gr-logo" aria-hidden="true">🐶</span>
+        <img src="/icon.png" alt="The Guardian" class="gr-logo-img gr-logo-light" width="46" height="46">
+        <img src="/icon-dark-bg.png" alt="The Guardian" class="gr-logo-img gr-logo-dark" width="46" height="46">
         <div>
-          <h1 class="fh-ui-main-title">Ruby Dog</h1>
-          <p class="fh-ui-subtitle">Automated Dependency Vulnerability &amp; Compliance Auditor</p>
+          <h1 class="fh-ui-main-title">The Guardian</h1>
+          <p class="fh-ui-subtitle">Dependency &amp; Compliance Gate · cyberdog.ie</p>
         </div>
         <div class="gr-masthead-action">
           <nav class="gr-nav-pills" aria-label="Primary navigation">
@@ -41,6 +43,7 @@
             <%= link_to "Projects", projects_path, class: "gr-nav-pill #{'is-active' if controller_name == 'projects'}" %>
             <%= link_to "Compliance", compliance_path, class: "gr-nav-pill #{'is-active' if controller_name == 'compliance'}" %>
           </nav>
+          <button type="button" id="gr-theme-toggle" class="fh-ui-button gr-btn-sm ghost fh-ui-no-print" aria-label="Toggle light or dark mode">Dark</button>
           <%= yield :masthead_action %>
           <% if authentication_enabled? && authenticated? %>
             <%= button_to "Sign out", session_path, method: :delete, class: "fh-ui-button gr-btn-sm ghost" %>

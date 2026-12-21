@@ -22,10 +22,10 @@ Rails.application.configure do
   # config.asset_host = "http://assets.example.com"
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  config.assume_ssl = (ENV["RUBY_DOG_ASSUME_SSL"] || ENV["GUARDRAIL_ASSUME_SSL"] || "true") == "true"
+  config.assume_ssl = (ENV["GUARDIAN_ASSUME_SSL"] || ENV["RUBY_DOG_ASSUME_SSL"] || ENV["GUARDRAIL_ASSUME_SSL"] || "true") == "true"
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  config.force_ssl = (ENV["RUBY_DOG_FORCE_SSL"] || ENV["GUARDRAIL_FORCE_SSL"] || "true") == "true"
+  config.force_ssl = (ENV["GUARDIAN_FORCE_SSL"] || ENV["RUBY_DOG_FORCE_SSL"] || ENV["GUARDRAIL_FORCE_SSL"] || "true") == "true"
 
   # Skip http-to-https redirect for the default health check endpoint.
   config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
@@ -45,7 +45,7 @@ Rails.application.configure do
 
   # Enable SQLite-backed Solid Cache and Solid Queue once their schema files
   # (db/cache_schema.rb, db/queue_schema.rb) are installed and migrated.
-  if (ENV["RUBY_DOG_SOLID_ADAPTERS"] || ENV["GUARDRAIL_SOLID_ADAPTERS"]) == "true"
+  if (ENV["GUARDIAN_SOLID_ADAPTERS"] || ENV["RUBY_DOG_SOLID_ADAPTERS"] || ENV["GUARDRAIL_SOLID_ADAPTERS"]) == "true"
     config.cache_store = :solid_cache_store
     config.active_job.queue_adapter = :solid_queue
     config.solid_queue.connects_to = { database: { writing: :queue } }
@@ -78,7 +78,7 @@ Rails.application.configure do
   config.active_record.attributes_for_inspect = [ :id ]
 
   # Enable DNS rebinding protection and other `Host` header attacks when configured.
-  allowed_hosts = ENV["RUBY_DOG_ALLOWED_HOSTS"].presence || ENV["GUARDRAIL_ALLOWED_HOSTS"].presence
+  allowed_hosts = ENV["GUARDIAN_ALLOWED_HOSTS"].presence || ENV["RUBY_DOG_ALLOWED_HOSTS"].presence || ENV["GUARDRAIL_ALLOWED_HOSTS"].presence
   if allowed_hosts.present?
     config.hosts = allowed_hosts.split(",").map(&:strip).reject(&:empty?)
     config.host_authorization = { exclude: ->(request) { request.path == "/up" } }

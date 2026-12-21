@@ -1,5 +1,5 @@
 <section class="fh-ui-card gr-auth-card" aria-label="Sign in">
-  <h2>Sign in to Ruby Dog</h2>
+  <h2>Sign in to The Guardian</h2>
 
   <% if User.exists? %>
     <p class="gr-muted gr-block">Sign in with your team account (RBAC: Admin, Engineer, or Auditor).</p>
@@ -20,7 +20,7 @@
   <% end %>
 
   <% if configured_auth_token.present? || !User.exists? %>
-    <p class="gr-muted gr-block">Enter the access token configured via <code>RUBY_DOG_AUTH_TOKEN</code>.</p>
+    <p class="gr-muted gr-block">Enter the access token configured via <code>GUARDIAN_AUTH_TOKEN</code>.</p>
     <%= form_with url: session_path, method: :post, class: "gr-block" do |f| %>
       <div class="fh-ui-form-group">
         <%= f.label :token, "Access token", class: "fh-ui-form-label" %>

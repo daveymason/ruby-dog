@@ -2,7 +2,7 @@
 # enqueues background work and redirects back to the dashboard, which polls for
 # results via its auto-refresh.
 class RemediationsController < ApplicationController
-  MAX_BULK_REMEDIATIONS = (ENV["RUBY_DOG_MAX_BULK_REMEDIATIONS"] || ENV["GUARDRAIL_MAX_BULK_REMEDIATIONS"] || 25).to_i
+  MAX_BULK_REMEDIATIONS = (ENV["GUARDIAN_MAX_BULK_REMEDIATIONS"] || ENV["RUBY_DOG_MAX_BULK_REMEDIATIONS"] || ENV["GUARDRAIL_MAX_BULK_REMEDIATIONS"] || 25).to_i
 
   before_action :require_write_access!
 

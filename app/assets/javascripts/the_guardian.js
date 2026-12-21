@@ -1,9 +1,63 @@
-// Ruby Dog lightweight progressive enhancement (CSP-strict external file):
+// The Guardian lightweight progressive enhancement (CSP-strict external file):
+// 0. Cyberdog Obsidian & Gold light/dark theme toggle (syncs meta color-scheme + localStorage)
 // 1. Drag-and-drop manifest upload
 // 2. Active tab URL sync (?tab=...) so refreshes never reset your active tab
 // 3. Non-disruptive JSON polling while scans/remediations are in progress
 // 4. Client-side FatheadUI filter chips for vulnerability table
 document.addEventListener("DOMContentLoaded", function () {
+  // --- 0. Light / Dark theme toggle --------------------------------------
+  var themeBtn = document.getElementById("gr-theme-toggle");
+  var themeMeta = document.querySelector('meta[name="color-scheme"]');
+  var THEME_KEY = "guardian-color-scheme";
+  var mql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  function systemScheme() {
+    return mql && mql.matches ? "dark" : "light";
+  }
+
+  function storedScheme() {
+    try {
+      var v = window.localStorage.getItem(THEME_KEY);
+      return v === "dark" || v === "light" ? v : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function applyTheme(override) {
+    var effective = override || systemScheme();
+    document.body.setAttribute("data-theme", effective);
+    if (themeMeta) themeMeta.setAttribute("content", override || "light dark");
+    if (themeBtn) {
+      themeBtn.textContent = effective === "dark" ? "Light" : "Dark";
+      themeBtn.setAttribute("aria-pressed", effective === "dark" ? "true" : "false");
+    }
+  }
+
+  applyTheme(storedScheme());
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var current = document.body.getAttribute("data-theme") || systemScheme();
+      var target = current === "dark" ? "light" : "dark";
+      var nextOverride = target === systemScheme() ? null : target;
+      try {
+        if (nextOverride) window.localStorage.setItem(THEME_KEY, nextOverride);
+        else window.localStorage.removeItem(THEME_KEY);
+      } catch (_) { /* storage unavailable */ }
+      applyTheme(nextOverride);
+    });
+  }
+
+  window.addEventListener("storage", function (e) {
+    if (e.key === THEME_KEY) applyTheme(storedScheme());
+  });
+  if (mql && mql.addEventListener) {
+    mql.addEventListener("change", function () {
+      if (!storedScheme()) applyTheme(null);
+    });
+  }
+
   // --- 1. Drag-and-drop upload -------------------------------------------
   var dz    = document.getElementById("gr-dropzone");
   var input = document.getElementById("manifest");

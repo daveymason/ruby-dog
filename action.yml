@@ -1,17 +1,17 @@
-name: "Ruby Dog — Dependency & Compliance Gate"
+name: "The Guardian — Dependency & Compliance Gate"
 author: "daveymason"
-description: "Scan lockfiles with Ruby Dog (standalone or hosted), enforce CISA KEV/EPSS gates, and export SARIF + CycloneDX SBOM."
+description: "Scan lockfiles with The Guardian (standalone or hosted), enforce CISA KEV/EPSS gates, and export SARIF + CycloneDX SBOM."
 branding:
   icon: "shield"
-  color: "red"
+  color: "yellow"
 
 inputs:
   url:
-    description: "Optional Ruby Dog server URL. Leave empty to run standalone inside CI with zero server setup."
+    description: "Optional The Guardian server URL. Leave empty to run standalone inside CI with zero server setup."
     required: false
     default: ""
   token:
-    description: "Bearer token (RUBY_DOG_AUTH_TOKEN) when connecting to a hosted Ruby Dog server"
+    description: "Bearer token (GUARDIAN_AUTH_TOKEN) when connecting to a hosted The Guardian server"
     required: false
     default: ""
   manifest:
@@ -33,105 +33,105 @@ inputs:
   sarif-output:
     description: "Output path for OASIS SARIF v2.1.0 report"
     required: false
-    default: "ruby-dog.sarif"
+    default: "the-guardian.sarif"
   sbom-output:
     description: "Output path for CycloneDX 1.5 SBOM + VEX JSON (standalone mode)"
     required: false
-    default: "ruby-dog-sbom.cdx.json"
+    default: "the-guardian-sbom.cdx.json"
   image:
-    description: "Optional container image override for standalone mode (defaults to ghcr.io/daveymason/ruby-dog matching action ref)"
+    description: "Optional container image override for standalone mode (defaults to ghcr.io/daveymason/the-guardian matching action ref)"
     required: false
     default: ""
 
 runs:
   using: "composite"
   steps:
-    - name: Run Ruby Dog scan
+    - name: Run The Guardian scan
       shell: bash
       env:
-        RD_URL: ${{ inputs.url }}
-        RD_TOKEN: ${{ inputs.token }}
-        RD_MANIFEST: ${{ inputs.manifest }}
-        RD_PROJECT: ${{ inputs.project }}
-        RD_FAIL_KEV: ${{ inputs.fail-on-kev }}
-        RD_FAIL_SEV: ${{ inputs.fail-on-severity }}
-        RD_SARIF: ${{ inputs.sarif-output }}
-        RD_SBOM: ${{ inputs.sbom-output }}
-        RD_IMAGE: ${{ inputs.image }}
+        GUARDIAN_URL: ${{ inputs.url }}
+        GUARDIAN_TOKEN: ${{ inputs.token }}
+        GUARDIAN_MANIFEST: ${{ inputs.manifest }}
+        GUARDIAN_PROJECT: ${{ inputs.project }}
+        GUARDIAN_FAIL_KEV: ${{ inputs.fail-on-kev }}
+        GUARDIAN_FAIL_SEV: ${{ inputs.fail-on-severity }}
+        GUARDIAN_SARIF: ${{ inputs.sarif-output }}
+        GUARDIAN_SBOM: ${{ inputs.sbom-output }}
+        GUARDIAN_IMAGE: ${{ inputs.image }}
         ACTION_REF: ${{ github.action_ref }}
         ACTION_PATH: ${{ github.action_path }}
       run: |
         set -euo pipefail
 
-        if [ -n "$RD_URL" ]; then
-          # Hosted Server Mode: POST lockfile to persistent Ruby Dog compliance hub
+        if [ -n "$GUARDIAN_URL" ]; then
+          # Hosted Server Mode: POST lockfile to persistent The Guardian compliance hub
           AUTH_ARGS=()
-          if [ -n "$RD_TOKEN" ]; then
-            AUTH_ARGS=(-H "Authorization: Bearer $RD_TOKEN")
+          if [ -n "$GUARDIAN_TOKEN" ]; then
+            AUTH_ARGS=(-H "Authorization: Bearer $GUARDIAN_TOKEN")
           fi
 
-          RESP=$(curl -fsS -X POST "${RD_URL%/}/api/v1/scans" \
+          RESP=$(curl -fsS -X POST "${GUARDIAN_URL%/}/api/v1/scans" \
             "${AUTH_ARGS[@]}" \
-            -F "manifest=@${RD_MANIFEST}" \
-            -F "project=${RD_PROJECT}" \
+            -F "manifest=@${GUARDIAN_MANIFEST}" \
+            -F "project=${GUARDIAN_PROJECT}" \
             -F "sync=true" \
-            -F "fail_on_kev=${RD_FAIL_KEV}" \
-            -F "fail_on_severity=${RD_FAIL_SEV}")
+            -F "fail_on_kev=${GUARDIAN_FAIL_KEV}" \
+            -F "fail_on_severity=${GUARDIAN_FAIL_SEV}")
 
-          echo "$RESP" > ruby-dog-scan.json
-          SCAN_ID=$(python3 -c 'import json; print(json.load(open("ruby-dog-scan.json"))["id"])')
-          GATE_PASSED=$(python3 -c 'import json; print(str(json.load(open("ruby-dog-scan.json")).get("gate_passed")).lower())')
+          echo "$RESP" > the-guardian-scan.json
+          SCAN_ID=$(python3 -c 'import json; print(json.load(open("the-guardian-scan.json"))["id"])')
+          GATE_PASSED=$(python3 -c 'import json; print(str(json.load(open("the-guardian-scan.json")).get("gate_passed")).lower())')
 
-          curl -fsS "${AUTH_ARGS[@]}" "${RD_URL%/}/api/v1/scans/${SCAN_ID}/sarif" -o "$RD_SARIF"
+          curl -fsS "${AUTH_ARGS[@]}" "${GUARDIAN_URL%/}/api/v1/scans/${SCAN_ID}/sarif" -o "$GUARDIAN_SARIF"
 
           if [ "$GATE_PASSED" != "true" ]; then
-            echo "::error::Ruby Dog CI gate failed — check $RD_SARIF or ruby-dog-scan.json"
+            echo "::error::The Guardian CI gate failed — check $GUARDIAN_SARIF or the-guardian-scan.json"
             exit 1
           fi
           exit 0
         fi
 
         # Standalone Zero-Server Mode: run ephemeral container directly on the runner
-        IMAGE="$RD_IMAGE"
+        IMAGE="$GUARDIAN_IMAGE"
         if [ -z "$IMAGE" ]; then
           if [[ "$ACTION_REF" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
-            IMAGE="ghcr.io/daveymason/ruby-dog:${BASH_REMATCH[1]}"
+            IMAGE="ghcr.io/daveymason/the-guardian:${BASH_REMATCH[1]}"
           else
-            IMAGE="ghcr.io/daveymason/ruby-dog:latest"
+            IMAGE="ghcr.io/daveymason/the-guardian:latest"
           fi
         fi
 
         if ! docker pull -q "$IMAGE" >/dev/null 2>&1; then
           echo "Container image $IMAGE unavailable; building locally from $ACTION_PATH..."
-          IMAGE="ruby-dog-action-local:ci"
+          IMAGE="the-guardian-action-local:ci"
           docker build -q -t "$IMAGE" "$ACTION_PATH"
         fi
 
-        OUT_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/ruby-dog-out-XXXXXX")"
+        OUT_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/the-guardian-out-XXXXXX")"
         chmod 777 "$OUT_DIR"
 
         set +e
         docker run --rm \
           -v "$PWD:/work:ro" \
           -v "$OUT_DIR:/out" \
-          -e RD_MANIFEST="/work/${RD_MANIFEST}" \
-          -e RD_PROJECT="${RD_PROJECT}" \
-          -e RD_FAIL_KEV="${RD_FAIL_KEV}" \
-          -e RD_FAIL_SEV="${RD_FAIL_SEV}" \
-          -e RD_SARIF="/out/ruby-dog.sarif" \
-          -e RD_SBOM="/out/ruby-dog-sbom.cdx.json" \
-          -e RD_SUMMARY="/out/ruby-dog-scan.json" \
+          -e GUARDIAN_MANIFEST="/work/${GUARDIAN_MANIFEST}" \
+          -e GUARDIAN_PROJECT="${GUARDIAN_PROJECT}" \
+          -e GUARDIAN_FAIL_KEV="${GUARDIAN_FAIL_KEV}" \
+          -e GUARDIAN_FAIL_SEV="${GUARDIAN_FAIL_SEV}" \
+          -e GUARDIAN_SARIF="/out/the-guardian.sarif" \
+          -e GUARDIAN_SBOM="/out/the-guardian-sbom.cdx.json" \
+          -e GUARDIAN_SUMMARY="/out/the-guardian-scan.json" \
           "$IMAGE" \
-          bin/ruby-dog-scan
+          bin/guardian-scan
         STATUS=$?
         set -e
 
-        [ -f "$OUT_DIR/ruby-dog.sarif" ] && cp "$OUT_DIR/ruby-dog.sarif" "$RD_SARIF"
-        [ -f "$OUT_DIR/ruby-dog-sbom.cdx.json" ] && cp "$OUT_DIR/ruby-dog-sbom.cdx.json" "$RD_SBOM"
-        [ -f "$OUT_DIR/ruby-dog-scan.json" ] && cp "$OUT_DIR/ruby-dog-scan.json" "ruby-dog-scan.json"
+        [ -f "$OUT_DIR/the-guardian.sarif" ] && cp "$OUT_DIR/the-guardian.sarif" "$GUARDIAN_SARIF"
+        [ -f "$OUT_DIR/the-guardian-sbom.cdx.json" ] && cp "$OUT_DIR/the-guardian-sbom.cdx.json" "$GUARDIAN_SBOM"
+        [ -f "$OUT_DIR/the-guardian-scan.json" ] && cp "$OUT_DIR/the-guardian-scan.json" "the-guardian-scan.json"
         rm -rf "$OUT_DIR"
 
         if [ "$STATUS" -ne 0 ]; then
-          echo "::error::Ruby Dog CI gate failed (exit $STATUS) — check $RD_SARIF or ruby-dog-scan.json"
+          echo "::error::The Guardian CI gate failed (exit $STATUS) — check $GUARDIAN_SARIF or the-guardian-scan.json"
           exit "$STATUS"
         fi

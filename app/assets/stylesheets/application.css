@@ -1,11 +1,14 @@
 /*
- * Ruby Dog supplemental styles (built on FatheadUI v0.2).
+ * The Guardian supplemental styles (built on FatheadUI v0.7 + cyberdog_theme.css).
  *
- * FatheadUI v0.2 now ships grounded cards, WCAG AA light-theme table headers,
- * opt-in animations, and localized alert/control hover states natively — so
- * this file only adds Ruby Dog's layout shell, severity palette, CSS-only
- * report tab wiring, and domain-specific compliance/remediation components.
+ * FatheadUI v0.7 and cyberdog_theme.css provide Obsidian & Gold light/dark tokens,
+ * surfaces, tables, toolbars, print rules, and accessible controls natively.
  */
+
+/* Theme-aware masthead icon swap */
+.gr-logo-dark { display: none; }
+.fh-ui[data-theme="dark"] .gr-logo-light { display: none; }
+.fh-ui[data-theme="dark"] .gr-logo-dark  { display: block; }
 
 /* 1. Page shell ---------------------------------------------------------- */
 .gr-shell {
@@ -21,6 +24,7 @@
   margin-bottom: var(--fh-lg);
 }
 .gr-masthead .gr-logo { font-size: 2.2rem; line-height: 1; }
+.gr-masthead .gr-logo-img { width: 46px; height: 46px; object-fit: contain; border-radius: 10px; }
 .gr-masthead .fh-ui-main-title,
 .gr-masthead .fh-ui-subtitle { margin-bottom: 0; }
 /* Dial the signature gradient title down to a sensible dashboard size. */

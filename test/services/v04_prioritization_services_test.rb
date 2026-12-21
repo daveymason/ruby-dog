@@ -49,7 +49,7 @@ class V04PrioritizationServicesTest < ActiveSupport::TestCase
 
     sarif = JSON.parse(SarifExporter.new(scan).to_json)
     assert_equal "2.1.0", sarif["version"]
-    assert_equal "Ruby Dog", sarif["runs"].first["tool"]["driver"]["name"]
+    assert_equal "The Guardian", sarif["runs"].first["tool"]["driver"]["name"]
     assert_equal "CVE-2021-23337", sarif["runs"].first["results"].first["ruleId"]
 
     gitlab = JSON.parse(GitlabExporter.new(scan).to_json)
@@ -71,8 +71,8 @@ class V04PrioritizationServicesTest < ActiveSupport::TestCase
       }
       File.write(File.join(dir, "rubygems.json"), JSON.generate(index))
 
-      prev = ENV["RUBY_DOG_OSV_MIRROR_DIR"]
-      ENV["RUBY_DOG_OSV_MIRROR_DIR"] = dir
+      prev = ENV["GUARDIAN_OSV_MIRROR_DIR"]
+      ENV["GUARDIAN_OSV_MIRROR_DIR"] = dir
       begin
         client = LocalOsvClient.new("rubygems")
         assert client.available?
@@ -81,7 +81,7 @@ class V04PrioritizationServicesTest < ActiveSupport::TestCase
         assert_equal "CVE-2025-9999", hits.first[:cve_id]
         assert_empty client.advisories_for("actionpack", "7.1.5")
       ensure
-        ENV["RUBY_DOG_OSV_MIRROR_DIR"] = prev
+        ENV["GUARDIAN_OSV_MIRROR_DIR"] = prev
       end
     end
   end

@@ -1,7 +1,7 @@
 {
   "name": "sample-app",
   "version": "1.0.0",
-  "description": "Sample manifest for exercising Guardrail's npm auditing.",
+  "description": "Sample manifest for exercising The Guardian's npm auditing.",
   "dependencies": {
     "express": "4.17.1",
     "lodash": "^4.17.11",

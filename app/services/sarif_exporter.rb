@@ -2,11 +2,11 @@ require "json"
 
 # SarifExporter
 # -------------
-# Serializes a Ruby Dog scan into OASIS SARIF v2.1.0 JSON for native GitHub
+# Serializes a Guardian scan into OASIS SARIF v2.1.0 JSON for native GitHub
 # Code Scanning / PR security annotations and downstream GRC ingestion.
 class SarifExporter
   SCHEMA_URI   = "https://json.schemastore.org/sarif-2.1.0.json".freeze
-  TOOL_VERSION = "0.4.0".freeze
+  TOOL_VERSION = "0.7.0".freeze
 
   LEVEL_FOR = {
     "critical" => "error",
@@ -21,7 +21,7 @@ class SarifExporter
 
   def filename
     base = @scan.filename.to_s.parameterize.presence || "scan-#{@scan.id}"
-    "ruby-dog-#{base}.sarif"
+    "the-guardian-#{base}.sarif"
   end
 
   def to_json(*)
@@ -30,7 +30,7 @@ class SarifExporter
 
   def as_json
     vulns = @scan.vulnerabilities.by_priority.to_a
-    rules = vulns.uniq { |v| v.cve_id.presence || "RD-#{v.id}" }.map { |v| rule_entry(v) }
+    rules = vulns.uniq { |v| v.cve_id.presence || "TG-#{v.id}" }.map { |v| rule_entry(v) }
 
     {
       "$schema" => SCHEMA_URI,
@@ -39,9 +39,9 @@ class SarifExporter
         {
           "tool" => {
             "driver" => {
-              "name" => "Ruby Dog",
+              "name" => "The Guardian",
               "version" => TOOL_VERSION,
-              "informationUri" => "https://github.com/daveymason/ruby-dog",
+              "informationUri" => "https://github.com/daveymason/the-guardian",
               "rules" => rules
             }
           },
@@ -54,7 +54,7 @@ class SarifExporter
   private
 
   def rule_entry(vuln)
-    id = vuln.cve_id.presence || "RD-#{vuln.id}"
+    id = vuln.cve_id.presence || "TG-#{vuln.id}"
     {
       "id" => id,
       "name" => "#{vuln.package_name} #{id}",
@@ -75,7 +75,7 @@ class SarifExporter
   end
 
   def result_entry(vuln)
-    id = vuln.cve_id.presence || "RD-#{vuln.id}"
+    id = vuln.cve_id.presence || "TG-#{vuln.id}"
     upgrade = UpgradeCommandBuilder.for(
       file_type: @scan.file_type,
       package_name: vuln.package_name,

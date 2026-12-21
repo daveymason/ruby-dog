@@ -60,7 +60,7 @@ class ScheduledRescanJob < ApplicationJob
     return unless resolved_ip
 
     payload = {
-      text: "🐶 Ruby Dog detected #{new_vulns.size} new CVE(s) in #{project.name} (#{scan.filename})",
+      text: "🛡️ The Guardian detected #{new_vulns.size} new CVE(s) in #{project.name} (#{scan.filename})",
       project: project.name,
       scan_id: scan.id,
       new_vulnerabilities: new_vulns.map do |v|
@@ -83,13 +83,13 @@ class ScheduledRescanJob < ApplicationJob
   end
 
   # SSRF + DNS-rebinding defense: resolve the host once, reject any loopback,
-  # RFC1918, or link-local/metadata IP (unless RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS=true),
+  # RFC1918, or link-local/metadata IP (unless GUARDIAN_ALLOW_PRIVATE_WEBHOOKS=true),
   # and return the validated IP to pin directly on Net::HTTP#ipaddr.
   def resolve_allowed_ip(host)
     addrs = Resolv.getaddresses(host)
     return nil if addrs.empty?
 
-    allow_private = (ENV["RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS"] || ENV["GUARDRAIL_ALLOW_PRIVATE_WEBHOOKS"]) == "true"
+    allow_private = (ENV["GUARDIAN_ALLOW_PRIVATE_WEBHOOKS"] || ENV["RUBY_DOG_ALLOW_PRIVATE_WEBHOOKS"] || ENV["GUARDRAIL_ALLOW_PRIVATE_WEBHOOKS"]) == "true"
     return addrs.first if allow_private
 
     safe = addrs.all? do |addr|

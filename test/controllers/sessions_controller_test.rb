@@ -2,14 +2,14 @@ require "test_helper"
 
 class SessionsControllerTest < ActionDispatch::IntegrationTest
   def with_auth_token(token)
-    prev = ENV["RUBY_DOG_AUTH_TOKEN"]
-    ENV["RUBY_DOG_AUTH_TOKEN"] = token
+    prev = ENV["GUARDIAN_AUTH_TOKEN"]
+    ENV["GUARDIAN_AUTH_TOKEN"] = token
     yield
   ensure
-    ENV["RUBY_DOG_AUTH_TOKEN"] = prev
+    ENV["GUARDIAN_AUTH_TOKEN"] = prev
   end
 
-  test "redirects unauthenticated web requests to sign-in when RUBY_DOG_AUTH_TOKEN is set" do
+  test "redirects unauthenticated web requests to sign-in when GUARDIAN_AUTH_TOKEN is set" do
     with_auth_token("super-secret-token") do
       get root_path
       assert_redirected_to new_session_path
