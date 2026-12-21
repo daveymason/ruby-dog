@@ -47,3 +47,17 @@
       - gl-dependency-scanning-report.json
     reports:
       dependency_scanning: gl-dependency-scanning-report.json
+
+.ruby_dog_patroller:
+  image: ghcr.io/daveymason/the-patroller:0.2.2
+  variables:
+    PATROLLER_PATH: "."
+    PATROLLER_FAIL_ON: "high"
+  script:
+    - patroller check "${PATROLLER_PATH}" --format gitlab --fail-on "${PATROLLER_FAIL_ON}" -o gl-code-quality-report.json
+  artifacts:
+    when: always
+    paths:
+      - gl-code-quality-report.json
+    reports:
+      codequality: gl-code-quality-report.json
