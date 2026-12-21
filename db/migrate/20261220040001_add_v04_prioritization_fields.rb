@@ -1,4 +1,4 @@
-class AddV04SnykFields < ActiveRecord::Migration[8.1]
+class AddV04PrioritizationFields < ActiveRecord::Migration[8.1]
   def change
     add_column :vulnerabilities, :epss_score, :float
     add_column :vulnerabilities, :epss_percentile, :float

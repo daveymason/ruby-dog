@@ -2,7 +2,7 @@
 
 > **Branch:** `main` (tagged `v0.5.0`) | **Date:** 2026-12-20 | **Rails 8.1.4.1 / Ruby 4.0.10 / SQLite3 / Vendored FatheadUI `v0.4.0` (WCAG AA verified)**
 > **Verification baseline:** `122 runs, 528 assertions, 0 failures` · **Brakeman:** `0 warnings` (15 controllers, 10 models, 12 templates) · **`bundle-audit`:** `0 vulnerabilities` · **RuboCop:** `105 files inspected, 0 offenses`
-> **Shipped releases:** `v0.3.0` (core hardening + BYO-LLM + 8 lockfiles + KEV + CRA/VEX) · `v0.4.0` (EPSS/0-1000 priority score, SARIF/GitLab CI + gates, `/projects` UI, air-gap OSV mirror, `docs/` launchpad) · `v0.5.0` (6-control Vanta readiness monitor, Patroller SARIF ingestion, per-user PBKDF2 RBAC, immutable `AuditEvent` timeline, SHA-256 Auditor Evidence ZIP, sanitized public Trust Reports)
+> **Shipped releases:** `v0.3.0` (core hardening + BYO-LLM + 8 lockfiles + KEV + CRA/VEX) · `v0.4.0` (EPSS/0-1000 priority score, SARIF/GitLab CI + gates, `/projects` UI, air-gap OSV mirror, `docs/` launchpad) · `v0.5.0` (6-control continuous compliance monitor, Patroller SARIF ingestion, per-user PBKDF2 RBAC, immutable `AuditEvent` timeline, SHA-256 Auditor Evidence ZIP, sanitized public Trust Reports)
 > **Ecosystem peers:** **FatheadUI `v0.4.0`** (on `main`, tagged `v0.4.0`, `10.27 KB` gzipped, 19/19 WCAG AA, `fathead-ui-mcp` stdio server) · **The Patroller `v0.2.0`** (public `daveymason/the-patroller`, Rust CLI + slim WASM playground)
 
 ---
@@ -114,26 +114,26 @@ Current state across the 3-repo suite:
 
 ---
 
-## 5. Next Phase Plan — Ruby Dog `0.4` (Snyk Essentials), `0.5` (Vanta Essentials), GitLab/GitHub Extensions & Dev Launchpad
+## 5. Next Phase Plan — Ruby Dog `0.4` (Exploitability & CI Gates), `0.5` (Continuous Compliance), GitLab/GitHub Extensions & Dev Launchpad
 
-### Strategy Check: Does the Snyk (`0.4`) + Vanta (`0.5`) Positioning Still Make Sense?
+### Strategy Check: Does the Exploitability (`0.4`) + Continuous Compliance (`0.5`) Positioning Still Make Sense?
 **Yes — even more strongly after shipping Ruby Dog `0.3`, The Patroller `v0.1`, and FatheadUI `v0.3`:**
-- Mid-market EU software companies still pay a brutal dual-SaaS tax (**\$15k–\$50k/yr Snyk** + **\$15k–\$40k/yr Vanta**) while sending proprietary lockfiles and compliance artifacts to US clouds.
+- Mid-market EU software companies still pay a brutal dual-SaaS tax (**\$15k–\$50k/yr** for hosted SCA + **\$15k–\$40k/yr** for hosted compliance platforms) while sending proprietary lockfiles and compliance artifacts to US clouds.
 - With **EU CRA 24-hour reporting live since Sept 11, 2026** and **full SBOM/lifecycle enforcement arriving Dec 11, 2027**, buyers actively need a self-hosted tool that combines *actionable engineering triage* (`0.4`) with *auditor-ready compliance proof* (`0.5`).
 - **FatheadUI `v0.3.0`** now ships the exact primitives `0.4`/`0.5` need with zero custom CSS: `.fh-ui-meter` (priority & readiness gauges), `.fh-ui-timeline` (immutable audit logs), `.fh-ui-stepper` (compliance onboarding), `.fh-ui-banner` (24h KEV/CRA alerts), `.fh-ui-toast-stack` (triage feedback), `.fh-ui-chip`, `.fh-ui-segmented`, and `fathead-ui/marketing.css` (for the developer launchpad webpage).
 
 ---
 
-### Ruby Dog `0.4` — The "Snyk Essentials" + CI/GitLab Release (Developer & AppSec Power)
+### Ruby Dog `0.4` — Exploitability Prioritization + CI/GitLab Release (Developer & AppSec Power)
 
-*Goal: Give engineering teams Snyk's highest-value developer ergonomics — exploitability prioritization, copy-paste upgrade commands/diffs, native GitLab & GitHub MR/PR security integration, FatheadUI `v0.3.0` upgrade, and air-gapped OSV support — at zero per-seat SaaS cost.*
+*Goal: Give engineering teams highest-value SCA developer ergonomics — exploitability prioritization, copy-paste upgrade commands/diffs, native GitLab & GitHub MR/PR security integration, FatheadUI `v0.3.0` upgrade, and air-gapped OSV support — at zero per-seat SaaS cost.*
 
 0. **Foundation: Sync FatheadUI `v0.3.0` & Re-add `.github/workflows/ci.yml`** *(Easy — Do First)*
    - Vendor `fathead-ui/dist/fathead-ui.min.css` (`v0.3.0`) into `app/assets/stylesheets/fathead_ui.css` to unlock `.fh-ui-meter`, `.fh-ui-timeline`, `.fh-ui-stepper`, `.fh-ui-banner`, `.fh-ui-toast-stack`, responsive navbar/button-groups, and 100% `color-mix()` theming.
    - Add a clean `.github/workflows/ci.yml` running `bin/ci` (tests, Brakeman, `bundle-audit`, RuboCop) on PRs and pushes to `main`.
 
 1. **Exploitability Priority Score (0–1000) & "Fix These First" View** *(Medium)*
-   - Combine **CISA KEV** (+400), **EPSS** (Exploit Prediction Scoring System — free FIRST.org API, 0–300), **CVSS severity** (0–200), and **Fix Available** (+100) into a single Snyk-style Priority Score rendered with FatheadUI `v0.3` `.fh-ui-meter`.
+   - Combine **CISA KEV** (+400), **EPSS** (Exploit Prediction Scoring System — free FIRST.org API, 0–300), **CVSS severity** (0–200), and **Fix Available** (+100) into a single deterministic Priority Score rendered with FatheadUI `v0.3` `.fh-ui-meter`.
    - Add FatheadUI filter chips (`.fh-ui-chip`: `KEV Only`, `Fix Available`, `Unresolved VEX`, `Critical/High`) and a "Top 5 Highest-Impact Upgrades" summary (showing which single package bump resolves the most CVEs at once).
    - *Files:* `app/services/epss_client.rb` *(new)*, `app/services/priority_scorer.rb` *(new)*, `db/migrate/<ts>_add_epss_and_priority_to_vulnerabilities.rb`, `app/views/dashboards/_report.html.erb`
 
@@ -155,12 +155,12 @@ Current state across the 3-repo suite:
 
 ---
 
-### Ruby Dog `0.5` — The "Vanta Essentials" Release (Compliance, Controls & Buyer Trust)
+### Ruby Dog `0.5` — Continuous Compliance, Controls & Buyer Trust Release
 
 *Goal: Turn Ruby Dog's technical scans into automated, continuous, auditor-ready EU NIS2 + CRA compliance proof — replacing spreadsheets and \$30k GRC add-ons for software supply-chain controls.*
 
 1. **Automated Pass / Fail Compliance Controls & Readiness Score (%)** *(Medium)*
-   - Upgrade the Compliance tab into a **Vanta-style live control monitor** evaluated continuously per Project and org-wide, mapped directly to NIS2 Art. 21/23 & EU CRA Annex I / Art. 14:
+   - Upgrade the Compliance tab into a **continuous live control monitor** evaluated continuously per Project and org-wide, mapped directly to NIS2 Art. 21/23 & EU CRA Annex I / Art. 14:
      - ✅ / ❌ *SBOM freshness*: Valid CycloneDX 1.5 SBOM generated within last 30 days (CRA Annex I, NIS2 Art. 21(2)(d)).
      - ✅ / ❌ *24-Hour Active Exploitation SLA*: Zero un-triaged CISA KEV findings older than 24 hours (CRA Art. 14, NIS2 Art. 23).
      - ✅ / ❌ *Critical Patch SLA*: Zero open Critical findings unresolved > 7 days (configurable policy).
@@ -192,7 +192,7 @@ To let other developers try Ruby Dog in **under 30 seconds** (instead of cloning
      docker run -p 3000:3000 -e RUBY_DOG_ALLOW_UNAUTHENTICATED=true ghcr.io/daveymason/ruby-dog:0.3
      ```
 2. **Static Developer Launchpad Webpage (`docs/` on GitHub Pages, built with FatheadUI `v0.3.0` + `fathead-ui/marketing.css`):**
-   - **Hero & 30-Second Quickstart:** Clear positioning (*"Self-hosted Snyk + Vanta essentials for EU NIS2 & CRA — one Docker container, BYO-LLM"*), clean dashboard screenshot, and copy-paste `docker run` + `docker compose` commands.
+   - **Hero & 30-Second Quickstart:** Clear positioning (*"Self-hosted dependency gate & continuous EU NIS2/CRA compliance — one Docker container, BYO-LLM"*), clean dashboard screenshot, and copy-paste `docker run` + `docker compose` commands.
    - **Interactive Config Generator (FatheadUI `.fh-ui-segmented` + `.fh-ui-chip` + tiny vanilla JS):** Devs pick their **LLM provider** (Ollama / vLLM / Gemini / OpenRouter / OpenAI) + **CI platform** (GitHub Actions / GitLab CI) + **Privacy mode** (Live OSV / Private Scopes / Air-Gap) → outputs ready-to-copy `.env`, `docker-compose.yml`, and CI pipeline YAML.
    - **Sample Artifact Gallery:** Let engineers and compliance leads inspect a real downloadable **Executive Audit PDF**, **CycloneDX 1.5 SBOM+VEX JSON**, and **NIS2 + CRA Evidence view** before installing anything.
    - **Docs Tabs:** *Quickstart*, *Supported Lockfiles (8)*, *CI/CD API & GitLab/GitHub Gates*, *BYO-LLM Guide*, *Air-Gap & Security Model* (`SECURITY.md`).
@@ -214,7 +214,7 @@ To let other developers try Ruby Dog in **under 30 seconds** (instead of cloning
 - **Minimal overlap, high synergy:** They share one small seam — **The Patroller's `PT104`** flags unpinned `npx -y @org/pkg` MCP servers (an AI tool supply-chain risk), while **Ruby Dog** audits pinned package lockfiles against live CVEs & produces compliance artifacts. Otherwise, they defend **two completely different halves** of a modern AI-assisted codebase.
 - **How they combine into a unified "Secure AI-Native Repo" stack:**
   1. **PR / CI Gate (Fast, Dual Check):** Run `patroller check . --format sarif` (milliseconds, catches unsafe `AGENTS.md` / `mcp.json` changes) alongside `POST /api/v1/scans` to Ruby Dog (catches vulnerable lockfiles + CISA KEV).
-  2. **Continuous Posture & Compliance Hub (Future Integration):** Ruby Dog can ingest The Patroller's SARIF output (or run the `patroller` binary as an optional scanner plugin) so an organization's **Executive Audit PDF** and **Vanta-style Compliance Controls (v0.5)** cover *both* traditional software supply-chain security (NIS2/CRA) **and** AI agent / MCP governance in one dashboard.
+  2. **Continuous Posture & Compliance Hub (Future Integration):** Ruby Dog can ingest The Patroller's SARIF output (or run the `patroller` binary as an optional scanner plugin) so an organization's **Executive Audit PDF** and **Continuous Compliance Controls (v0.5)** cover *both* traditional software supply-chain security (NIS2/CRA) **and** AI agent / MCP governance in one dashboard.
 
 
 ---

@@ -365,7 +365,7 @@
 .gr-history-link small { display: block; font-size: 0.75rem; }
 
 
-/* --- v0.4 Snyk-essentials priority gauges & upgrade cards --- */
+/* --- v0.4 Exploitability priority gauges & upgrade cards --- */
 .gr-small { font-size: 0.78rem; }
 .gr-priority-cell { min-width: 112px; white-space: nowrap; }
 .gr-priority-cell .fh-ui-meter { display: block; margin-top: 3px; }

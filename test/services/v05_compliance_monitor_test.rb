@@ -1,6 +1,6 @@
 require "test_helper"
 
-class V05VantaComplianceTest < ActiveSupport::TestCase
+class V05ComplianceMonitorTest < ActiveSupport::TestCase
   SAMPLE_PATROLLER_SARIF = JSON.generate({
     "$schema" => "https://json.schemastore.org/sarif-2.1.0.json",
     "version" => "2.1.0",

@@ -1,6 +1,6 @@
 # ComplianceController
 # --------------------
-# Vanta-style Compliance Readiness Monitor: live EU NIS2 + EU CRA pass/fail
+# Continuous Compliance Readiness Monitor: live EU NIS2 + EU CRA pass/fail
 # controls, Patroller AI Agent/MCP SARIF ingestion, SLA policy editing,
 # immutable Audit Trail timeline, and one-click Auditor Evidence ZIP download.
 class ComplianceController < ApplicationController

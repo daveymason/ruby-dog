@@ -1,4 +1,4 @@
-class AddV05VantaCompliance < ActiveRecord::Migration[8.1]
+class AddV05ComplianceMonitor < ActiveRecord::Migration[8.1]
   def change
     create_table :users do |t|
       t.string :email, null: false

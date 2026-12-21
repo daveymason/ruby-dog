@@ -11,7 +11,7 @@ Rails.application.routes.draw do
   # Project management UI (tracked repos, webhooks, rescan policy).
   resources :projects, only: [ :index, :show, :edit, :update ]
 
-  # Vanta-style Compliance Control Monitor, Patroller SARIF ingestion & Evidence Pack.
+  # Continuous Compliance Control Monitor, Patroller SARIF ingestion & Evidence Pack.
   get   "compliance"                 => "compliance#show",            as: :compliance
   patch "compliance/policy"          => "compliance#update_policy",   as: :compliance_policy
   post  "compliance/patroller_sarif" => "compliance#patroller_sarif", as: :compliance_patroller_sarif

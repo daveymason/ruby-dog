@@ -2,7 +2,7 @@
 # -------------------
 # Evaluates 6 automated pass/fail software supply-chain & AI governance controls
 # mapped directly to EU NIS2 (2022/2555) and EU CRA (2024/2847), producing a
-# Vanta-style readiness percentage (0-100%) for a scan, project, or org-wide.
+# Continuous compliance readiness percentage (0-100%) for a scan, project, or org-wide.
 class ComplianceEvaluator
   Control = Data.define(:id, :title, :framework, :status, :detail)
   Summary = Data.define(:readiness_score, :passed_count, :total_count, :controls, :evaluated_at, :latest_scan, :latest_patroller)

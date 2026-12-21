@@ -1,7 +1,7 @@
 require "test_helper"
 require "tmpdir"
 
-class V04SnykServicesTest < ActiveSupport::TestCase
+class V04PrioritizationServicesTest < ActiveSupport::TestCase
   test "PriorityScorer ranks KEV + EPSS + fixable critical highest and groups top_upgrades" do
     kev_score = PriorityScorer.score(severity: "critical", kev: true, epss_score: 0.9, fixed_version: "7.1.3")
     assert_equal 970, kev_score

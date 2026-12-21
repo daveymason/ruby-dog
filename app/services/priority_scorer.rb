@@ -1,6 +1,6 @@
 # PriorityScorer
 # --------------
-# Computes a Snyk-style 0-1000 exploitability priority score for each finding:
+# Computes a deterministic 0-1000 exploitability priority score for each finding:
 #   - CISA KEV (known active exploitation):  +400
 #   - EPSS 30-day exploit probability (0..1): 0..300
 #   - CVSS severity (critical/high/med/low):  200 / 140 / 75 / 25
